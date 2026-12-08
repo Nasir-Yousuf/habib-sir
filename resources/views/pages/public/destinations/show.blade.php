@@ -2,9 +2,34 @@
 
 @section('title', $destination->name . ' Tours & Travel Guide | Bongo Tanbo Travels')
 @section('meta_description', Str::limit(strip_tags($destination->description), 160))
+@section('meta_image', asset($destination->banner_image ?? 'assets/images/sundorbon.webp'))
+
+@section('structured_data')
+@php
+    $destSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'TouristDestination',
+        'name' => $destination->name,
+        'description' => Str::limit(strip_tags((string) $destination->description), 160),
+        'image' => asset($destination->banner_image ?? 'assets/images/sundorbon.webp'),
+        'url' => url()->current(),
+    ];
+    $breadcrumbSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'BreadcrumbList',
+        'itemListElement' => [
+            ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => route('home')],
+            ['@type' => 'ListItem', 'position' => 2, 'name' => 'Destinations', 'item' => route('destinations.index')],
+            ['@type' => 'ListItem', 'position' => 3, 'name' => $destination->name, 'item' => url()->current()],
+        ],
+    ];
+@endphp
+<script type="application/ld+json">@json($destSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)</script>
+<script type="application/ld+json">@json($breadcrumbSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)</script>
+@endsection
 
 @section('content')
-<div class="page-banner bg-dark text-white py-5 position-relative" style="background: linear-gradient(rgba(14,27,39,0.85), rgba(14,27,39,0.85)), url('{{ asset($destination->banner_image ?? 'assets/images/sundorbon.png') }}') center/cover;">
+<div class="page-banner bg-dark text-white py-5 position-relative" style="background: linear-gradient(rgba(14,27,39,0.85), rgba(14,27,39,0.85)), url('{{ asset($destination->banner_image ?? 'assets/images/sundorbon.webp') }}') center/cover;">
     <div class="container py-4 text-center">
         <span class="badge bg-success px-3 py-1 rounded-pill mb-2">{{ $destination->country }}</span>
         <h1 class="display-5 fw-bold text-white mb-2">{{ $destination->name }}</h1>

@@ -13,7 +13,7 @@ class TourStoreRequest extends FormRequest
 
     public function rules(): array
     {
-        $tourId = $this->route('tour') ? $this->route('tour') : null;
+        $tourId = $this->route('tour');
 
         return [
             'category_id' => 'nullable|exists:categories,id',
@@ -27,13 +27,20 @@ class TourStoreRequest extends FormRequest
             'currency' => 'nullable|string|max:10',
             'badge_text' => 'nullable|string|max:100',
             'overview' => 'nullable|string',
-            'difficulty' => 'required|string',
+            'difficulty' => 'required|in:Easy,Moderate,Challenging',
             'featured_image' => 'nullable|string|max:255',
             'featured_image_file' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:4096',
+            'gallery_files' => 'nullable|array',
+            'gallery_files.*' => 'image|mimes:jpeg,png,jpg,webp|max:4096',
             'is_featured' => 'boolean',
             'is_active' => 'boolean',
             'inclusions_text' => 'nullable|string',
             'exclusions_text' => 'nullable|string',
+            'itineraries' => 'nullable|array',
+            'itineraries.*.title' => 'nullable|string|max:255',
+            'itineraries.*.description' => 'nullable|string',
+            'itineraries.*.accommodation' => 'nullable|string|max:191',
+            'itineraries.*.meals' => 'nullable|string|max:100',
         ];
     }
 }

@@ -3,6 +3,34 @@
 @section('title', $blog->title . ' | Bongo Tanbo Travels')
 @section('meta_description', Str::limit(strip_tags($blog->excerpt), 160))
 @section('meta_image', asset($blog->featured_image ?? 'assets/images/blog-1.webp'))
+@section('og_type', 'article')
+
+@section('structured_data')
+@php
+    $blogSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'BlogPosting',
+        'headline' => $blog->title,
+        'description' => Str::limit(strip_tags((string) $blog->excerpt), 160),
+        'image' => asset($blog->featured_image ?? 'assets/images/blog-1.webp'),
+        'datePublished' => optional($blog->published_at ?? $blog->created_at)->toIso8601String(),
+        'dateModified' => optional($blog->updated_at)->toIso8601String(),
+        'author' => ['@type' => 'Organization', 'name' => $siteSettings['company_name'] ?? 'Bongo Tanbo Travels'],
+        'publisher' => ['@type' => 'Organization', 'name' => $siteSettings['company_name'] ?? 'Bongo Tanbo Travels'],
+    ];
+    $breadcrumbSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'BreadcrumbList',
+        'itemListElement' => [
+            ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => route('home')],
+            ['@type' => 'ListItem', 'position' => 2, 'name' => 'Blog', 'item' => route('blog.index')],
+            ['@type' => 'ListItem', 'position' => 3, 'name' => $blog->title, 'item' => url()->current()],
+        ],
+    ];
+@endphp
+<script type="application/ld+json">@json($blogSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)</script>
+<script type="application/ld+json">@json($breadcrumbSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)</script>
+@endsection
 
 @section('content')
 <div class="page-banner bg-dark text-white py-5 position-relative" style="background: linear-gradient(rgba(14,27,39,0.85), rgba(14,27,39,0.85)), url('{{ asset($blog->featured_image ?? 'assets/images/blog-bg.webp') }}') center/cover;">

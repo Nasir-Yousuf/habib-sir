@@ -1,3 +1,9 @@
+@php
+    $bdEmail = $siteSettings['bd_email'] ?? 'bongotanbo@gmail.com';
+    $bdPhone = $siteSettings['bd_phone'] ?? '+88028991482';
+    $bdWa = $siteSettings['bd_whatsapp_number'] ?? '+8801577509112';
+@endphp
+
 <div class="mobile-offcanvas-overlay" id="mobileOverlay"></div>
 <aside class="mobile-offcanvas" id="mobileOffcanvas" aria-label="Mobile Navigation Drawer">
     <!-- Top Row: Logo & Close Button -->
@@ -19,17 +25,16 @@
                     <li><a href="{{ route('about') }}">About Bongo Tanbo</a></li>
                     <li><a href="{{ route('home') }}#riverine-section">About Bangladesh</a></li>
                     <li><a href="{{ route('home') }}#choose-us">About Partners</a></li>
-                    <li><a href="{{ route('home') }}#footer">FAQ</a></li>
+                    <li><a href="{{ route('home') }}#footer">Contact Offices</a></li>
                 </ul>
             </li>
             <li>
                 <a href="#" class="mobile-dropdown-toggle">Tour Packages <i class="fas fa-chevron-down"></i></a>
                 <ul class="mobile-submenu">
                     <li><a href="{{ route('tours.index') }}">All Tour Packages</a></li>
-                    <li><a href="{{ route('tours.index', ['category' => 'inbound-tour-packages']) }}">Inbound Packages</a></li>
-                    <li><a href="{{ route('tours.index', ['category' => 'outbound-tour-packages']) }}">Outbound Packages</a></li>
-                    <li><a href="{{ route('tours.index', ['category' => 'domestic-tour-packages']) }}">Domestic Packages</a></li>
-                    <li><a href="{{ route('tours.index', ['category' => 'specialized-tour-package']) }}">Specialized Packages</a></li>
+                    @foreach(($navCategories ?? collect()) as $cat)
+                        <li><a href="{{ route('tours.index', ['category' => $cat->slug]) }}">{{ $cat->name }}</a></li>
+                    @endforeach
                 </ul>
             </li>
             <li><a href="{{ route('destinations.index') }}">Destinations</a></li>
@@ -40,7 +45,7 @@
                 @if(Auth::user()->role === 'admin')
                     <li><a href="{{ route('admin.dashboard') }}" class="text-success fw-bold"><i class="fas fa-user-shield me-1"></i> Admin Dashboard</a></li>
                 @else
-                    <li><a href="{{ route('my-bookings') }}" class="text-success fw-bold"><i class="fas fa-suitcase-rolling me-1"></i> My Bookings & Trips</a></li>
+                    <li><a href="{{ route('my-bookings') }}" class="text-success fw-bold"><i class="fas fa-suitcase-rolling me-1"></i> My Bookings &amp; Trips</a></li>
                     <li>
                         <form action="{{ route('logout') }}" method="POST" class="d-inline">
                             @csrf
@@ -63,9 +68,9 @@
             Book Now <i class="far fa-calendar-check ms-1"></i>
         </a>
         <div class="d-flex flex-column gap-2 text-muted fs-7">
-            <div><i class="far fa-envelope text-success me-2"></i> bongotanbo@gmail.com</div>
-            <div><i class="fas fa-phone text-success me-2"></i> +88028991482</div>
-            <div><i class="fab fa-whatsapp text-success me-2"></i> +8801577509112</div>
+            <div><i class="far fa-envelope text-success me-2"></i> {{ $bdEmail }}</div>
+            <div><i class="fas fa-phone text-success me-2"></i> {{ $bdPhone }}</div>
+            <div><i class="fab fa-whatsapp text-success me-2"></i> {{ $bdWa }}</div>
         </div>
     </div>
 </aside>

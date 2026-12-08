@@ -155,7 +155,7 @@
 <div class="modal fade" id="addCatModal" tabindex="-1" aria-labelledby="addCatModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg rounded-4">
-            <form action="{{ route('admin.categories.store') }}" method="POST">
+            <form action="{{ route('admin.categories.store') }}" method="POST" enctype="multipart/form-data">
                 @csrf
                 <div class="modal-header border-bottom p-4">
                     <h5 class="modal-title fw-bold" id="addCatModalLabel">Add New Category</h5>
@@ -167,7 +167,11 @@
                         <input type="text" name="name" class="form-control rounded-3" placeholder="e.g. Wildlife Safari" required>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label small fw-bold text-muted">Icon Asset Path</label>
+                        <label class="form-label small fw-bold text-muted">Upload Icon Image</label>
+                        <input type="file" name="icon_file" class="form-control rounded-3" accept="image/*">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-muted">Or Icon Asset Path</label>
                         <input type="text" name="icon" class="form-control rounded-3" value="assets/images/cat-specialized.webp">
                     </div>
                     <div class="mb-3">
@@ -196,7 +200,7 @@
 <div class="modal fade" id="editCatModal" tabindex="-1" aria-labelledby="editCatModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg rounded-4">
-            <form id="editCatForm" method="POST">
+            <form id="editCatForm" method="POST" enctype="multipart/form-data">
                 @csrf
                 @method('PUT')
                 <div class="modal-header border-bottom p-4">
@@ -209,7 +213,11 @@
                         <input type="text" name="name" id="editCatName" class="form-control rounded-3" required>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label small fw-bold text-muted">Icon Asset Path</label>
+                        <label class="form-label small fw-bold text-muted">Upload New Icon</label>
+                        <input type="file" name="icon_file" class="form-control rounded-3" accept="image/*">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-muted">Or Icon Asset Path</label>
                         <input type="text" name="icon" id="editCatIcon" class="form-control rounded-3">
                     </div>
                     <div class="mb-3">

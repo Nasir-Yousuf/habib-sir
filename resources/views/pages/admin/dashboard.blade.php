@@ -66,8 +66,14 @@
             <a href="{{ route('admin.tours.create') }}" class="btn btn-success rounded-pill px-4 flex-grow-1 flex-md-grow-0 btn-touch">
                 <i class="fas fa-plus me-1"></i> Add Tour Package
             </a>
-            <a href="{{ route('admin.bookings.index') }}" class="btn btn-outline-dark rounded-pill px-3 flex-grow-1 flex-md-grow-0 btn-touch">
-                <i class="fas fa-calendar-alt me-1"></i> View Inquiries
+            <a href="{{ route('admin.blogs.create') }}" class="btn btn-outline-success rounded-pill px-3 flex-grow-1 flex-md-grow-0 btn-touch">
+                <i class="fas fa-pen-nib me-1"></i> Write Blog
+            </a>
+            <a href="{{ route('admin.galleries.index') }}" class="btn btn-outline-primary rounded-pill px-3 flex-grow-1 flex-md-grow-0 btn-touch">
+                <i class="fas fa-images me-1"></i> Gallery ({{ $stats['total_galleries'] ?? 0 }})
+            </a>
+            <a href="{{ route('admin.settings.index') }}" class="btn btn-outline-dark rounded-pill px-3 flex-grow-1 flex-md-grow-0 btn-touch">
+                <i class="fas fa-cog me-1"></i> Settings
             </a>
         </div>
     </div>

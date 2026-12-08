@@ -15,7 +15,7 @@
                         <option value="1" {{ request('is_read') === '1' ? 'selected' : '' }}>Read</option>
                     </select>
                 </div>
-                @if(request()->has('is_read'))
+                @if(request()->filled('is_read'))
                     <div class="col-4 col-sm-3">
                         <a href="{{ route('admin.messages.index') }}" class="btn btn-sm btn-outline-danger w-100 btn-touch">Reset</a>
                     </div>

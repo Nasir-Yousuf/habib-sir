@@ -7,14 +7,14 @@ use App\Models\Blog;
 use App\Models\Category;
 use App\Models\Destination;
 use App\Models\Tour;
-use Illuminate\Http\Request;
+use App\Services\SiteCacheService;
 use Illuminate\Support\Facades\Cache;
 
 class HomeController extends Controller
 {
     public function index()
     {
-        $featuredTours = Cache::remember('home_featured_tours', 3600, function () {
+        $featuredTours = Cache::remember(SiteCacheService::HOME_FEATURED_TOURS, 3600, function () {
             return Tour::with(['category', 'destination'])
                 ->where('is_active', true)
                 ->where('is_featured', true)
@@ -22,17 +22,17 @@ class HomeController extends Controller
                 ->get();
         });
 
-        $categories = Cache::remember('all_categories', 3600, function () {
+        $categories = Cache::remember(SiteCacheService::ALL_CATEGORIES, 3600, function () {
             return Category::where('is_active', true)
                 ->orderBy('sort_order')
                 ->get();
         });
 
-        $destinations = Cache::remember('all_destinations', 3600, function () {
+        $destinations = Cache::remember(SiteCacheService::ALL_DESTINATIONS, 3600, function () {
             return Destination::where('is_featured', true)->get();
         });
 
-        $latestBlogs = Cache::remember('home_latest_blogs', 3600, function () {
+        $latestBlogs = Cache::remember(SiteCacheService::HOME_LATEST_BLOGS, 3600, function () {
             return Blog::where('is_published', true)
                 ->latest('published_at')
                 ->take(4)

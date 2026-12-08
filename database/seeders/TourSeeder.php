@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\Category;
 use App\Models\Destination;
 use App\Models\Tour;
+use App\Models\TourImage;
 use App\Models\TourItinerary;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
@@ -266,6 +267,37 @@ class TourSeeder extends Seeder
                     'accommodation' => $item['hotel'] ?? null,
                     'meals' => $item['meals'] ?? null,
                 ]);
+            }
+
+            // Seed default gallery photos if tour has no secondary images yet
+            if ($tour->images()->count() === 0) {
+                $galleryMap = [
+                    'japan-standard-tour-itinerary' => [
+                        ['image_path' => 'assets/images/package-1.webp', 'caption' => 'Tokyo & Kyoto Heritage Highlights'],
+                        ['image_path' => 'assets/images/cat-outbound.webp', 'caption' => 'Shinkansen & Cultural Discovery'],
+                    ],
+                    '7-days-bangladesh-standard-tour' => [
+                        ['image_path' => 'assets/images/sundorbon.webp', 'caption' => 'Sundarbans Mangrove Waterways'],
+                        ['image_path' => 'assets/images/gov-history.webp', 'caption' => 'Sixty Dome Mosque Heritage'],
+                    ],
+                    '10-days-bangladesh-standard-tour' => [
+                        ['image_path' => 'assets/images/tea-garden.webp', 'caption' => 'Srimangal Emerald Tea Slopes'],
+                        ['image_path' => 'assets/images/kaptai-lake.webp', 'caption' => 'Kaptai Lake Hill Cruise'],
+                        ['image_path' => 'assets/images/hero-coxs-bazar.jpg', 'caption' => "Cox's Bazar Golden Coast"],
+                    ],
+                ];
+                $defaults = $galleryMap[$tour->slug] ?? [
+                    ['image_path' => $tour->featured_image ?? 'assets/images/package-1.webp', 'caption' => $tour->title],
+                    ['image_path' => 'assets/images/gov-green.webp', 'caption' => 'Scenic Landscape & Culture'],
+                ];
+                foreach ($defaults as $idx => $img) {
+                    TourImage::create([
+                        'tour_id' => $tour->id,
+                        'image_path' => $img['image_path'],
+                        'caption' => $img['caption'],
+                        'sort_order' => $idx + 1,
+                    ]);
+                }
             }
         }
     }

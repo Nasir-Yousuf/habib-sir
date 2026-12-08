@@ -5,6 +5,20 @@
     </div>
 @endif
 
+@if(session('info'))
+    <div class="alert alert-info alert-dismissible fade show shadow-sm mb-4 mx-auto container" role="alert" style="max-width: 1100px; border-left: 5px solid #0dcaf0;">
+        <i class="fas fa-info-circle me-2 text-info"></i> {{ session('info') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+@endif
+
+@if(session('warning'))
+    <div class="alert alert-warning alert-dismissible fade show shadow-sm mb-4 mx-auto container" role="alert" style="max-width: 1100px; border-left: 5px solid #ffc107;">
+        <i class="fas fa-exclamation-circle me-2 text-warning"></i> {{ session('warning') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+@endif
+
 @if(session('error'))
     <div class="alert alert-danger alert-dismissible fade show shadow-sm mb-4 mx-auto container" role="alert" style="max-width: 1100px; border-left: 5px solid #eb4941;">
         <i class="fas fa-exclamation-triangle me-2 text-danger"></i> {{ session('error') }}

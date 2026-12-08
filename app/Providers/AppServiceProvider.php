@@ -3,7 +3,11 @@
 namespace App\Providers;
 
 use App\Models\Booking;
+use App\Models\Category;
 use App\Models\ContactMessage;
+use App\Models\Destination;
+use App\Models\SiteSetting;
+use App\Services\SiteCacheService;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
@@ -24,20 +28,54 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        if ($this->app->environment('production') || str_starts_with(config('app.url'), 'https://')) {
+        if ($this->app->environment('production') || str_starts_with((string) config('app.url'), 'https://')) {
             URL::forceScheme('https');
         }
 
         // Share cached pending/unread badge counts with the Admin layout sidebar
         View::composer('layouts.admin', function ($view) {
-            $counts = Cache::remember('admin_sidebar_counts', 60, function () {
-                return [
-                    'pendingBookingsCount' => Booking::where('status', 'pending')->count(),
-                    'unreadMessagesCount' => ContactMessage::where('is_read', false)->count(),
-                ];
-            });
+            try {
+                $counts = Cache::remember(SiteCacheService::ADMIN_SIDEBAR_COUNTS, 60, function () {
+                    return [
+                        'pendingBookingsCount' => Booking::where('status', 'pending')->count(),
+                        'unreadMessagesCount' => ContactMessage::where('is_read', false)->count(),
+                    ];
+                });
+            } catch (\Throwable $e) {
+                $counts = ['pendingBookingsCount' => 0, 'unreadMessagesCount' => 0];
+            }
 
             $view->with($counts);
+        });
+
+        // Share cached site settings, active categories, and destinations across public layouts & pages
+        View::composer([
+            'layouts.public',
+            'components.header',
+            'components.footer',
+            'components.mobile-drawer',
+            'components.booking-filter',
+            'components.whatsapp-pill',
+            'pages.public.*',
+            'pages.auth.*',
+        ], function ($view) {
+            try {
+                $siteSettings = SiteSetting::allCached();
+
+                $navCategories = Cache::remember(SiteCacheService::ALL_CATEGORIES, 3600, function () {
+                    return Category::where('is_active', true)->orderBy('sort_order')->get();
+                });
+
+                $navDestinations = Cache::remember(SiteCacheService::PUBLIC_DESTINATIONS_ALL, 3600, function () {
+                    return Destination::orderByDesc('is_featured')->orderBy('name')->get();
+                });
+            } catch (\Throwable $e) {
+                $siteSettings = [];
+                $navCategories = collect();
+                $navDestinations = collect();
+            }
+
+            $view->with(compact('siteSettings', 'navCategories', 'navDestinations'));
         });
     }
 }

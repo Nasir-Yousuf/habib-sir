@@ -192,13 +192,13 @@
                 <div class="row">
                     <div class="col-md-6 mb-2 mb-md-0">
                         <strong class="text-dark d-block mb-1">Bangladesh Liaison Office:</strong>
-                        House No. 6, Road No. 8, Sector 11, Uttara, Dhaka 1230<br>
-                        Phone: +88028991482 | WhatsApp: +8801577509112
+                        {{ $siteSettings['bd_office_address'] ?? 'House No. 6, Road No. 8, Sector 11, Uttara, Dhaka 1230' }}<br>
+                        Phone: {{ $siteSettings['bd_phone'] ?? '+88028991482' }} | WhatsApp: {{ $siteSettings['bd_whatsapp_number'] ?? '+8801577509112' }}
                     </div>
                     <div class="col-md-6">
                         <strong class="text-dark d-block mb-1">Japan Headquarters:</strong>
-                        Fukuoka Ken Fukuoka City Chuo-ku-Kego 2-9-10-201, Japan<br>
-                        Email: bongotanbo@gmail.com
+                        {{ $siteSettings['jp_office_address'] ?? 'Fukuoka Ken Fukuoka City Chuo-ku-Kego 2-9-10-201, Japan' }}<br>
+                        Email: {{ $siteSettings['bd_email'] ?? 'bongotanbo@gmail.com' }}
                     </div>
                 </div>
             </div>

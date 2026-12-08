@@ -1,14 +1,23 @@
 @props(['tour'])
 
+@php
+    $tourParams = array_filter([
+        'slug' => $tour->slug,
+        'departure_date' => request('departure_date'),
+        'slot' => request('slot'),
+    ]);
+@endphp
+
 <div class="tour-box-items">
     <div class="thumb position-relative overflow-hidden">
-        <a href="{{ route('tours.show', $tour->slug) }}">
-            <img src="{{ asset($tour->featured_image ?? 'assets/images/package-1.webp') }}" 
-                 alt="{{ $tour->title }}" 
-                 loading="lazy" 
-                 width="320" 
-                 height="210" 
-                 class="w-100 object-fit-cover" 
+        <a href="{{ route('tours.show', $tourParams) }}">
+            <img src="{{ asset($tour->featured_image ?? 'assets/images/package-1.webp') }}"
+                 alt="{{ $tour->title }}"
+                 loading="lazy"
+                 decoding="async"
+                 width="320"
+                 height="200"
+                 class="w-100 object-fit-cover"
                  style="height: 200px; transition: transform 0.4s ease;">
         </a>
         @if($tour->badge_text)
@@ -24,7 +33,7 @@
     </div>
     <div class="content p-3">
         <h4 class="fs-6 mb-2">
-            <a href="{{ route('tours.show', $tour->slug) }}" class="text-dark fw-bold text-decoration-none">
+            <a href="{{ route('tours.show', $tourParams) }}" class="text-dark fw-bold text-decoration-none">
                 {{ $tour->title }}
             </a>
         </h4>

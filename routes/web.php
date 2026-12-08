@@ -13,7 +13,7 @@ use App\Http\Controllers\Public\BlogController;
 use App\Http\Controllers\Public\GalleryController;
 use App\Http\Controllers\Public\SitemapController;
 
-// Auth Controller
+// Auth Controllers
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 
@@ -24,6 +24,9 @@ use App\Http\Controllers\Admin\DestinationController as AdminDestinationControll
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Admin\BookingController as AdminBookingController;
 use App\Http\Controllers\Admin\MessageController as AdminMessageController;
+use App\Http\Controllers\Admin\BlogController as AdminBlogController;
+use App\Http\Controllers\Admin\GalleryController as AdminGalleryController;
+use App\Http\Controllers\Admin\SettingController as AdminSettingController;
 
 /*
 |--------------------------------------------------------------------------
@@ -56,6 +59,7 @@ Route::post('/contact', [ContactController::class, 'store'])->middleware('thrott
 Route::post('/bookings', [BookingController::class, 'store'])->middleware('throttle:5,1')->name('bookings.store');
 Route::middleware('auth')->group(function () {
     Route::get('/my-bookings', [BookingController::class, 'myBookings'])->name('my-bookings');
+    Route::post('/bookings/{reference}/cancel', [BookingController::class, 'cancel'])->name('bookings.cancel');
     Route::get('/bookings/{reference}/voucher', [BookingController::class, 'voucher'])->name('bookings.voucher');
 });
 
@@ -84,13 +88,20 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('/cache/clear', [AdminDashboardController::class, 'clearCache'])->name('cache.clear');
 
     // Tour Management
-    Route::resource('tours', AdminTourController::class);
+    Route::resource('tours', AdminTourController::class)->except(['show']);
+    Route::delete('/tours/images/{imageId}', [AdminTourController::class, 'destroyImage'])->name('tours.images.destroy');
 
     // Destination Management
     Route::resource('destinations', AdminDestinationController::class)->except(['create', 'show', 'edit']);
 
     // Category Management
     Route::resource('categories', AdminCategoryController::class)->except(['create', 'show', 'edit']);
+
+    // Blog Management
+    Route::resource('blogs', AdminBlogController::class)->except(['show']);
+
+    // Gallery Management
+    Route::resource('galleries', AdminGalleryController::class)->except(['create', 'show', 'edit']);
 
     // Booking Inquiries
     Route::get('/bookings', [AdminBookingController::class, 'index'])->name('bookings.index');
@@ -102,4 +113,8 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/messages', [AdminMessageController::class, 'index'])->name('messages.index');
     Route::patch('/messages/{id}/read', [AdminMessageController::class, 'markRead'])->name('messages.markRead');
     Route::delete('/messages/{id}', [AdminMessageController::class, 'destroy'])->name('messages.destroy');
+
+    // Site Settings
+    Route::get('/settings', [AdminSettingController::class, 'index'])->name('settings.index');
+    Route::put('/settings', [AdminSettingController::class, 'update'])->name('settings.update');
 });

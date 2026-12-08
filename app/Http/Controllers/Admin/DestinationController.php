@@ -4,22 +4,12 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Destination;
+use App\Services\SiteCacheService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 class DestinationController extends Controller
 {
-    private function clearDestinationCache(?string $slug = null): void
-    {
-        Cache::forget('all_destinations');
-        Cache::forget('destinations_with_count');
-        Cache::forget('public_destinations_all');
-        Cache::forget('sitemap_xml');
-        if ($slug) {
-            Cache::forget("destination_detail_{$slug}");
-        }
-    }
     public function index()
     {
         $destinations = Destination::withCount('tours')->latest()->paginate(15);
@@ -34,14 +24,23 @@ class DestinationController extends Controller
             'tagline' => 'nullable|string|max:191',
             'description' => 'nullable|string',
             'banner_image' => 'nullable|string|max:191',
+            'banner_image_file' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:4096',
             'is_featured' => 'boolean',
         ]);
 
-        $validated['slug'] = Str::slug($validated['name']);
+        if ($request->hasFile('banner_image_file')) {
+            $file = $request->file('banner_image_file');
+            $filename = 'dest_' . time() . '_' . Str::random(6) . '.' . $file->getClientOriginalExtension();
+            $path = $file->storeAs('destinations', $filename, 'public');
+            $validated['banner_image'] = 'storage/' . $path;
+        }
+
+        unset($validated['banner_image_file']);
+        $validated['slug'] = SiteCacheService::uniqueSlug(Destination::class, $validated['name']);
         $validated['is_featured'] = $request->boolean('is_featured');
 
-        Destination::create($validated);
-        $this->clearDestinationCache($validated['slug']);
+        $dest = Destination::create($validated);
+        SiteCacheService::forgetDestination($dest->slug);
 
         return redirect()->back()->with('success', 'Destination created successfully!');
     }
@@ -57,15 +56,24 @@ class DestinationController extends Controller
             'tagline' => 'nullable|string|max:191',
             'description' => 'nullable|string',
             'banner_image' => 'nullable|string|max:191',
+            'banner_image_file' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:4096',
             'is_featured' => 'boolean',
         ]);
 
-        $validated['slug'] = Str::slug($validated['name']);
+        if ($request->hasFile('banner_image_file')) {
+            SiteCacheService::deletePublicStorageFile($destination->banner_image);
+            $file = $request->file('banner_image_file');
+            $filename = 'dest_' . time() . '_' . Str::random(6) . '.' . $file->getClientOriginalExtension();
+            $path = $file->storeAs('destinations', $filename, 'public');
+            $validated['banner_image'] = 'storage/' . $path;
+        }
+
+        unset($validated['banner_image_file']);
+        $validated['slug'] = SiteCacheService::uniqueSlug(Destination::class, $validated['name'], $destination->id);
         $validated['is_featured'] = $request->boolean('is_featured');
 
         $destination->update($validated);
-        $this->clearDestinationCache($oldSlug);
-        $this->clearDestinationCache($validated['slug']);
+        SiteCacheService::forgetDestination($destination->slug, $oldSlug);
 
         return redirect()->back()->with('success', 'Destination updated successfully!');
     }
@@ -74,8 +82,9 @@ class DestinationController extends Controller
     {
         $destination = Destination::findOrFail($id);
         $slug = $destination->slug;
+        SiteCacheService::deletePublicStorageFile($destination->banner_image);
         $destination->delete();
-        $this->clearDestinationCache($slug);
+        SiteCacheService::forgetDestination($slug);
 
         return redirect()->back()->with('success', 'Destination removed successfully!');
     }

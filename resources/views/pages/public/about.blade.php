@@ -5,7 +5,7 @@
 
 @section('content')
 <!-- Page Header Banner -->
-<div class="page-banner bg-dark text-white py-5 position-relative" style="background: linear-gradient(rgba(14,27,39,0.8), rgba(14,27,39,0.8)), url('{{ asset('assets/images/sundorbon.png') }}') center/cover;">
+<div class="page-banner bg-dark text-white py-5 position-relative" style="background: linear-gradient(rgba(14,27,39,0.8), rgba(14,27,39,0.8)), url('{{ asset('assets/images/sundorbon.webp') }}') center/cover;">
     <div class="container py-4 text-center">
         <h1 class="display-5 fw-bold text-white mb-2">About Bongo Tanbo Travels</h1>
         <p class="lead text-white-50 mb-0">A Bridge of Warm Hospitality &amp; Precision</p>
@@ -26,7 +26,7 @@
                 <div class="position-relative">
                     <img src="{{ asset('assets/images/about-img.webp') }}" alt="About Bongo Tanbo" class="img-fluid rounded-4 shadow-lg w-100">
                     <div class="position-absolute bottom-0 start-0 m-4 p-3 bg-white rounded-3 shadow text-center" style="max-width: 180px;">
-                        <span class="fs-2 fw-bold text-success d-block">12+</span>
+                        <span class="fs-2 fw-bold text-success d-block">{{ $siteSettings['experience_years'] ?? '12' }}+</span>
                         <span class="fs-7 text-muted fw-semibold">Years of Global Travel Excellence</span>
                     </div>
                 </div>
@@ -57,7 +57,7 @@
         <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white">
             <div class="row align-items-center g-4">
                 <div class="col-md-3 text-center">
-                    <a href="https://btbregistration.gov.bd/to-company-info/Nzc/bongo-tanbo-travels" target="_blank" rel="noopener">
+                    <a href="{{ $siteSettings['btb_verify_url'] ?? 'https://btbregistration.gov.bd/to-company-info/Nzc/bongo-tanbo-travels' }}" target="_blank" rel="noopener noreferrer">
                         <img src="{{ asset('assets/images/btb-logo.png') }}" alt="BTB Logo" class="img-fluid" style="max-height: 100px;">
                     </a>
                 </div>
@@ -65,9 +65,9 @@
                     <span class="badge bg-danger text-white px-2 py-1 mb-2">Official Government Certification</span>
                     <h3 class="fw-bold mb-2">Registered Tour Operator — Bangladesh Tourism Board (BTB)</h3>
                     <p class="text-muted mb-3">
-                        Bongo Tanbo Travels is an accredited, government-licensed travel entity verified under record ID <b>Nzc</b> with the Ministry of Civil Aviation and Tourism. Your safety, financial security, and service standards are backed by official regulatory compliance.
+                        {{ $siteSettings['company_name'] ?? 'Bongo Tanbo Travels' }} is an accredited, government-licensed travel entity verified under record ID <b>{{ $siteSettings['btb_license_id'] ?? 'Nzc' }}</b> with the Ministry of Civil Aviation and Tourism. Your safety, financial security, and service standards are backed by official regulatory compliance.
                     </p>
-                    <a href="https://btbregistration.gov.bd/to-company-info/Nzc/bongo-tanbo-travels" target="_blank" rel="noopener" class="btn btn-outline-success rounded-pill px-4">
+                    <a href="{{ $siteSettings['btb_verify_url'] ?? 'https://btbregistration.gov.bd/to-company-info/Nzc/bongo-tanbo-travels' }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-success rounded-pill px-4">
                         <i class="fas fa-external-link-alt me-1"></i> Verify Official BTB License Record
                     </a>
                 </div>

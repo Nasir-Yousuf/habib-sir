@@ -1,6 +1,6 @@
 <div class="booking-filter-wrapper container" id="bookingFilter">
     <form id="heroBookingForm" class="booking-filter-card" action="{{ route('tours.index') }}" method="GET">
-        <!-- Field 1: Destination -->
+        <!-- Field 1: Destination (Dynamic from DB) -->
         <div class="booking-col">
             <div class="booking-icon">
                 <img src="{{ asset('assets/images/icon-destination.webp') }}" alt="Destination icon" width="24" height="24">
@@ -9,13 +9,11 @@
                 <label for="filterDestination">Destination</label>
                 <select id="filterDestination" name="destination" class="form-select border-0 p-0 shadow-none">
                     <option value="">Select Destination</option>
-                    <option value="sundarbans" {{ request('destination') == 'sundarbans' ? 'selected' : '' }}>Sundarbans</option>
-                    <option value="srimangal" {{ request('destination') == 'srimangal' ? 'selected' : '' }}>Srimangal (Tea Garden)</option>
-                    <option value="coxs-bazar" {{ request('destination') == 'coxs-bazar' ? 'selected' : '' }}>Cox's Bazar</option>
-                    <option value="rangamati" {{ request('destination') == 'rangamati' ? 'selected' : '' }}>Rangamati (Kaptai)</option>
-                    <option value="bandarban" {{ request('destination') == 'bandarban' ? 'selected' : '' }}>Bandarban</option>
-                    <option value="japan" {{ request('destination') == 'japan' ? 'selected' : '' }}>Japan</option>
-                    <option value="singapore" {{ request('destination') == 'singapore' ? 'selected' : '' }}>Singapore</option>
+                    @foreach(($navDestinations ?? collect()) as $dest)
+                        <option value="{{ $dest->slug }}" {{ request('destination') == $dest->slug ? 'selected' : '' }}>
+                            {{ $dest->name }}
+                        </option>
+                    @endforeach
                 </select>
             </div>
         </div>
@@ -29,12 +27,12 @@
                 <label for="filterDuration">Duration</label>
                 <select id="filterDuration" name="duration" class="form-select border-0 p-0 shadow-none">
                     <option value="">Select Duration</option>
-                    <option value="3-days" {{ request('duration') == '3-days' ? 'selected' : '' }}>3 Days</option>
+                    <option value="3-days" {{ request('duration') == '3-days' ? 'selected' : '' }}>Up to 3 Days</option>
                     <option value="5-days" {{ request('duration') == '5-days' ? 'selected' : '' }}>5 Days</option>
                     <option value="7-days" {{ request('duration') == '7-days' ? 'selected' : '' }}>7 Days</option>
                     <option value="8-days" {{ request('duration') == '8-days' ? 'selected' : '' }}>8 Days</option>
                     <option value="10-days" {{ request('duration') == '10-days' ? 'selected' : '' }}>10 Days</option>
-                    <option value="12-days" {{ request('duration') == '12-days' ? 'selected' : '' }}>12 Days</option>
+                    <option value="12-days" {{ request('duration') == '12-days' ? 'selected' : '' }}>12+ Days</option>
                 </select>
             </div>
         </div>
@@ -57,11 +55,12 @@
             </div>
             <div class="booking-info">
                 <label for="filterSlot">Time Slot</label>
+                @php $selectedSlot = request('slot', 'Flexible Schedule'); @endphp
                 <select id="filterSlot" name="slot" class="form-select border-0 p-0 shadow-none">
-                    <option value="morning">Morning (09:00 AM)</option>
-                    <option value="afternoon">Afternoon (02:00 PM)</option>
-                    <option value="evening">Evening (06:00 PM)</option>
-                    <option value="flexible" selected>Flexible Schedule</option>
+                    <option value="Morning (09:00 AM)" {{ $selectedSlot === 'Morning (09:00 AM)' ? 'selected' : '' }}>Morning (09:00 AM)</option>
+                    <option value="Afternoon (02:00 PM)" {{ $selectedSlot === 'Afternoon (02:00 PM)' ? 'selected' : '' }}>Afternoon (02:00 PM)</option>
+                    <option value="Evening (06:00 PM)" {{ $selectedSlot === 'Evening (06:00 PM)' ? 'selected' : '' }}>Evening (06:00 PM)</option>
+                    <option value="Flexible Schedule" {{ $selectedSlot === 'Flexible Schedule' ? 'selected' : '' }}>Flexible Schedule</option>
                 </select>
             </div>
         </div>

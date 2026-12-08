@@ -1,15 +1,53 @@
 @extends('layouts.public')
 
-@section('title', 'Discover Unique Travel Experiences | Bongo Tanbo Travels')
-@section('meta_description', 'Bongo Tanbo Travels is a Bangladesh-Japan joint venture travel agency offering tailor-made inbound, outbound, cultural, and eco tours.')
+@section('title', 'Discover Unique Travel Experiences | ' . ($siteSettings['company_name'] ?? 'Bongo Tanbo Travels'))
+@section('meta_description', 'Bongo Tanbo Travels is a premier Bangladesh-Japan joint venture travel agency offering tailor-made inbound, outbound, cultural, and eco tours.')
+
+@section('structured_data')
+@php
+    $orgSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'TravelAgency',
+        'name' => $siteSettings['company_name'] ?? 'Bongo Tanbo Travels',
+        'url' => url('/'),
+        'logo' => asset('assets/images/logo.webp'),
+        'email' => $siteSettings['bd_email'] ?? 'bongotanbo@gmail.com',
+        'telephone' => $siteSettings['bd_phone'] ?? '+88028991482',
+        'address' => [
+            '@type' => 'PostalAddress',
+            'streetAddress' => $siteSettings['bd_office_address'] ?? 'House No. 6, Road No. 8, Sector 11, Uttara',
+            'addressLocality' => 'Dhaka',
+            'postalCode' => '1230',
+            'addressCountry' => 'BD',
+        ],
+        'sameAs' => array_values(array_filter([
+            $siteSettings['facebook_url'] ?? null,
+            $siteSettings['instagram_url'] ?? null,
+        ])),
+    ];
+    $websiteSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'WebSite',
+        'name' => $siteSettings['company_name'] ?? 'Bongo Tanbo Travels',
+        'url' => url('/'),
+        'potentialAction' => [
+            '@type' => 'SearchAction',
+            'target' => url('/tours') . '?search={search_term_string}',
+            'query-input' => 'required name=search_term_string',
+        ],
+    ];
+@endphp
+<script type="application/ld+json">@json($orgSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)</script>
+<script type="application/ld+json">@json($websiteSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)</script>
+@endsection
 
 @section('content')
+@php
+    $heroDestinations = ($destinations ?? collect())->take(5);
+@endphp
+
 <!-- ==========================================================================
-   SECTION 1: HERO SLIDER SECTION
-   - Bootstrap 5 Carousel
-   - 4 Static iconic images: Sundarbans, Tea Garden, Kaptai Lake, Cox's Bazar
-   - Floating animated planes
-   - Custom long arrow controls
+   SECTION 1: HERO SLIDER SECTION (Dynamic from Featured Destinations)
 ========================================================================== -->
 <section class="hero-section" id="hero">
     <!-- Carousel Controls Arrows -->
@@ -26,100 +64,67 @@
     <div id="heroCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="6000">
         <!-- Indicators -->
         <div class="carousel-indicators">
-            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
-            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="1" aria-label="Slide 2"></button>
-            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="2" aria-label="Slide 3"></button>
-            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="3" aria-label="Slide 4"></button>
+            @if($heroDestinations->isNotEmpty())
+                @foreach($heroDestinations as $idx => $dest)
+                    <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="{{ $idx }}" class="{{ $idx === 0 ? 'active' : '' }}" @if($idx === 0) aria-current="true" @endif aria-label="Slide {{ $idx + 1 }}"></button>
+                @endforeach
+            @else
+                <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
+            @endif
         </div>
 
         <div class="carousel-inner">
-            <!-- SLIDE 1: SUNDARBANS -->
-            <div class="carousel-item active">
-                <div class="hero-slider-item" style="background-image: url('{{ asset('assets/images/sundorbon.png') }}');">
-                    <div class="plane-shape-1"><img src="{{ asset('assets/images/plane-2.png') }}" alt="Airplane"></div>
-                    <div class="plane-shape-2"><img src="{{ asset('assets/images/plane-3.png') }}" alt="Airplane"></div>
-                    <div class="container">
-                        <div class="row">
-                            <div class="col-lg-10">
-                                <div class="hero-content">
-                                    <span class="hero-badge">UNESCO World Heritage Site</span>
-                                    <h1 class="hero-title"><span class="shape-text">The</span> <span>Sundarbans</span></h1>
-                                    <p class="hero-desc">Explore the world's largest mangrove forest, home of the majestic Royal Bengal Tiger, mystical waterways, and unspoiled wilderness.</p>
-                                    <a href="{{ route('tours.index', ['destination' => 'sundarbans']) }}" class="theme-btn">
-                                        <span>Explore Tours</span> <i class="fas fa-long-arrow-alt-right ms-1"></i>
-                                    </a>
+            @forelse($heroDestinations as $idx => $dest)
+                @php
+                    $nameParts = explode(' ', $dest->name, 2);
+                    $firstWord = $nameParts[0] ?? $dest->name;
+                    $restWords = $nameParts[1] ?? '';
+                @endphp
+                <div class="carousel-item {{ $idx === 0 ? 'active' : '' }}">
+                    <div class="hero-slider-item" style="background-image: url('{{ asset($dest->banner_image ?? 'assets/images/sundorbon.webp') }}');">
+                        <div class="plane-shape-1"><img src="{{ asset('assets/images/plane-2.png') }}" alt="" width="70" height="70"></div>
+                        <div class="plane-shape-2"><img src="{{ asset('assets/images/plane-3.png') }}" alt="" width="70" height="70"></div>
+                        <div class="container">
+                            <div class="row">
+                                <div class="col-lg-10">
+                                    <div class="hero-content">
+                                        <span class="hero-badge">{{ $dest->tagline ?? $dest->country }}</span>
+                                        <h1 class="hero-title">
+                                            <span class="shape-text">{{ $firstWord }}</span>
+                                            @if($restWords !== '')
+                                                <span>{{ $restWords }}</span>
+                                            @endif
+                                        </h1>
+                                        <p class="hero-desc">{{ Str::limit($dest->description, 175) }}</p>
+                                        <a href="{{ route('tours.index', ['destination' => $dest->slug]) }}" class="theme-btn">
+                                            <span>Explore Tours</span> <i class="fas fa-long-arrow-alt-right ms-1"></i>
+                                        </a>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
-
-            <!-- SLIDE 2: TEA GARDEN -->
-            <div class="carousel-item">
-                <div class="hero-slider-item" style="background-image: url('{{ asset('assets/images/tea-garden.png') }}');">
-                    <div class="plane-shape-1"><img src="{{ asset('assets/images/plane-2.png') }}" alt="Airplane"></div>
-                    <div class="plane-shape-2"><img src="{{ asset('assets/images/plane-3.png') }}" alt="Airplane"></div>
-                    <div class="container">
-                        <div class="row">
-                            <div class="col-lg-10">
-                                <div class="hero-content">
-                                    <span class="hero-badge">Emerald Rolling Hills</span>
-                                    <h1 class="hero-title"><span class="shape-text">Tea</span> <span>Garden</span></h1>
-                                    <p class="hero-desc">Immerse yourself in Srimangal’s lush green rolling hills, aromatic estates, indigenous cultures, and tranquil rainforest sanctuaries.</p>
-                                    <a href="{{ route('tours.index', ['destination' => 'srimangal']) }}" class="theme-btn">
-                                        <span>Discover Sylhet</span> <i class="fas fa-long-arrow-alt-right ms-1"></i>
-                                    </a>
+            @empty
+                <div class="carousel-item active">
+                    <div class="hero-slider-item" style="background-image: url('{{ asset('assets/images/sundorbon.webp') }}');">
+                        <div class="container">
+                            <div class="row">
+                                <div class="col-lg-10">
+                                    <div class="hero-content">
+                                        <span class="hero-badge">UNESCO World Heritage Site</span>
+                                        <h1 class="hero-title"><span class="shape-text">The</span> <span>Sundarbans</span></h1>
+                                        <p class="hero-desc">Explore the world's largest mangrove forest, home of the majestic Royal Bengal Tiger, mystical waterways, and unspoiled wilderness.</p>
+                                        <a href="{{ route('tours.index') }}" class="theme-btn">
+                                            <span>Explore Tours</span> <i class="fas fa-long-arrow-alt-right ms-1"></i>
+                                        </a>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
-
-            <!-- SLIDE 3: KAPTAI LAKE -->
-            <div class="carousel-item">
-                <div class="hero-slider-item" style="background-image: url('{{ asset('assets/images/kaptai-lake.png') }}');">
-                    <div class="plane-shape-1"><img src="{{ asset('assets/images/plane-2.png') }}" alt="Airplane"></div>
-                    <div class="plane-shape-2"><img src="{{ asset('assets/images/plane-3.png') }}" alt="Airplane"></div>
-                    <div class="container">
-                        <div class="row">
-                            <div class="col-lg-10">
-                                <div class="hero-content">
-                                    <span class="hero-badge">Serene Hill Tracts</span>
-                                    <h1 class="hero-title"><span class="shape-text">Kaptai</span> <span>Lake</span></h1>
-                                    <p class="hero-desc">Sail through turquoise waters embraced by emerald peaks in Rangamati, witnessing vibrant tribal lifestyle and magical sunsets.</p>
-                                    <a href="{{ route('tours.index', ['destination' => 'rangamati']) }}" class="theme-btn">
-                                        <span>Plan Lake Tour</span> <i class="fas fa-long-arrow-alt-right ms-1"></i>
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- SLIDE 4: COX'S BAZAR -->
-            <div class="carousel-item">
-                <div class="hero-slider-item" style="background-image: url('{{ asset('assets/images/hero-coxs-bazar.jpg') }}');">
-                    <div class="plane-shape-1"><img src="{{ asset('assets/images/plane-2.png') }}" alt="Airplane"></div>
-                    <div class="plane-shape-2"><img src="{{ asset('assets/images/plane-3.png') }}" alt="Airplane"></div>
-                    <div class="container">
-                        <div class="row">
-                            <div class="col-lg-10">
-                                <div class="hero-content">
-                                    <span class="hero-badge">Longest Natural Sea Beach</span>
-                                    <h1 class="hero-title"><span class="shape-text">Cox’s</span> <span>Bazar</span></h1>
-                                    <p class="hero-desc">Feel the golden sand under your feet across 120 uninterrupted kilometers of gentle waves, coastal seafood, and marine breezes.</p>
-                                    <a href="{{ route('tours.index', ['destination' => 'coxs-bazar']) }}" class="theme-btn">
-                                        <span>Book Beach Escape</span> <i class="fas fa-long-arrow-alt-right ms-1"></i>
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            @endforelse
         </div>
     </div>
 </section>
@@ -154,7 +159,7 @@
                 <div class="bdt-intro-stat-card">
                     <div class="bdt-intro-stat-icon"><i class="fas fa-map-marked-alt"></i></div>
                     <div>
-                        <div class="bdt-intro-stat-val">147,570 km²</div>
+                        <div class="bdt-intro-stat-val">{{ $siteSettings['bd_area'] ?? '147,570 km²' }}</div>
                         <div class="bdt-intro-stat-lbl">Total area</div>
                     </div>
                 </div>
@@ -162,7 +167,7 @@
                 <div class="bdt-intro-stat-card">
                     <div class="bdt-intro-stat-icon"><i class="fas fa-users"></i></div>
                     <div>
-                        <div class="bdt-intro-stat-val">170 Million+</div>
+                        <div class="bdt-intro-stat-val">{{ $siteSettings['bd_population'] ?? '170 Million+' }}</div>
                         <div class="bdt-intro-stat-lbl">Population</div>
                     </div>
                 </div>
@@ -170,7 +175,7 @@
                 <div class="bdt-intro-stat-card">
                     <div class="bdt-intro-stat-icon"><i class="fas fa-city"></i></div>
                     <div>
-                        <div class="bdt-intro-stat-val">Dhaka</div>
+                        <div class="bdt-intro-stat-val">{{ $siteSettings['bd_capital'] ?? 'Dhaka' }}</div>
                         <div class="bdt-intro-stat-lbl">Capital city</div>
                     </div>
                 </div>
@@ -199,7 +204,7 @@
 ========================================================================== -->
 <section class="about-section" id="about-section">
     <div class="about-shape-bg d-none d-lg-block">
-        <img src="{{ asset('assets/images/about-shape.webp') }}" alt="Background shape" loading="lazy" decoding="async">
+        <img src="{{ asset('assets/images/about-shape.webp') }}" alt="Background shape" loading="lazy" decoding="async" width="220" height="220">
     </div>
 
     <div class="container">
@@ -207,9 +212,9 @@
             <!-- Left Column: Photo & Experience Counter -->
             <div class="col-lg-5">
                 <div class="about-image-wrapper">
-                    <img src="{{ asset('assets/images/about-img.webp') }}" alt="Bongo Tanbo Travels Journey" class="main-about-img" loading="lazy" decoding="async">
+                    <img src="{{ asset('assets/images/about-img.webp') }}" alt="Bongo Tanbo Travels Journey" class="main-about-img" loading="lazy" decoding="async" width="540" height="480">
                     <div class="about-experience-box">
-                        <h2><span class="counter-value" data-count="12">12</span>+</h2>
+                        <h2><span class="counter-value" data-count="{{ (int) ($siteSettings['experience_years'] ?? 12) }}">{{ $siteSettings['experience_years'] ?? '12' }}</span>+</h2>
                         <p>Years of Experience</p>
                     </div>
                 </div>
@@ -220,11 +225,11 @@
                 <div class="about-content-wrapper">
                     <div class="section-title mb-3">
                         <span class="sub-title">About Us</span>
-                        <h2>A Bridge of Warm Hospitality &amp; Precision</h2>
+                        <h2>{{ $siteSettings['company_tagline'] ?? 'A Bridge of Warm Hospitality & Precision' }}</h2>
                     </div>
 
                     <p class="text-muted">
-                        Bongo Tanbo Travels established as a <b>Bangladesh–Japan joint venture</b> is a trusted name in the travel and tourism industry. We combine global expertise, cultural understanding, and professional excellence to deliver seamless travel experiences across Bangladesh, Japan, and beyond.
+                        {{ $siteSettings['company_name'] ?? 'Bongo Tanbo Travels' }} established as a <b>Bangladesh–Japan joint venture</b> is a trusted name in the travel and tourism industry. We combine global expertise, cultural understanding, and professional excellence to deliver seamless travel experiences across Bangladesh, Japan, and beyond.
                     </p>
 
                     <div class="about-tagline-quote">
@@ -265,7 +270,7 @@
                             <span>Read More</span> <i class="fas fa-long-arrow-alt-right ms-1"></i>
                         </a>
                         <div class="client-group">
-                            <img src="{{ asset('assets/images/client-avatars.webp') }}" alt="Satisfied Travelers" width="135" loading="lazy" decoding="async">
+                            <img src="{{ asset('assets/images/client-avatars.webp') }}" alt="Satisfied Travelers" width="135" height="48" loading="lazy" decoding="async">
                         </div>
                     </div>
                 </div>
@@ -378,7 +383,7 @@
                     <div class="tour-content">
                         <h3>Explore <br />Destinations <br />Save More Every Trip</h3>
                     </div>
-                    <div class="percent-image"><img src="{{ asset('assets/images/badge-1.webp') }}" alt="Special Discount Badge" loading="lazy" decoding="async"></div>
+                    <div class="percent-image"><img src="{{ asset('assets/images/badge-1.webp') }}" alt="Special Discount Badge" loading="lazy" decoding="async" width="90" height="90"></div>
                 </div>
             </div>
             <div class="col-xl-4 col-lg-6 col-md-6">
@@ -386,7 +391,7 @@
                     <div class="tour-content">
                         <h3>Plan Ahead, <br />Travel Smart <br />Save Big On Vacations</h3>
                     </div>
-                    <div class="percent-image"><img src="{{ asset('assets/images/badge-2.webp') }}" alt="Special Discount Badge" loading="lazy" decoding="async"></div>
+                    <div class="percent-image"><img src="{{ asset('assets/images/badge-2.webp') }}" alt="Special Discount Badge" loading="lazy" decoding="async" width="90" height="90"></div>
                 </div>
             </div>
             <div class="col-xl-4 col-lg-6 col-md-6">
@@ -394,7 +399,7 @@
                     <div class="tour-content">
                         <h3>Experience <br />The Best Trips <br />At Best Rates</h3>
                     </div>
-                    <div class="percent-image"><img src="{{ asset('assets/images/badge-3.webp') }}" alt="Special Discount Badge" loading="lazy" decoding="async"></div>
+                    <div class="percent-image"><img src="{{ asset('assets/images/badge-3.webp') }}" alt="Special Discount Badge" loading="lazy" decoding="async" width="90" height="90"></div>
                 </div>
             </div>
         </div>
@@ -423,7 +428,7 @@
                     <a href="{{ route('tours.index', ['category' => $cat->slug]) }}" class="text-decoration-none">
                         <div class="destination-feature-box">
                             <div class="icon">
-                                <img class="topCatImg" src="{{ asset($cat->icon ?? 'assets/images/cat-specialized.webp') }}" alt="{{ $cat->name }}" loading="lazy" width="45" height="45">
+                                <img class="topCatImg" src="{{ asset($cat->icon ?? 'assets/images/cat-specialized.webp') }}" alt="{{ $cat->name }}" loading="lazy" decoding="async" width="48" height="48">
                             </div>
                             <div class="content">
                                 <h5 class="text-dark">{{ $cat->name }}</h5>
@@ -443,15 +448,15 @@
             <a href="#heroBookingForm" class="theme-btn">
                 <span>Book Now</span> <i class="fas fa-long-arrow-alt-right ms-1"></i>
             </a>
-            <div class="discount-shape"><img src="{{ asset('assets/images/discount-shape.webp') }}" alt="Discount Shape" loading="lazy" decoding="async"></div>
-            <div class="bag-shape"><img src="{{ asset('assets/images/bag-shape.webp') }}" alt="Suitcase Shape" loading="lazy" decoding="async"></div>
-            <div class="plane-shape"><img src="{{ asset('assets/images/plane-shape.png') }}" alt="Airplane Shape" loading="lazy" decoding="async"></div>
+            <div class="discount-shape"><img src="{{ asset('assets/images/discount-shape.webp') }}" alt="" loading="lazy" decoding="async" width="90" height="90"></div>
+            <div class="bag-shape"><img src="{{ asset('assets/images/bag-shape.webp') }}" alt="" loading="lazy" decoding="async" width="90" height="90"></div>
+            <div class="plane-shape"><img src="{{ asset('assets/images/plane-shape.png') }}" alt="" loading="lazy" decoding="async" width="90" height="90"></div>
         </div>
     </div>
 </section>
 
 <!-- ==========================================================================
-   POPULAR IN BANGLADESH (RECOMMENDATION COLLAGE)
+   POPULAR IN BANGLADESH (RECOMMENDATION COLLAGE WITH FILTERED LINKS)
 ========================================================================== -->
 <section class="government-style-area" id="popular-section" style="background-image: url('{{ asset('assets/images/gov-bg.webp') }}');">
     <div class="container text-center mb-4">
@@ -464,9 +469,9 @@
     <div class="container">
         <div class="gov-collage-wrapper">
             <div class="gov-item item-1">
-                <a href="{{ route('tours.index') }}" class="gov-link">
+                <a href="{{ route('tours.index', ['search' => 'Waterfall']) }}" class="gov-link">
                     <div class="gov-img-box">
-                        <img src="{{ asset('assets/images/gov-waterfalls.webp') }}" alt="Waterfalls in Bangladesh" loading="lazy">
+                        <img src="{{ asset('assets/images/gov-waterfalls.webp') }}" alt="Waterfalls in Bangladesh" loading="lazy" decoding="async" width="320" height="380">
                         <div class="gov-overlay"></div>
                         <div class="gov-content"><span class="gov-tag">Charming</span><h3 class="gov-title">Waterfalls</h3></div>
                     </div>
@@ -474,9 +479,9 @@
             </div>
 
             <div class="gov-item item-2">
-                <a href="{{ route('tours.index') }}" class="gov-link">
+                <a href="{{ route('tours.index', ['destination' => 'coxs-bazar']) }}" class="gov-link">
                     <div class="gov-img-box">
-                        <img src="{{ asset('assets/images/gov-beach.webp') }}" alt="Beach in Bangladesh" loading="lazy">
+                        <img src="{{ asset('assets/images/gov-beach.webp') }}" alt="Beach in Bangladesh" loading="lazy" decoding="async" width="350" height="420">
                         <div class="gov-overlay"></div>
                         <div class="gov-content"><span class="gov-tag">Beautiful</span><h3 class="gov-title">Beach</h3></div>
                     </div>
@@ -484,9 +489,9 @@
             </div>
 
             <div class="gov-item item-3">
-                <a href="{{ route('tours.index') }}" class="gov-link">
+                <a href="{{ route('tours.index', ['category' => 'inbound-tour-packages']) }}" class="gov-link">
                     <div class="gov-img-box">
-                        <img src="{{ asset('assets/images/gov-food.webp') }}" alt="Bangladeshi Cuisine" loading="lazy">
+                        <img src="{{ asset('assets/images/gov-food.webp') }}" alt="Bangladeshi Cuisine" loading="lazy" decoding="async" width="320" height="380">
                         <div class="gov-overlay"></div>
                         <div class="gov-content"><span class="gov-tag">Tasty</span><h3 class="gov-title">Food</h3></div>
                     </div>
@@ -494,9 +499,9 @@
             </div>
 
             <div class="gov-item item-4">
-                <a href="{{ route('tours.index') }}" class="gov-link">
+                <a href="{{ route('tours.index', ['destination' => 'srimangal-tea-garden']) }}" class="gov-link">
                     <div class="gov-img-box">
-                        <img src="{{ asset('assets/images/gov-green.webp') }}" alt="Green Tourism" loading="lazy">
+                        <img src="{{ asset('assets/images/gov-green.webp') }}" alt="Green Tourism" loading="lazy" decoding="async" width="320" height="380">
                         <div class="gov-overlay"></div>
                         <div class="gov-content"><span class="gov-tag">Attractive</span><h3 class="gov-title">Green</h3></div>
                     </div>
@@ -504,9 +509,9 @@
             </div>
 
             <div class="gov-item item-5">
-                <a href="{{ route('tours.index') }}" class="gov-link">
+                <a href="{{ route('tours.index', ['search' => 'Heritage']) }}" class="gov-link">
                     <div class="gov-img-box">
-                        <img src="{{ asset('assets/images/gov-history.webp') }}" alt="Historical Heritage" loading="lazy">
+                        <img src="{{ asset('assets/images/gov-history.webp') }}" alt="Historical Heritage" loading="lazy" decoding="async" width="320" height="380">
                         <div class="gov-overlay"></div>
                         <div class="gov-content"><span class="gov-tag">Heritage Tour</span><h3 class="gov-title">Historical</h3></div>
                     </div>
@@ -514,9 +519,9 @@
             </div>
 
             <div class="gov-item item-6">
-                <a href="{{ route('tours.index') }}" class="gov-link">
+                <a href="{{ route('tours.index', ['sort' => 'price_desc']) }}" class="gov-link">
                     <div class="gov-img-box">
-                        <img src="{{ asset('assets/images/gov-luxury.webp') }}" alt="Luxury Comfort" loading="lazy">
+                        <img src="{{ asset('assets/images/gov-luxury.webp') }}" alt="Luxury Comfort" loading="lazy" decoding="async" width="320" height="380">
                         <div class="gov-overlay"></div>
                         <div class="gov-content"><span class="gov-tag">Luxury</span><h3 class="gov-title">Comfort</h3></div>
                     </div>
@@ -541,7 +546,7 @@
                 <div class="col-12 col-md-6 col-lg-3">
                     <div class="news-card-items h-100 d-flex flex-column bg-white shadow-sm rounded-4 overflow-hidden">
                         <div class="news-image overflow-hidden" style="height: 200px;">
-                            <img src="{{ asset($blog->featured_image ?? 'assets/images/blog-1.webp') }}" alt="{{ $blog->title }}" loading="lazy" class="w-100 h-100 object-fit-cover">
+                            <img src="{{ asset($blog->featured_image ?? 'assets/images/blog-1.webp') }}" alt="{{ $blog->title }}" loading="lazy" decoding="async" width="360" height="200" class="w-100 h-100 object-fit-cover">
                         </div>
                         <div class="news-content p-4 flex-grow-1 d-flex flex-column justify-content-between">
                             <div>

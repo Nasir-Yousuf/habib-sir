@@ -5,7 +5,7 @@
 
 @section('content')
 <!-- Page Banner -->
-<div class="page-banner bg-dark text-white py-5 position-relative" style="background: linear-gradient(rgba(14,27,39,0.85), rgba(14,27,39,0.85)), url('{{ asset('assets/images/tea-garden.png') }}') center/cover;">
+<div class="page-banner bg-dark text-white py-5 position-relative" style="background: linear-gradient(rgba(14,27,39,0.85), rgba(14,27,39,0.85)), url('{{ asset('assets/images/tea-garden.webp') }}') center/cover;">
     <div class="container py-4 text-center">
         <h1 class="display-5 fw-bold text-white mb-2">Our Tour Packages</h1>
         <p class="lead text-white-50 mb-0">Discover Handcrafted Itineraries Tailored to Your Dreams</p>
@@ -24,6 +24,13 @@
         <!-- Filter Controls Form -->
         <div class="card border-0 shadow-sm rounded-4 p-4 mb-5 bg-white">
             <form action="{{ route('tours.index') }}" method="GET" class="row g-3 align-items-end">
+                @if(request('departure_date'))
+                    <input type="hidden" name="departure_date" value="{{ request('departure_date') }}">
+                @endif
+                @if(request('slot'))
+                    <input type="hidden" name="slot" value="{{ request('slot') }}">
+                @endif
+
                 <!-- Search Keyword -->
                 <div class="col-md-3">
                     <label class="form-label fs-7 fw-bold text-muted">Search Tours</label>
@@ -34,7 +41,7 @@
                 </div>
 
                 <!-- Category -->
-                <div class="col-md-3">
+                <div class="col-md-2">
                     <label class="form-label fs-7 fw-bold text-muted">Category</label>
                     <select name="category" class="form-select shadow-none">
                         <option value="">All Categories</option>
@@ -50,7 +57,11 @@
                     <select name="destination" class="form-select shadow-none">
                         <option value="">All Destinations</option>
                         @foreach($destinations as $dest)
-                            <option value="{{ $dest->slug }}" {{ request('destination') == $dest->slug ? 'selected' : '' }}>{{ $dest->name }}</option>
+                            @php
+                                $reqDest = request('destination');
+                                $isSelected = $reqDest && ($reqDest === $dest->slug || Str::contains($dest->slug, $reqDest));
+                            @endphp
+                            <option value="{{ $dest->slug }}" {{ $isSelected ? 'selected' : '' }}>{{ $dest->name }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -69,13 +80,24 @@
                     </select>
                 </div>
 
+                <!-- Sort -->
+                <div class="col-md-2">
+                    <label class="form-label fs-7 fw-bold text-muted">Sort By</label>
+                    <select name="sort" class="form-select shadow-none">
+                        <option value="latest" {{ request('sort', 'latest') == 'latest' ? 'selected' : '' }}>Latest</option>
+                        <option value="price_asc" {{ request('sort') == 'price_asc' ? 'selected' : '' }}>Price: Low to High</option>
+                        <option value="price_desc" {{ request('sort') == 'price_desc' ? 'selected' : '' }}>Price: High to Low</option>
+                        <option value="duration_desc" {{ request('sort') == 'duration_desc' ? 'selected' : '' }}>Duration: Longest</option>
+                    </select>
+                </div>
+
                 <!-- Filter Actions -->
-                <div class="col-md-2 d-flex gap-2">
-                    <button type="submit" class="theme-btn w-100 py-2 justify-content-center">
-                        <i class="fas fa-filter me-1"></i> Filter
+                <div class="col-md-1 d-flex gap-1">
+                    <button type="submit" class="theme-btn w-100 py-2 px-2 justify-content-center" title="Apply Filters">
+                        <i class="fas fa-filter"></i>
                     </button>
                     @if(request()->anyFilled(['search', 'category', 'destination', 'duration', 'sort']))
-                        <a href="{{ route('tours.index') }}" class="btn btn-outline-secondary rounded-pill py-2 px-3" title="Clear Filters">
+                        <a href="{{ route('tours.index') }}" class="btn btn-outline-secondary rounded-pill py-2 px-2" title="Clear Filters">
                             <i class="fas fa-times"></i>
                         </a>
                     @endif

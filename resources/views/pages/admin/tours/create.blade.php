@@ -81,6 +81,12 @@
                 <input type="text" name="featured_image" class="form-control rounded-3" placeholder="assets/images/package-1.webp" value="{{ old('featured_image', 'assets/images/package-1.webp') }}">
             </div>
 
+            <div class="col-12">
+                <label class="form-label fs-7 fw-bold text-muted">Additional Tour Gallery Photos (Optional, Multiple)</label>
+                <input type="file" name="gallery_files[]" class="form-control rounded-3" accept="image/*" multiple>
+                <small class="text-muted fs-8">Select multiple photos to showcase on the tour detail page gallery.</small>
+            </div>
+
             <!-- Overview -->
             <div class="col-12">
                 <label class="form-label fs-7 fw-bold text-muted">Tour Overview &amp; Highlights</label>
@@ -102,11 +108,11 @@
             <div class="col-12">
                 <div class="d-flex flex-wrap gap-3 gap-md-4">
                     <div class="form-check form-switch">
-                        <input class="form-check-input" type="checkbox" name="is_active" id="isActive" value="1" checked>
+                        <input class="form-check-input" type="checkbox" name="is_active" id="isActive" value="1" {{ old('is_active', true) ? 'checked' : '' }}>
                         <label class="form-check-label fw-bold fs-7 text-dark" for="isActive">Publish Tour (Active Publicly)</label>
                     </div>
                     <div class="form-check form-switch">
-                        <input class="form-check-input" type="checkbox" name="is_featured" id="isFeatured" value="1" checked>
+                        <input class="form-check-input" type="checkbox" name="is_featured" id="isFeatured" value="1" {{ old('is_featured', true) ? 'checked' : '' }}>
                         <label class="form-check-label fw-bold fs-7 text-dark" for="isFeatured">Feature on Homepage</label>
                     </div>
                 </div>
@@ -121,27 +127,34 @@
                     </button>
                 </div>
 
+                @php
+                    $oldItineraries = old('itineraries', [['title' => '', 'accommodation' => '', 'meals' => '', 'description' => '']]);
+                @endphp
                 <div id="itineraryContainer" class="d-flex flex-column gap-3">
-                    <!-- Day 1 Default Card -->
-                    <div class="p-3 border rounded-3 bg-light itinerary-item">
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="fw-bold text-success fs-7 day-number-label">Day 1</span>
+                    @foreach($oldItineraries as $idx => $item)
+                        <div class="p-3 border rounded-3 bg-light itinerary-item">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="fw-bold text-success fs-7 day-number-label">Day {{ $idx + 1 }}</span>
+                                @if($idx > 0)
+                                    <button type="button" class="btn btn-sm btn-outline-danger remove-day-btn py-0 px-2">&times;</button>
+                                @endif
+                            </div>
+                            <div class="row g-2">
+                                <div class="col-md-6">
+                                    <input type="text" name="itineraries[{{ $idx }}][title]" class="form-control form-control-sm" placeholder="Day Title (e.g. Arrival in Dhaka)" value="{{ $item['title'] ?? '' }}">
+                                </div>
+                                <div class="col-md-3">
+                                    <input type="text" name="itineraries[{{ $idx }}][accommodation]" class="form-control form-control-sm" placeholder="Hotel Stay" value="{{ $item['accommodation'] ?? '' }}">
+                                </div>
+                                <div class="col-md-3">
+                                    <input type="text" name="itineraries[{{ $idx }}][meals]" class="form-control form-control-sm" placeholder="Meals (e.g. Dinner)" value="{{ $item['meals'] ?? '' }}">
+                                </div>
+                                <div class="col-12">
+                                    <textarea name="itineraries[{{ $idx }}][description]" class="form-control form-control-sm" rows="2" placeholder="Activities for this day...">{{ $item['description'] ?? '' }}</textarea>
+                                </div>
+                            </div>
                         </div>
-                        <div class="row g-2">
-                            <div class="col-md-6">
-                                <input type="text" name="itineraries[0][title]" class="form-control form-control-sm" placeholder="Day Title (e.g. Arrival in Dhaka)">
-                            </div>
-                            <div class="col-md-3">
-                                <input type="text" name="itineraries[0][accommodation]" class="form-control form-control-sm" placeholder="Hotel Stay">
-                            </div>
-                            <div class="col-md-3">
-                                <input type="text" name="itineraries[0][meals]" class="form-control form-control-sm" placeholder="Meals (e.g. Dinner)">
-                            </div>
-                            <div class="col-12">
-                                <textarea name="itineraries[0][description]" class="form-control form-control-sm" rows="2" placeholder="Activities for this day..."></textarea>
-                            </div>
-                        </div>
-                    </div>
+                    @endforeach
                 </div>
             </div>
 

@@ -4,7 +4,7 @@
 @section('meta_description', 'Discover iconic travel destinations in Bangladesh and Japan, from the mangrove waterways of Sundarbans to the neon skylines of Tokyo.')
 
 @section('content')
-<div class="page-banner bg-dark text-white py-5 position-relative" style="background: linear-gradient(rgba(14,27,39,0.85), rgba(14,27,39,0.85)), url('{{ asset('assets/images/kaptai-lake.png') }}') center/cover;">
+<div class="page-banner bg-dark text-white py-5 position-relative" style="background: linear-gradient(rgba(14,27,39,0.85), rgba(14,27,39,0.85)), url('{{ asset('assets/images/kaptai-lake.webp') }}') center/cover;">
     <div class="container py-4 text-center">
         <h1 class="display-5 fw-bold text-white mb-2">Featured Destinations</h1>
         <p class="lead text-white-50 mb-0">From Riverine Deltas &amp; Hill Tracts to Modern Japan</p>
@@ -24,7 +24,7 @@
                 <div class="col-md-6 col-lg-4">
                     <div class="card border-0 shadow-sm rounded-4 overflow-hidden h-100 bg-white">
                         <div class="position-relative overflow-hidden" style="height: 220px;">
-                            <img src="{{ asset($dest->banner_image ?? 'assets/images/sundorbon.png') }}" alt="{{ $dest->name }}" loading="lazy" class="w-100 h-100 object-fit-cover" style="transition: transform 0.4s ease;">
+                            <img src="{{ asset($dest->banner_image ?? 'assets/images/sundorbon.webp') }}" alt="{{ $dest->name }}" loading="lazy" decoding="async" width="400" height="220" class="w-100 h-100 object-fit-cover" style="transition: transform 0.4s ease;">
                             <span class="position-absolute top-0 end-0 m-3 badge bg-dark bg-opacity-75 text-white px-2 py-1 fs-7">
                                 {{ $dest->country }}
                             </span>

@@ -12,7 +12,6 @@
     <!-- Bootstrap 5 & Icons -->
     <link rel="stylesheet" href="{{ asset('css/bootstrap.min.css') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -274,6 +273,16 @@
                     </a>
                 </li>
                 <li>
+                    <a href="{{ route('admin.blogs.index') }}" class="nav-link {{ request()->routeIs('admin.blogs.*') ? 'active' : '' }}">
+                        <i class="fas fa-newspaper"></i> <span>Travel Blog</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ route('admin.galleries.index') }}" class="nav-link {{ request()->routeIs('admin.galleries.*') ? 'active' : '' }}">
+                        <i class="fas fa-images"></i> <span>Photo Gallery</span>
+                    </a>
+                </li>
+                <li>
                     <a href="{{ route('admin.bookings.index') }}" class="nav-link {{ request()->routeIs('admin.bookings.*') ? 'active' : '' }}">
                         <i class="fas fa-calendar-check"></i>
                         <span>Bookings</span>
@@ -289,6 +298,11 @@
                         @if(($unreadMessagesCount ?? 0) > 0)
                             <span class="badge bg-danger rounded-pill ms-auto" style="font-size: 11px;">{{ $unreadMessagesCount }}</span>
                         @endif
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ route('admin.settings.index') }}" class="nav-link {{ request()->routeIs('admin.settings.*') ? 'active' : '' }}">
+                        <i class="fas fa-cog"></i> <span>Site Settings</span>
                     </a>
                 </li>
             </ul>

@@ -16,7 +16,7 @@ class DestinationSeeder extends Seeder
                 'country' => 'Bangladesh',
                 'tagline' => 'UNESCO World Heritage Mangrove Forest',
                 'description' => "Explore the world's largest mangrove forest, home of the majestic Royal Bengal Tiger, mystical tidal waterways, and unspoiled wilderness. Experience eco-cruises on chartered river cruisers with local naturalist guides.",
-                'banner_image' => 'assets/images/sundorbon.png',
+                'banner_image' => 'assets/images/sundorbon.webp',
                 'is_featured' => true,
             ],
             [
@@ -24,7 +24,7 @@ class DestinationSeeder extends Seeder
                 'country' => 'Bangladesh',
                 'tagline' => 'Emerald Rolling Hills & Rainforests',
                 'description' => "Immerse yourself in Srimangal’s lush green rolling hills, aromatic estates, indigenous Manipuri and Khasia cultures, and tranquil Lawachara rainforest sanctuary.",
-                'banner_image' => 'assets/images/tea-garden.png',
+                'banner_image' => 'assets/images/tea-garden.webp',
                 'is_featured' => true,
             ],
             [
@@ -32,7 +32,7 @@ class DestinationSeeder extends Seeder
                 'country' => 'Bangladesh',
                 'tagline' => 'Serene Hill Tracts & Turquoise Waters',
                 'description' => 'Sail through turquoise waters embraced by emerald peaks in Rangamati, witnessing vibrant tribal lifestyle, the hanging bridge, and magical lakeside sunsets.',
-                'banner_image' => 'assets/images/kaptai-lake.png',
+                'banner_image' => 'assets/images/kaptai-lake.webp',
                 'is_featured' => true,
             ],
             [

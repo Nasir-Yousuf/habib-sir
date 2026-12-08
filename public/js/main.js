@@ -99,23 +99,7 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   /* ==========================================================================
-     3. HEADER ADDRESS TICKER (FUKUOKA & DHAKA)
-     Alternates between the Japan Headquarters and Bangladesh Liaison Office
-     addresses in the top navigation bar.
-     ========================================================================== */
-  const tickerInner = document.getElementById("addressTickerInner");
-  if (tickerInner) {
-    let currentAddress = 0; // 0 = Fukuoka, 1 = Dhaka
-    const addressHeight = 20; // 20px per item
-
-    setInterval(function () {
-      currentAddress = currentAddress === 0 ? 1 : 0;
-      tickerInner.style.transform = `translateY(-${currentAddress * addressHeight}px)`;
-    }, 4000);
-  }
-
-  /* ==========================================================================
-     4. FULLSCREEN SEARCH MODAL CONTROLS
+     3. FULLSCREEN SEARCH MODAL CONTROLS
      Opens a sleek backdrop when the search magnifying glass icon is clicked.
      Can be dismissed via the close button (×) or the Escape key.
      ========================================================================== */
@@ -265,37 +249,21 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   /* ==========================================================================
-     8. BOOKING FILTER FORM HELPER
-     Sets sensible departure dates and handles the filter submission.
+     7. BOOKING FILTER FORM HELPER
+     Sets sensible minimum departure date without overriding user selection,
+     and allows native GET submission to /tours.
      ========================================================================== */
   const datePickerInput = document.getElementById("departureDatePicker");
   if (datePickerInput) {
-    // Set tomorrow as minimum selectable date
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
     const yyyy = tomorrow.getFullYear();
     const mm = String(tomorrow.getMonth() + 1).padStart(2, "0");
     const dd = String(tomorrow.getDate()).padStart(2, "0");
-    datePickerInput.min = `${yyyy}-${mm}-${dd}`;
-    datePickerInput.value = `${yyyy}-${mm}-${dd}`;
-  }
-
-  const bookingForm = document.getElementById("heroBookingForm");
-  if (bookingForm) {
-    bookingForm.addEventListener("submit", function (e) {
-      e.preventDefault();
-      const destination =
-        this.elements["destination"]?.value || "all destinations";
-      const duration = this.elements["duration"]?.value || "any duration";
-      const date = this.elements["date"]?.value || "preferred date";
-
-      alert(
-        `Search parameters selected:\n` +
-          `• Destination: ${destination}\n` +
-          `• Duration: ${duration}\n` +
-          `• Departure: ${date}\n\n` +
-          `Redirecting to available tailored packages for Bongo Tanbo Travels!`,
-      );
-    });
+    const minDate = `${yyyy}-${mm}-${dd}`;
+    datePickerInput.min = minDate;
+    if (!datePickerInput.value) {
+      datePickerInput.value = minDate;
+    }
   }
 });

@@ -19,37 +19,121 @@
 
 <section class="section-padding bg-light">
     <div class="container">
-        <!-- Gallery Grid -->
-        <div class="row g-4">
-            @php
-                $galleryPhotos = [
-                    ['img' => 'assets/images/sundorbon.png', 'title' => 'Sundarbans Tiger Habitat', 'cat' => 'Wilderness'],
-                    ['img' => 'assets/images/tea-garden.png', 'title' => 'Srimangal Green Tea Slopes', 'cat' => 'Landscape'],
-                    ['img' => 'assets/images/kaptai-lake.png', 'title' => 'Kaptai Lake Blue Waters', 'cat' => 'Hill Tracts'],
-                    ['img' => 'assets/images/hero-coxs-bazar.jpg', 'title' => 'Cox\'s Bazar Golden Sunset', 'cat' => 'Beach'],
-                    ['img' => 'assets/images/gov-waterfalls.webp', 'title' => 'Rainforest Cascades', 'cat' => 'Waterfalls'],
-                    ['img' => 'assets/images/gov-beach.webp', 'title' => 'Bay of Bengal Coastline', 'cat' => 'Beach'],
-                    ['img' => 'assets/images/gov-food.webp', 'title' => 'Authentic Bengali Gastronomy', 'cat' => 'Culture'],
-                    ['img' => 'assets/images/gov-history.webp', 'title' => 'Medieval Terracotta Heritage', 'cat' => 'Heritage'],
-                    ['img' => 'assets/images/package-1.webp', 'title' => 'Japan Traditional Shrines', 'cat' => 'Japan'],
-                    ['img' => 'assets/images/package-2.jpg', 'title' => 'Singapore Marina Bay', 'cat' => 'Outbound'],
-                    ['img' => 'assets/images/package-5.jpg', 'title' => 'Bandarban Cloud Peaks', 'cat' => 'Trekking'],
-                    ['img' => 'assets/images/package-8.jpg', 'title' => 'Paharpur Buddhist Stupa', 'cat' => 'Archaeology'],
-                ];
-            @endphp
+        <!-- Dynamic Filter Pills -->
+        @if(($tags ?? collect())->isNotEmpty() || ($destinations ?? collect())->isNotEmpty())
+            <div class="d-flex flex-wrap justify-content-center gap-2 mb-5" id="galleryFilters">
+                <button type="button" class="btn btn-sm btn-success rounded-pill px-3 gallery-filter-btn active" data-filter="all">
+                    All Photos
+                </button>
+                @foreach(($tags ?? collect()) as $tag)
+                    <button type="button" class="btn btn-sm btn-outline-success rounded-pill px-3 gallery-filter-btn" data-filter="tag:{{ Str::slug($tag) }}">
+                        {{ $tag }}
+                    </button>
+                @endforeach
+            </div>
+        @endif
 
-            @foreach($galleryPhotos as $photo)
-                <div class="col-sm-6 col-md-4 col-lg-3">
-                    <div class="card border-0 shadow-sm rounded-4 overflow-hidden position-relative group-hover-box h-100">
-                        <img src="{{ asset($photo['img']) }}" alt="{{ $photo['title'] }}" loading="lazy" class="w-100 object-fit-cover" style="height: 240px; transition: transform 0.4s ease;">
+        <!-- Dynamic Database Gallery Grid -->
+        <div class="row g-4" id="galleryGrid">
+            @forelse($galleries as $photo)
+                @php
+                    $tagSlug = $photo->tag ? Str::slug($photo->tag) : 'general';
+                @endphp
+                <div class="col-sm-6 col-md-4 col-lg-3 gallery-card-col" data-tag="tag:{{ $tagSlug }}">
+                    <div class="card border-0 shadow-sm rounded-4 overflow-hidden h-100 bg-white">
+                        <a href="#" class="d-block overflow-hidden gallery-lightbox-trigger"
+                           data-bs-toggle="modal"
+                           data-bs-target="#galleryLightboxModal"
+                           data-img="{{ asset($photo->image_path) }}"
+                           data-title="{{ $photo->title }}"
+                           data-meta="{{ $photo->tag ?? 'Travel' }}{{ $photo->destination ? ' · ' . $photo->destination->name : '' }}">
+                            <img src="{{ asset($photo->image_path) }}"
+                                 alt="{{ $photo->title }}"
+                                 loading="lazy"
+                                 decoding="async"
+                                 width="320"
+                                 height="240"
+                                 class="w-100 object-fit-cover"
+                                 style="height: 240px; transition: transform 0.4s ease;">
+                        </a>
                         <div class="p-3 bg-white">
-                            <span class="badge bg-light text-success fs-8 mb-1">{{ $photo['cat'] }}</span>
-                            <h5 class="fs-7 fw-bold text-dark mb-0">{{ $photo['title'] }}</h5>
+                            <div class="d-flex justify-content-between align-items-center mb-1 gap-1">
+                                <span class="badge bg-light text-success fs-8">{{ $photo->tag ?? 'Archive' }}</span>
+                                @if($photo->destination)
+                                    <a href="{{ route('destinations.show', $photo->destination->slug) }}" class="text-muted fs-8 text-decoration-none text-truncate">
+                                        <i class="fas fa-map-marker-alt text-danger me-1"></i>{{ $photo->destination->name }}
+                                    </a>
+                                @endif
+                            </div>
+                            <h5 class="fs-7 fw-bold text-dark mb-0">{{ $photo->title }}</h5>
                         </div>
                     </div>
                 </div>
-            @endforeach
+            @empty
+                <div class="col-12 text-center py-5">
+                    <div class="p-5 bg-white rounded-4 shadow-sm">
+                        <i class="fas fa-images text-muted display-4 mb-3"></i>
+                        <h4 class="fw-bold">No Gallery Photos Yet</h4>
+                        <p class="text-muted mb-0">Photos uploaded from the Admin Dashboard will appear here automatically.</p>
+                    </div>
+                </div>
+            @endforelse
         </div>
     </div>
 </section>
+
+<!-- Lightbox Modal -->
+<div class="modal fade" id="galleryLightboxModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 bg-dark text-white rounded-4 overflow-hidden">
+            <div class="modal-header border-0 py-2 px-3">
+                <div>
+                    <h6 class="mb-0 fw-bold text-white" id="lightboxTitle"></h6>
+                    <small class="text-white-50" id="lightboxMeta"></small>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-0 text-center bg-black">
+                <img src="" id="lightboxImage" alt="Gallery Preview" class="img-fluid" style="max-height: 75vh;">
+            </div>
+        </div>
+    </div>
+</div>
+@endsection
+
+@section('extra_js')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const buttons = document.querySelectorAll('.gallery-filter-btn');
+    const items = document.querySelectorAll('.gallery-card-col');
+
+    buttons.forEach(btn => {
+        btn.addEventListener('click', function () {
+            buttons.forEach(b => {
+                b.classList.remove('active', 'btn-success');
+                b.classList.add('btn-outline-success');
+            });
+            this.classList.add('active', 'btn-success');
+            this.classList.remove('btn-outline-success');
+
+            const filter = this.dataset.filter;
+            items.forEach(item => {
+                if (filter === 'all' || item.dataset.tag === filter) {
+                    item.classList.remove('d-none');
+                } else {
+                    item.classList.add('d-none');
+                }
+            });
+        });
+    });
+
+    document.querySelectorAll('.gallery-lightbox-trigger').forEach(trigger => {
+        trigger.addEventListener('click', function () {
+            document.getElementById('lightboxImage').src = this.dataset.img;
+            document.getElementById('lightboxTitle').textContent = this.dataset.title || '';
+            document.getElementById('lightboxMeta').textContent = this.dataset.meta || '';
+        });
+    });
+});
+</script>
 @endsection

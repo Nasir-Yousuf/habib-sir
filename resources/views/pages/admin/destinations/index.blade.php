@@ -35,7 +35,7 @@
                 @forelse($destinations as $dest)
                     <tr>
                         <td style="width: 70px;">
-                            <img src="{{ asset($dest->banner_image ?? 'assets/images/sundorbon.png') }}" alt="{{ $dest->name }}" class="rounded-3 object-fit-cover" width="60" height="45" loading="lazy">
+                            <img src="{{ asset($dest->banner_image ?? 'assets/images/sundorbon.webp') }}" alt="{{ $dest->name }}" class="rounded-3 object-fit-cover" width="60" height="45" loading="lazy">
                         </td>
                         <td>
                             <div class="fw-bold text-dark">{{ $dest->name }}</div>
@@ -94,7 +94,7 @@
     @forelse($destinations as $dest)
         <div class="admin-mobile-card">
             <div class="d-flex gap-3 mb-3">
-                <img src="{{ asset($dest->banner_image ?? 'assets/images/sundorbon.png') }}" alt="{{ $dest->name }}" class="rounded-3 object-fit-cover flex-shrink-0" width="76" height="64" loading="lazy">
+                <img src="{{ asset($dest->banner_image ?? 'assets/images/sundorbon.webp') }}" alt="{{ $dest->name }}" class="rounded-3 object-fit-cover flex-shrink-0" width="76" height="64" loading="lazy">
                 <div class="min-w-0 flex-grow-1">
                     <div class="d-flex justify-content-between align-items-start gap-2">
                         <h6 class="fw-bold text-dark mb-1">{{ $dest->name }}</h6>
@@ -150,7 +150,7 @@
 <div class="modal fade" id="addDestModal" tabindex="-1" aria-labelledby="addDestModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg rounded-4">
-            <form action="{{ route('admin.destinations.store') }}" method="POST">
+            <form action="{{ route('admin.destinations.store') }}" method="POST" enctype="multipart/form-data">
                 @csrf
                 <div class="modal-header border-bottom p-4">
                     <h5 class="modal-title fw-bold" id="addDestModalLabel">Add New Destination</h5>
@@ -170,8 +170,12 @@
                         <input type="text" name="tagline" class="form-control rounded-3" placeholder="e.g. Emerald Rolling Hills">
                     </div>
                     <div class="mb-3">
-                        <label class="form-label small fw-bold text-muted">Banner Image Path</label>
-                        <input type="text" name="banner_image" class="form-control rounded-3" value="assets/images/sundorbon.png">
+                        <label class="form-label small fw-bold text-muted">Upload Banner Image</label>
+                        <input type="file" name="banner_image_file" class="form-control rounded-3" accept="image/*">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-muted">Or Banner Asset Path</label>
+                        <input type="text" name="banner_image" class="form-control rounded-3" value="assets/images/sundorbon.webp">
                     </div>
                     <div class="mb-3">
                         <label class="form-label small fw-bold text-muted">Description</label>
@@ -195,7 +199,7 @@
 <div class="modal fade" id="editDestModal" tabindex="-1" aria-labelledby="editDestModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg rounded-4">
-            <form id="editDestForm" method="POST">
+            <form id="editDestForm" method="POST" enctype="multipart/form-data">
                 @csrf
                 @method('PUT')
                 <div class="modal-header border-bottom p-4">
@@ -216,7 +220,11 @@
                         <input type="text" name="tagline" id="editDestTagline" class="form-control rounded-3">
                     </div>
                     <div class="mb-3">
-                        <label class="form-label small fw-bold text-muted">Banner Image Path</label>
+                        <label class="form-label small fw-bold text-muted">Upload New Banner Image</label>
+                        <input type="file" name="banner_image_file" class="form-control rounded-3" accept="image/*">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-muted">Or Banner Image Path</label>
                         <input type="text" name="banner_image" id="editDestBanner" class="form-control rounded-3">
                     </div>
                     <div class="mb-3">

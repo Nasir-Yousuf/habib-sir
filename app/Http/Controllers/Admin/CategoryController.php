@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Services\SiteCacheService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 class CategoryController extends Controller
@@ -21,17 +21,25 @@ class CategoryController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:100',
             'icon' => 'nullable|string|max:191',
+            'icon_file' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
             'description' => 'nullable|string',
             'sort_order' => 'integer|min:0',
             'is_active' => 'boolean',
         ]);
 
-        $validated['slug'] = Str::slug($validated['name']);
+        if ($request->hasFile('icon_file')) {
+            $file = $request->file('icon_file');
+            $filename = 'cat_' . time() . '_' . Str::random(6) . '.' . $file->getClientOriginalExtension();
+            $path = $file->storeAs('categories', $filename, 'public');
+            $validated['icon'] = 'storage/' . $path;
+        }
+
+        unset($validated['icon_file']);
+        $validated['slug'] = SiteCacheService::uniqueSlug(Category::class, $validated['name']);
         $validated['is_active'] = $request->boolean('is_active', true);
 
         Category::create($validated);
-        Cache::forget('all_categories');
-        Cache::forget('home_featured_tours');
+        SiteCacheService::forgetCategories();
 
         return redirect()->back()->with('success', 'Category created successfully!');
     }
@@ -43,17 +51,26 @@ class CategoryController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:100',
             'icon' => 'nullable|string|max:191',
+            'icon_file' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
             'description' => 'nullable|string',
             'sort_order' => 'integer|min:0',
             'is_active' => 'boolean',
         ]);
 
-        $validated['slug'] = Str::slug($validated['name']);
+        if ($request->hasFile('icon_file')) {
+            SiteCacheService::deletePublicStorageFile($category->icon);
+            $file = $request->file('icon_file');
+            $filename = 'cat_' . time() . '_' . Str::random(6) . '.' . $file->getClientOriginalExtension();
+            $path = $file->storeAs('categories', $filename, 'public');
+            $validated['icon'] = 'storage/' . $path;
+        }
+
+        unset($validated['icon_file']);
+        $validated['slug'] = SiteCacheService::uniqueSlug(Category::class, $validated['name'], $category->id);
         $validated['is_active'] = $request->boolean('is_active');
 
         $category->update($validated);
-        Cache::forget('all_categories');
-        Cache::forget('home_featured_tours');
+        SiteCacheService::forgetCategories();
 
         return redirect()->back()->with('success', 'Category updated successfully!');
     }
@@ -61,9 +78,9 @@ class CategoryController extends Controller
     public function destroy($id)
     {
         $category = Category::findOrFail($id);
+        SiteCacheService::deletePublicStorageFile($category->icon);
         $category->delete();
-        Cache::forget('all_categories');
-        Cache::forget('home_featured_tours');
+        SiteCacheService::forgetCategories();
 
         return redirect()->back()->with('success', 'Category deleted successfully!');
     }

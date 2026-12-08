@@ -3,7 +3,8 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Administrator Login | Bongo Tanbo Travels</title>
+    <meta name="robots" content="noindex, nofollow">
+    <title>Sign In | Bongo Tanbo Travels</title>
     
     <!-- Favicon -->
     <link rel="shortcut icon" href="{{ asset('assets/images/logo.webp') }}" type="image/x-icon">
@@ -67,10 +68,10 @@
             @csrf
 
             <div class="mb-3">
-                <label for="email" class="form-label fs-7 fw-bold text-muted">Administrator Email</label>
+                <label for="email" class="form-label fs-7 fw-bold text-muted">Email Address</label>
                 <div class="input-group">
                     <span class="input-group-text bg-light border-end-0"><i class="far fa-envelope text-muted"></i></span>
-                    <input type="email" name="email" id="email" class="form-control border-start-0 shadow-none" placeholder="admin@bongotanbo.com" required autofocus value="{{ old('email', 'admin@bongotanbo.com') }}">
+                    <input type="email" name="email" id="email" class="form-control border-start-0 shadow-none" placeholder="you@example.com" required autofocus value="{{ old('email') }}">
                 </div>
             </div>
 
@@ -78,29 +79,24 @@
                 <label for="password" class="form-label fs-7 fw-bold text-muted">Password</label>
                 <div class="input-group">
                     <span class="input-group-text bg-light border-end-0"><i class="fas fa-lock text-muted"></i></span>
-                    <input type="password" name="password" id="password" class="form-control border-start-0 shadow-none" placeholder="••••••••" required value="password">
+                    <input type="password" name="password" id="password" class="form-control border-start-0 shadow-none" placeholder="••••••••" required autocomplete="current-password">
                 </div>
             </div>
 
             <div class="d-flex justify-content-between align-items-center mb-4 fs-7">
                 <div class="form-check">
-                    <input class="form-check-input" type="checkbox" name="remember" id="remember" checked>
+                    <input class="form-check-input" type="checkbox" name="remember" id="remember">
                     <label class="form-check-label text-muted" for="remember">Keep me logged in</label>
                 </div>
             </div>
 
             <button type="submit" class="btn btn-theme w-100 mb-3">
-                <span>Sign In to Dashboard</span> <i class="fas fa-arrow-right ms-2"></i>
+                <span>Sign In</span> <i class="fas fa-arrow-right ms-2"></i>
             </button>
 
             <div class="text-center fs-7 text-muted mb-3">
                 Don't have an account yet? 
                 <a href="{{ route('register') }}" class="text-success fw-bold text-decoration-none">Create Account</a>
-            </div>
-
-            <div class="p-3 bg-light rounded-3 text-center fs-8 text-muted border">
-                <i class="fas fa-info-circle text-success me-1"></i> <b>Seed Credentials:</b><br />
-                Email: <code>admin@bongotanbo.com</code> | Password: <code>password</code>
             </div>
 
             <div class="text-center mt-4">

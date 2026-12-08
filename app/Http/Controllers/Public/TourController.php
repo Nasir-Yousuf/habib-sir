@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Destination;
 use App\Models\Tour;
+use App\Services\SiteCacheService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 
@@ -61,9 +62,9 @@ class TourController extends Controller
 
         // Sort
         if ($request->sort === 'price_asc') {
-            $query->orderBy('starting_price', 'asc');
+            $query->orderByRaw('starting_price IS NULL, starting_price ASC');
         } elseif ($request->sort === 'price_desc') {
-            $query->orderBy('starting_price', 'desc');
+            $query->orderByRaw('starting_price IS NULL, starting_price DESC');
         } elseif ($request->sort === 'duration_desc') {
             $query->orderBy('duration_days', 'desc');
         } else {
@@ -71,11 +72,11 @@ class TourController extends Controller
         }
 
         $tours = $query->paginate(12)->withQueryString();
-        $categories = Cache::remember('all_categories', 3600, function () {
+        $categories = Cache::remember(SiteCacheService::ALL_CATEGORIES, 3600, function () {
             return Category::where('is_active', true)->orderBy('sort_order')->get();
         });
-        $destinations = Cache::remember('public_destinations_all', 3600, function () {
-            return Destination::all();
+        $destinations = Cache::remember(SiteCacheService::PUBLIC_DESTINATIONS_ALL, 3600, function () {
+            return Destination::orderByDesc('is_featured')->orderBy('name')->get();
         });
 
         return view('pages.public.tours.index', compact('tours', 'categories', 'destinations'));

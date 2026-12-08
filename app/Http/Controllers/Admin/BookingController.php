@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
+use App\Services\SiteCacheService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class BookingController extends Controller
@@ -61,7 +61,7 @@ class BookingController extends Controller
             ]);
 
             foreach ($bookings as $b) {
-                fputcsv($handle, [
+                fputcsv($handle, array_map([$this, 'sanitizeCsvCell'], [
                     $b->booking_reference,
                     $b->customer_name,
                     $b->customer_email,
@@ -74,7 +74,7 @@ class BookingController extends Controller
                     ucfirst($b->status),
                     $b->special_requests ?? '',
                     $b->created_at ? $b->created_at->format('Y-m-d H:i') : '',
-                ]);
+                ]));
             }
 
             fclose($handle);
@@ -91,7 +91,7 @@ class BookingController extends Controller
         ]);
 
         $booking->update(['status' => $request->status]);
-        Cache::forget('admin_sidebar_counts');
+        SiteCacheService::forgetAdminCounts();
 
         return redirect()->back()->with('success', 'Booking status updated to ' . ucfirst($request->status));
     }
@@ -100,8 +100,17 @@ class BookingController extends Controller
     {
         $booking = Booking::findOrFail($id);
         $booking->delete();
-        Cache::forget('admin_sidebar_counts');
+        SiteCacheService::forgetAdminCounts();
 
         return redirect()->back()->with('success', 'Booking inquiry deleted.');
+    }
+
+    private function sanitizeCsvCell($value): string
+    {
+        $str = (string) $value;
+        if ($str !== '' && in_array($str[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
+            return "'" . $str;
+        }
+        return $str;
     }
 }

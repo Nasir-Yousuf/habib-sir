@@ -17,6 +17,8 @@ class DatabaseSeeder extends Seeder
             DestinationSeeder::class,
             TourSeeder::class,
             BlogSeeder::class,
+            GallerySeeder::class,
+            SiteSettingSeeder::class,
         ]);
     }
 }

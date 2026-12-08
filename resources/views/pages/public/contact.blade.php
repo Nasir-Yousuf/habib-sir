@@ -37,25 +37,25 @@
                             <i class="fas fa-map-marker-alt text-success me-3 mt-1 fs-5"></i>
                             <div>
                                 <b>Address:</b><br />
-                                Nipobon (First Floor) House No. 6, Road No. 8, Sector 11, Uttara, Dhaka 1230.
+                                {{ $siteSettings['bd_office_address'] ?? 'Nipobon (First Floor) House No. 6, Road No. 8, Sector 11, Uttara, Dhaka 1230.' }}
                             </div>
                         </div>
                         <div class="d-flex align-items-center">
                             <i class="fas fa-phone text-success me-3 fs-5"></i>
                             <div>
-                                <b>Landline:</b> <a href="tel:+88028991482" class="text-decoration-none text-muted">+88028991482</a>
+                                <b>Landline:</b> <a href="tel:{{ preg_replace('/[^0-9+]/', '', $siteSettings['bd_phone'] ?? '+88028991482') }}" class="text-decoration-none text-muted">{{ $siteSettings['bd_phone'] ?? '+88028991482' }}</a>
                             </div>
                         </div>
                         <div class="d-flex align-items-center">
                             <i class="fab fa-whatsapp text-success me-3 fs-5"></i>
                             <div>
-                                <b>WhatsApp:</b> <a href="https://wa.me/8801577509112" class="text-decoration-none text-muted">+8801612320995 | +8801577509112</a>
+                                <b>WhatsApp:</b> <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $siteSettings['bd_whatsapp_number'] ?? '8801577509112') }}" target="_blank" rel="noopener noreferrer" class="text-decoration-none text-muted">{{ $siteSettings['bd_whatsapp_display'] ?? '+8801612320995 | +8801577509112' }}</a>
                             </div>
                         </div>
                         <div class="d-flex align-items-center">
                             <i class="fas fa-envelope text-success me-3 fs-5"></i>
                             <div>
-                                <b>Email:</b> <a href="mailto:bongotanbo@gmail.com" class="text-decoration-none text-muted">bongotanbo@gmail.com</a>
+                                <b>Email:</b> <a href="mailto:{{ $siteSettings['bd_email'] ?? 'bongotanbo@gmail.com' }}" class="text-decoration-none text-muted">{{ $siteSettings['bd_email'] ?? 'bongotanbo@gmail.com' }}</a>
                             </div>
                         </div>
                     </div>
@@ -77,25 +77,25 @@
                             <i class="fas fa-map-marker-alt text-success me-3 mt-1 fs-5"></i>
                             <div>
                                 <b>Address:</b><br />
-                                Fukuoka Ken Fukuoka City Chuo-ku-Kego 2-9-10-201 Japan.
+                                {{ $siteSettings['jp_office_address'] ?? 'Fukuoka Ken Fukuoka City Chuo-ku-Kego 2-9-10-201 Japan.' }}
                             </div>
                         </div>
                         <div class="d-flex align-items-center">
                             <i class="fas fa-phone text-success me-3 fs-5"></i>
                             <div>
-                                <b>Phone:</b> <span class="text-muted">81-90-714-0758</span>
+                                <b>Phone:</b> <span class="text-muted">{{ $siteSettings['jp_phone'] ?? '81-90-714-0758' }}</span>
                             </div>
                         </div>
                         <div class="d-flex align-items-center">
                             <i class="fas fa-mobile-alt text-success me-3 fs-5"></i>
                             <div>
-                                <b>Mobile / WhatsApp:</b> <a href="tel:819029324271" class="text-decoration-none text-muted">81-90-2932-4271</a>
+                                <b>Mobile / WhatsApp:</b> <a href="tel:{{ preg_replace('/[^0-9+]/', '', $siteSettings['jp_mobile'] ?? '819029324271') }}" class="text-decoration-none text-muted">{{ $siteSettings['jp_mobile'] ?? '81-90-2932-4271' }}</a>
                             </div>
                         </div>
                         <div class="d-flex align-items-center">
                             <i class="fas fa-envelope text-success me-3 fs-5"></i>
                             <div>
-                                <b>Email:</b> <a href="mailto:hyderlemon@gmail.com" class="text-decoration-none text-muted">hyderlemon@gmail.com</a>
+                                <b>Email:</b> <a href="mailto:{{ $siteSettings['jp_email'] ?? 'hyderlemon@gmail.com' }}" class="text-decoration-none text-muted">{{ $siteSettings['jp_email'] ?? 'hyderlemon@gmail.com' }}</a>
                             </div>
                         </div>
                     </div>
@@ -116,12 +116,12 @@
                         <div class="row g-3">
                             <div class="col-md-6">
                                 <label class="form-label fs-7 fw-bold text-muted">Your Name *</label>
-                                <input type="text" name="name" class="form-control rounded-3" placeholder="John Doe" required value="{{ old('name') }}">
+                                <input type="text" name="name" class="form-control rounded-3" placeholder="John Doe" required value="{{ old('name', auth()->user()->name ?? '') }}">
                             </div>
 
                             <div class="col-md-6">
                                 <label class="form-label fs-7 fw-bold text-muted">Email Address *</label>
-                                <input type="email" name="email" class="form-control rounded-3" placeholder="name@domain.com" required value="{{ old('email') }}">
+                                <input type="email" name="email" class="form-control rounded-3" placeholder="name@domain.com" required value="{{ old('email', auth()->user()->email ?? '') }}">
                             </div>
 
                             <div class="col-md-6">

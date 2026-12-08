@@ -2,13 +2,14 @@
 
 @section('title', 'My Bookings & Inquiries | Bongo Tanbo Travels')
 @section('meta_description', 'View your personalized travel reservations, itinerary schedules, booking status, and tour vouchers with Bongo Tanbo Travels.')
+@section('meta_robots', 'noindex, nofollow')
 
 @section('content')
 <!-- Page Header Banner -->
-<div class="page-banner bg-dark text-white py-5 position-relative" style="background: linear-gradient(rgba(14,27,39,0.85), rgba(14,27,39,0.85)), url('{{ asset('assets/images/banner1.webp') }}') center/cover;">
+<div class="page-banner bg-dark text-white py-5 position-relative" style="background: linear-gradient(rgba(14,27,39,0.85), rgba(14,27,39,0.85)), url('{{ asset('assets/images/kaptai-lake.webp') }}') center/cover;">
     <div class="container py-4 text-center">
         <span class="badge px-3 py-2 rounded-pill fs-7 fw-bold mb-2 text-white" style="background-color: #809e40;">TRAVELER DASHBOARD</span>
-        <h1 class="display-6 fw-bold text-white mb-2">My Bookings & Trips</h1>
+        <h1 class="display-6 fw-bold text-white mb-2">My Bookings &amp; Trips</h1>
         <p class="text-white-50 mb-0">Welcome back, {{ $user->name }}! Manage your tour inquiries, check confirmation status, and access your tour vouchers.</p>
     </div>
 </div>
@@ -81,7 +82,7 @@
                                     <div class="col-md-8">
                                         <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
                                             <span class="badge bg-dark px-2 py-1 rounded font-monospace" style="letter-spacing: 0.5px;">{{ $booking->booking_reference }}</span>
-                                            
+
                                             @if($booking->status === 'confirmed')
                                                 <span class="badge bg-success text-white px-2 py-1 rounded-pill"><i class="fas fa-check-circle me-1"></i> Confirmed</span>
                                             @elseif($booking->status === 'cancelled')
@@ -129,9 +130,18 @@
                                             <a href="{{ route('bookings.voucher', $booking->booking_reference) }}" class="btn btn-outline-success btn-sm rounded-pill py-2 px-3 fw-bold" target="_blank">
                                                 <i class="fas fa-file-invoice me-1"></i> Tour Voucher
                                             </a>
-                                            <a href="https://wa.me/+8801577509112?text={{ urlencode('Hello Bongo Tanbo, I am inquiring regarding my booking reference: ' . $booking->booking_reference) }}" target="_blank" rel="noopener" class="btn btn-sm btn-light border rounded-pill py-2 px-3 text-success fw-semibold">
+                                            @php $waNum = preg_replace('/[^0-9]/', '', $siteSettings['bd_whatsapp_number'] ?? '8801577509112'); @endphp
+                                            <a href="https://wa.me/{{ $waNum }}?text={{ urlencode('Hello Bongo Tanbo, I am inquiring regarding my booking reference: ' . $booking->booking_reference) }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-light border rounded-pill py-2 px-3 text-success fw-semibold">
                                                 <i class="fab fa-whatsapp me-1"></i> WhatsApp Support
                                             </a>
+                                            @if($booking->status === 'pending')
+                                                <form action="{{ route('bookings.cancel', $booking->booking_reference) }}" method="POST" onsubmit="return confirm('Cancel this pending booking inquiry?');">
+                                                    @csrf
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill py-1 px-3 w-100">
+                                                        <i class="fas fa-times me-1"></i> Cancel Inquiry
+                                                    </button>
+                                                </form>
+                                            @endif
                                         </div>
                                     </div>
                                 </div>
@@ -141,11 +151,11 @@
 
                     <!-- Pagination -->
                     <div class="mt-4">
-                        {{ $bookings->links() }}
+                        {{ $bookings->links('pagination::bootstrap-5') }}
                     </div>
                 </div>
             @endif
         </div>
     </div>
 </div>
-<!-- @endsection -->
+@endsection

@@ -1,18 +1,19 @@
 FROM php:8.2-fpm-alpine
 
-# Install system dependencies & PHP extensions (including OPcache for speed)
+# Install system dependencies & PHP extensions (including OPcache and GD WebP)
 RUN apk add --no-cache \
     nginx \
-    nodejs \
-    npm \
     git \
     curl \
     libpng-dev \
+    libwebp-dev \
+    libjpeg-turbo-dev \
     libxml2-dev \
     zip \
     unzip \
     oniguruma-dev \
     libzip-dev \
+    && docker-php-ext-configure gd --with-webp --with-jpeg \
     && docker-php-ext-install pdo pdo_mysql mbstring exif pcntl bcmath gd zip opcache
 
 # Configure PHP OPcache for high-speed production execution
@@ -38,9 +39,6 @@ COPY . .
 
 # Install PHP dependencies
 RUN composer install --no-dev --optimize-autoloader --no-interaction
-
-# Install NPM dependencies, build production frontend assets, and prune node_modules
-RUN npm ci && npm run build && rm -rf node_modules /root/.npm
 
 # Set permissions
 RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache \

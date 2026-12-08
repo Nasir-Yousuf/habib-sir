@@ -1,6 +1,6 @@
 # Development & Setup Guide: Bongo Tanbo Travels (Blade Architecture)
 
-This guide provides instructions for setting up, configuring, running, and testing the application locally on PHP 8.2, Laravel 11, MySQL (XAMPP), Blade, and Vanilla JavaScript.
+This guide provides instructions for setting up, configuring, running, and testing the application locally on PHP 8.2, Laravel 12, MySQL (TiDB Cloud / XAMPP), Blade, and Vanilla JavaScript.
 
 ---
 
@@ -70,6 +70,8 @@ This populates:
 - **7 Destinations**: Sundarbans, Srimangal, Kaptai Lake, Cox's Bazar, Bandarban, Japan, Singapore.
 - **8 Tour Packages**: All reference packages with realistic itineraries, inclusions, prices, and high-resolution images.
 - **4 Travel Articles**: Insights into Bangladesh ecotourism and travel tips.
+- **12 Photo Gallery Items**: Categorized photos linked to destinations.
+- **Site Settings**: Dhaka & Fukuoka office details, WhatsApp, socials, and brand stats.
 
 ---
 
@@ -81,12 +83,8 @@ php artisan serve
 ```
 Access the application at: **`http://127.0.0.1:8000`**
 
-### Step B: (Optional) Compile Assets via Vite
-```bash
-npm install
-npm run build
-```
-In production or local development, assets are served directly from `public/` without requiring any background Node process.
+### Step B: Start Local Development
+Assets in `public/css/`, `public/js/`, and `public/assets/images/` are served directly without requiring Node.js or Vite background processes.
 
 ---
 

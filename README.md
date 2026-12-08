@@ -1,74 +1,74 @@
-# Bongo Tanbo Travels - Web Application
+# Bongo Tanbo Travels — Full-Stack Laravel 12 Web Platform
 
-A full-stack, enterprise-grade, budget-friendly travel agency web application recreating and modernizing **Bongo Tanbo Travels** ([bongotanbotravels.com](https://bongotanbotravels.com/)), the premier Bangladesh–Japan joint venture tour specialist.
+A production-ready, 100% database-driven travel agency web application for **Bongo Tanbo Travels** ([bongotanbotravels.com](https://bongotanbotravels.com/)), the premier **Bangladesh–Japan joint venture** tour operator.
 
-Built using **Laravel 12**, **Blade SSR**, **Vanilla JavaScript / Bootstrap 5**, and connected to a remote **TiDB Cloud MySQL cluster**, with automated Docker deployment on **Render Free Tier**.
+Built using **Laravel 12**, **Blade SSR**, **Bootstrap 5.3.3**, **Vanilla JavaScript**, and connected to a remote **TiDB Cloud MySQL cluster**, with automated Docker deployment on **Render** and `.htaccess` support for Apache/cPanel shared hosting.
 
 ---
 
 ## 🌟 Live Demo & Credentials
 
 - **Live URL**: [https://bongo-tanbo-travels.onrender.com](https://bongo-tanbo-travels.onrender.com)
-- **Admin Panel**: [https://bongo-tanbo-travels.onrender.com/admin/dashboard](https://bongo-tanbo-travels.onrender.com/admin/dashboard)
-  - **Email**: `admin@bongotanbo.com`
-  - **Password**: `admin123`
+- **Sign In Portal**: `/login`
+  - **Admin Email**: `admin@bongotanbo.com`
+  - **Admin Password**: `password`
+- **Customer Portal**: Register at `/register` and manage bookings at `/my-bookings`.
 
 ---
 
-## 🚀 Key Features
+## 🛠️ Complete Implementation, Bug Fixes & Optimization Plan
 
-### 1. Public Traveler Portal
-- **Homepage Showcase**: Full hero carousel, company mission, Japan–Bangladesh joint venture highlights, featured tour packages, destination highlights, testimonials, and blog previews.
-- **Tour Catalog & Smart Filters**: Search, category filters (Inbound, Outbound, Domestic, Specialized), duration filters, and sorting.
-- **Tour Detail Pages**:
-  - Day-by-day itineraries with interactive accordion breakdowns.
-  - Price per person, duration, group size, and category tags.
-  - Inclusions & Exclusions lists.
-  - Real-time booking inquiry modal linked to the database.
-- **Destinations Showcase**: Detailed regional pages (Sundarbans, Sreemangal, Kaptai Lake, Japan, etc.) with associated tours.
-- **Travel Blog & Articles**: Informative guides for international and domestic tourists.
-- **High-Definition Gallery**: Visual tours of landscapes and cultural moments.
-- **Interactive Contact & Office Maps**:
-  - Bangladesh Liaison Office (Dhaka).
-  - Japan Headquarters (Fukuoka).
-  - Validated contact inquiry form with anti-spam rate limiting.
-- **Responsive Mobile Navigation**: Off-canvas drawer menu tailored for mobile travelers with smooth touch navigation.
+Before final delivery, the entire codebase underwent a full audit and upgrade across six areas:
 
-### 2. User Authentication & Traveler Accounts
-- **Registration (`/register`)**: Open sign-up for travelers with strict validation (unique email, minimum 8-character password).
-- **Bcrypt Password Security**: Passwords hashed using standard 12-round Bcrypt (`'password' => 'hashed'`).
-- **Smart Role-Based Login (`/login`)**:
-  - `admin` users are automatically routed to the **Admin Dashboard** (`/admin/dashboard`).
-  - `customer` users are routed to their personal browsing experience.
-- **Header & Mobile Drawer Context**: Dynamic display showing traveler names, quick booking access, admin badges, and secure logout.
+### 1. Bug Fixes Implemented
+- **Hero Search Bar Fix ([`public/js/main.js`](public/js/main.js))**: Removed leftover prototype JavaScript that hijacked `#heroBookingForm` with `e.preventDefault()` and a fake `alert()`, enabling real `GET /tours?...` search filtering with preserved `departure_date` and `slot`.
+- **Traveler Dashboard Fix ([`resources/views/pages/public/my-bookings.blade.php`](resources/views/pages/public/my-bookings.blade.php))**: Fixed an unclosed `<!-- @endsection -->` HTML comment that hid the page footer/scripts, replaced the missing `banner1.webp` background with `kaptai-lake.webp`, and added an online **Cancel Inquiry** action for `pending` bookings.
+- **Customer Login Redirect Fix ([`app/Http/Controllers/Auth/LoginController.php`](app/Http/Controllers/Auth/LoginController.php))**: Fixed `showLoginForm()` so already-authenticated `customer` users redirect to `/` instead of `/admin/dashboard` (eliminating a `403 Forbidden` error).
+- **Nullable Booking Input Crash Fix ([`app/Http/Controllers/Public/BookingController.php`](app/Http/Controllers/Public/BookingController.php))**: Applied safe fallback defaults (`Flexible Schedule`, `1` adult, `0` children) when optional inputs are null/empty so `NOT NULL` database columns never fail.
+- **Tour Catalog Sorting UI ([`resources/views/pages/public/tours/index.blade.php`](resources/views/pages/public/tours/index.blade.php))**: Exposed the missing **Sort By** dropdown (`Latest`, `Price: Low to High`, `Price: High to Low`, `Duration: Longest`) wired to `Public\TourController@index`.
+- **Admin Routes & CRUD Stability ([`routes/web.php`](routes/web.php), [`Admin\TourController.php`](app/Http/Controllers/Admin/TourController.php), [`SiteCacheService.php`](app/Services/SiteCacheService.php))**:
+  - Excluded non-existent `admin.tours.show` route via `->except(['show'])`.
+  - Added automatic unique slug generation (`SiteCacheService::uniqueSlug()`) across Tours, Destinations, Categories, and Blogs to prevent duplicate-slug `500` SQL errors.
+  - Fixed tour updates so clearing `inclusions` / `exclusions` saves `[]` instead of retaining stale items, invalidated old-slug caches on rename, and cleaned up replaced/deleted upload files from `storage/app/public/`.
+  - Preserved `old()` values and escaped `<textarea>` content properly in Tour create/edit forms.
+  - Added CSV formula-injection neutralization (`=`, `+`, `-`, `@`) in booking CSV exports and fixed the `is_read` Reset button condition in Admin Messages.
+- **Flash Alerts & Layout Spacing ([`alert.blade.php`](resources/views/components/alert.blade.php), [`public.blade.php`](resources/views/layouts/public.blade.php))**: Added `info`/`warning` flash banner rendering (fixing logout notifications) and removed the permanent 16px blank top gap above the hero when no alerts exist.
 
-### 3. Comprehensive Admin Dashboard (`/admin`)
-- **Metrics Overview**: Real-time counter of total bookings, unread messages, active tours, and featured destinations.
-- **Tour Package Management**: Full CRUD (Create, Read, Update, Delete) for tour itineraries, prices, duration, highlights, and images.
-- **Destination Management**: Create and curate destination guides with banner imagery.
-- **Category Management**: Organize packages into custom travel themes.
-- **Bookings Management**: Review traveler inquiries, party sizes, special requests, and update reservation status (Pending, Confirmed, Cancelled).
-- **Messages Inbox**: Read incoming contact queries with sender details.
-- **Mobile-Responsive Admin**: Custom collapsible sidebar with off-canvas hamburger navigation for administrators managing bookings on the go.
+### 2. 100% Database-Driven CMS Architecture
+Every major public section and unused schema table is now powered by MySQL (`bongotanbo_db`) with centralized cache invalidation (`App\Services\SiteCacheService`):
+- **Dynamic Photo Gallery (`galleries` table)**: Seeded via `GallerySeeder`, rendered dynamically on `/gallery` with tag filter pills & lightbox preview, and managed in `/admin/galleries`.
+- **Tour Secondary Gallery (`tour_images` table)**: Seeded via `TourSeeder`, displayed as an interactive lightbox gallery on `/tours/{slug}`, and managed with multi-file upload/delete in `/admin/tours/{id}/edit`.
+- **Site & Office Settings (`site_settings` table)**: Seeded via `SiteSettingSeeder`, cached via `SiteSetting::allCached()`, shared across header, footer, WhatsApp pill, About, Contact, and Vouchers, and editable live in `/admin/settings`.
+- **Travel Blog CMS (`blogs` table)**: Added full Admin Blog CRUD (`/admin/blogs`) with image upload and publish toggle.
+- **Dynamic Navigation, Hero & Search Bar**: Navbar & mobile drawer Tour Categories (`$navCategories`), Hero Carousel featured slides (`$destinations`), and Hero Search Destination options (`$navDestinations`) pull directly from the database; "Popular in Bangladesh" collage cards route to filtered `/tours?...` views.
+
+### 3. Dead Code Removal & Speed Optimization
+- **Removed Bloat**: Deleted leftover static prototype (`index.html`, root `css/`, `js/`, `assets/`), reference `php-home-work (Sample)/`, unused `welcome.blade.php`, unused Tailwind/Vite boilerplate (`package.json`, `vite.config.js`, `resources/css/`, `resources/js/`, `public/build/`), orphaned upload files, and 12 unused images.
+- **WebP Image Compression**: Converted oversized PNGs (`sundorbon.png` 1.93 MB, `bg-pattern.png` 1.32 MB, `tea-garden.png` 1.30 MB, `kaptai-lake.png` 992 KB) to optimized `.webp` files — cutting homepage image payload by **~4.77 MB (>85%)**.
+- **Asset & Server Optimization**:
+  - Dropped redundant Bootstrap Icons CDN and unused `Open Sans` Google Font request.
+  - Added `filemtime()` cache-busting on `public/css/style.css` and `public/js/main.js`, plus `loading="lazy"`, `decoding="async"`, explicit `width`/`height` attributes, and `fetchpriority="high"` on the hero LCP image.
+  - Enabled Apache `mod_deflate` (Gzip) & `mod_expires` (30-day asset caching) in [`public/.htaccess`](public/.htaccess), complementing Nginx Gzip + PHP OPcache in [`Dockerfile`](Dockerfile) (streamlined without Node.js/npm).
+
+### 4. Technical & Structured-Data SEO
+- Removed static `public/robots.txt` so [`SitemapController@robots`](app/Http/Controllers/Public/SitemapController.php) serves dynamic directives (`Disallow: /admin/`, `/login`, `/register`, `/my-bookings`, `Sitemap: .../sitemap.xml`).
+- Added `meta_robots` (`noindex, nofollow` on auth & private traveler pages), `og:site_name`, `og:locale`, and **Twitter Card** meta tags in [`layouts/public.blade.php`](resources/views/layouts/public.blade.php).
+- Added safe `@json(...)` **Schema.org JSON-LD** markup across pages:
+  - **Homepage**: `TravelAgency` + `WebSite` (`SearchAction`)
+  - **Tour Detail**: `TouristTrip` + `Offer` + `BreadcrumbList`
+  - **Destination Detail**: `TouristDestination` + `BreadcrumbList`
+  - **Blog Post**: `BlogPosting` + `BreadcrumbList`
 
 ---
 
 ## 🔒 Security Architecture
 
-The application has been hardened for production:
-- **Bcrypt Password Hashing**: Passwords stored securely with 12 rounds of Bcrypt.
-- **Anti-Brute Force Rate Limiting**: Authentication routes (`/login`, `/register`) throttled to 5 requests per minute.
-- **HTTP Security Headers Middleware**:
-  - `X-Frame-Options: SAMEORIGIN` (prevents clickjacking)
-  - `X-Content-Type-Options: nosniff` (prevents MIME sniffing)
-  - `X-XSS-Protection: 1; mode=block`
-  - `Referrer-Policy: strict-origin-when-cross-origin`
-  - `Permissions-Policy: camera=(), microphone=(), geolocation=(self)`
-  - `Strict-Transport-Security` (HSTS enforced in production)
-- **XSS Sanitization Middleware**: Automatically cleans and strips dangerous HTML/JS payloads from all submitted form inputs.
-- **CSRF Token Verification**: Every POST/PUT/DELETE request verified with cryptographic CSRF tokens.
-- **Role-Based Authorization**: Protected by `admin` route middleware; unauthorized access returns HTTP 403 Forbidden.
-- **SSL Reverse Proxy Compatibility**: Configured `trustProxies(at: '*')` and `URL::forceScheme('https')` to prevent mixed-content blocks when deployed behind cloud load balancers.
+- **Bcrypt Password Hashing**: 12 rounds via Laravel `'password' => 'hashed'` (no pre-filled passwords on `/login`).
+- **Anti-Brute Force & Anti-Spam Rate Limiting**: `throttle:5,1` on `/login`, `/register`, `/contact`, and `/bookings`.
+- **HTTP Security Headers Middleware**: `X-Frame-Options: SAMEORIGIN`, `X-Content-Type-Options: nosniff`, `X-XSS-Protection: 1; mode=block`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, and `HSTS` in production.
+- **XSS Sanitization & CSRF Protection**: `SanitizeInputMiddleware` + `@csrf` tokens on all state-changing forms + CSV formula-injection escaping.
+- **Role-Based Authorization**: `EnsureAdminMiddleware` restricts `/admin/*` to `role === 'admin'` (HTTP `403` otherwise).
+- **Isolated Test Configuration**: [`phpunit.xml`](phpunit.xml) runs against in-memory SQLite (`:memory:`) with zero live credentials tracked in Git.
 
 ---
 
@@ -77,71 +77,46 @@ The application has been hardened for production:
 | Layer | Technology |
 | :--- | :--- |
 | **Backend Framework** | Laravel 12 (PHP 8.2+) |
-| **Database** | MySQL 8.0 Compatible (TiDB Cloud Serverless Cluster) |
+| **Database** | MySQL 8.0 Compatible (TiDB Cloud Serverless Cluster / Local MySQL) |
 | **Templating Engine** | Laravel Blade SSR |
-| **Frontend Styling** | Bootstrap 5, Custom CSS3, Tailwind CSS (Vite), FontAwesome 6 |
-| **Asset Bundler** | Vite 7 |
-| **Containerization** | Docker (Alpine Linux, PHP-FPM, Nginx) |
-| **Hosting Platform** | Render Free Tier (Web Service) |
+| **Frontend Styling** | Bootstrap 5.3.3, Custom CSS3 (`public/css/style.css`), Font Awesome 6.5.1 |
+| **Client Interactivity** | Vanilla JavaScript ES6+ (`public/js/main.js`) |
+| **Containerization & Hosting** | Docker (Alpine Linux, PHP 8.2-FPM, OPcache, Nginx) on Render / Apache `.htaccess` |
 
 ---
 
 ## 📦 Local Development Setup
 
 ### Prerequisites
-- PHP 8.2 or higher
+- PHP 8.2+ (with `pdo_mysql`, `pdo_sqlite`, `gd`, `mbstring`, `openssl`, `fileinfo`)
 - Composer 2.x
-- Node.js 18+ and npm
-- MySQL or access to the remote database
 
-### Step-by-Step Installation
-
+### Installation Steps
 1. **Clone the Repository**:
    ```bash
    git clone https://github.com/Nasir-Yousuf/habib-sir.git
    cd habib-sir
    ```
-
-2. **Install Backend Dependencies**:
+2. **Install PHP Dependencies**:
    ```bash
    composer install
    ```
-
-3. **Install Frontend Dependencies & Build Assets**:
-   ```bash
-   npm install
-   npm run build
-   ```
-
-4. **Environment Setup**:
+3. **Environment Setup**:
    ```bash
    copy .env.example .env
    php artisan key:generate
    ```
-
-5. **Configure Database in `.env`**:
-   ```env
-   DB_CONNECTION=mysql
-   DB_HOST=gateway01.us-east-1.prod.aws.tidbcloud.com
-   DB_PORT=4000
-   DB_DATABASE=bongotanbo_db
-   DB_USERNAME=your_db_username
-   DB_PASSWORD=your_db_password
-   MYSQL_ATTR_SSL_CA=true
-   MYSQL_ATTR_SSL_VERIFY_SERVER_CERT=false
-   ```
-
-6. **Run Migrations & Seeders (if initializing a fresh database)**:
+   Configure `DB_CONNECTION=mysql` and your local MySQL or TiDB Cloud credentials inside `.env`.
+4. **Run Migrations & Seeders**:
    ```bash
    php artisan migrate --seed
    ```
-
-7. **Link Storage**:
+   This seeds the admin account (`admin@bongotanbo.com` / `password`), 11 categories, 7 destinations, 8 tours with itineraries & secondary images, 4 blogs, 12 gallery photos, and site settings.
+5. **Link Public Storage**:
    ```bash
    php artisan storage:link
    ```
-
-8. **Start Local Development Server**:
+6. **Start Local Server**:
    ```bash
    php artisan serve
    ```
@@ -149,30 +124,17 @@ The application has been hardened for production:
 
 ---
 
-## 🧪 Testing
+## 🧪 Automated Testing & Verification
 
-The project includes unit and feature test suites covering public pages, authentication, database persistence, and admin authorization.
+Tests run in complete isolation using SQLite `:memory:` + `RefreshDatabase` (never touching the live database):
 
-Run the test suite:
 ```bash
 php artisan test
 ```
 
----
-
-## 💡 Suggested Features for Future Iterations
-
-While preserving the clean, lightweight, mobile-responsive architecture without introducing unnecessary microservices or heavy Node.js dependencies, the following enhancements are recommended:
-
-1. **Traveler Booking History & Profile Dashboard (`/my-bookings`)**:
-   - Allow logged-in travelers to view their booking inquiry status (Pending / Confirmed / Completed) and download a PDF booking voucher.
-2. **Instant WhatsApp / Telegram Quick Chat Integration**:
-   - A floating contact pill on mobile that opens an instant WhatsApp chat with pre-filled text (e.g., *"Hello Bongo Tanbo, I am interested in the 5-day Sundarbans tour"*).
-3. **Automated Email Notifications (Laravel Mailable / SMTP)**:
-   - Send an immediate branded HTML receipt to the customer when they submit a booking or contact form, and alert the admin inbox (`admin@bongotanbo.com`).
-4. **Multi-Currency Display (BDT / JPY / USD)**:
-   - A lightweight vanilla JS currency switcher in the header converting prices between Bangladeshi Taka (BDT), Japanese Yen (JPY), and US Dollars (USD) for international visitors.
-5. **Customer Reviews & Ratings on Tours**:
-   - Allow verified travelers to leave 5-star ratings and written feedback directly on completed tour packages.
-6. **Payment Gateway Integration (SSLCommerz / Stripe / bKash)**:
-   - Support seamless local bKash/Nagad and international credit card deposit payments directly on booking confirmation.
+Additional integrity checks:
+```bash
+php artisan route:list
+php artisan view:cache
+php artisan view:clear
+```

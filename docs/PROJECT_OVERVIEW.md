@@ -3,18 +3,17 @@
 ## 1. Executive Summary & Purpose
 **Bongo Tanbo Travels** ([bongotanbotravels.com](https://bongotanbotravels.com/)) is the official web portal for the premier **Bangladesh–Japan joint venture** travel and tour company. The platform provides tailor-made inbound, outbound, cultural, ecological, and heritage travel packages across Bangladesh, Japan, and international destinations.
 
-This project delivers a production-grade, highly performant, cost-effective web application built on **Laravel 11, Blade, MySQL, HTML5, CSS3, and Vanilla JavaScript**.
+This project delivers a production-grade, highly performant, cost-effective web application built on **Laravel 12, Blade, MySQL, HTML5, CSS3, and Vanilla JavaScript**.
 
 ---
 
 ## 2. Updated Architecture Decision & Justification
 
 ### Selected Stack
-- **Backend**: PHP 8.2+ with Laravel 11 (Routing, Controllers, Eloquent ORM, Middleware, Form Requests, Validation, Authentication, Blade Templating, Caching).
-- **Frontend**: Blade Components, Semantic HTML5, Modular CSS3 / Tailwind, Vanilla JavaScript (ES6+).
-- **Database**: MySQL 8.0 / MariaDB (Relational schema, foreign keys, indexing).
-- **Asset Pipeline**: Vite (Asset compilation, minification, and bundling).
-- **Hosting Target**: Affordable shared hosting (cPanel/DirectAdmin with Apache/LiteSpeed) or modest Linux VPS ($5–$10/mo) with no requirement for permanent Node.js SSR processes.
+- **Backend**: PHP 8.2+ with Laravel 12 (Routing, Controllers, Eloquent ORM, Middleware, Form Requests, Validation, Authentication, Blade Templating, Caching).
+- **Frontend**: Blade Components, Semantic HTML5, Bootstrap 5.3.3, Modular CSS3, Vanilla JavaScript (ES6+).
+- **Database**: MySQL 8.0 / TiDB Cloud (Relational schema, foreign keys, indexing).
+- **Hosting Target**: Docker (PHP-FPM + OPcache + Nginx) on Render or affordable shared hosting (cPanel/DirectAdmin with Apache `.htaccess` Gzip & browser caching).
 
 ### Why This Architecture Was Selected
 
@@ -56,8 +55,8 @@ This project delivers a production-grade, highly performant, cost-effective web 
 
 ### Administrative Management (Admin Dashboard)
 - **Executive Analytics**: Key metrics overview (total tours, active bookings, pending inquiries, contact messages).
-- **Tour Management (CRUD)**: Create, edit, and delete tours, manage day-by-day itineraries, upload multiple images, adjust prices, toggle featured status.
-- **Destination & Category Management**: Organize tour classifications and geographic regions.
+- **Tour & Destination Management (CRUD)**: Create, edit, and delete tours, manage day-by-day itineraries, upload multiple gallery images, adjust prices, toggle featured status.
+- **Blog, Photo Gallery & Site Settings CMS**: Full CRUD for travel articles, gallery photos, and global business/office settings (`SiteSetting`).
 - **Booking & Inquiry Workflow**: Review inbound customer inquiries, update statuses (`pending`, `contacted`, `confirmed`, `cancelled`), and filter by date/tour.
 - **Contact Message Inbox**: Track user inquiries with read/unread statuses and response notes.
 - **Content Caching & Cache Invalidation**: Automatic cache busting when content is published or updated.

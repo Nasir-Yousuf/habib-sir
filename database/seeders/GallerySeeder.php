@@ -29,7 +29,7 @@ class GallerySeeder extends Seeder
             ['title' => 'Medieval Terracotta Heritage', 'image_path' => 'assets/images/gov-history.webp', 'tag' => 'Heritage', 'destination_id' => $srimangal?->id, 'sort_order' => 8],
             ['title' => 'Japan Traditional Shrines', 'image_path' => 'assets/images/package-1.webp', 'tag' => 'Japan', 'destination_id' => $japan?->id, 'sort_order' => 9],
             ['title' => 'Singapore Marina Bay', 'image_path' => 'assets/images/package-2.jpg', 'tag' => 'Outbound', 'destination_id' => $singapore?->id, 'sort_order' => 10],
-            ['title' => 'Bandarban Cloud Peaks', 'image_path' => 'assets/images/package-5.jpg', 'tag' => 'Trekking', 'destination_id' => $bandarban?->id, 'sort_order' => 11],
+            ['title' => 'Bandarban Cloud Peaks', 'image_path' => 'assets/images/hero-bandarban.webp', 'tag' => 'Trekking', 'destination_id' => $bandarban?->id, 'sort_order' => 11],
             ['title' => 'Paharpur Buddhist Stupa', 'image_path' => 'assets/images/package-8.jpg', 'tag' => 'Archaeology', 'destination_id' => $srimangal?->id, 'sort_order' => 12],
         ];
 

@@ -203,10 +203,6 @@
    SECTION 3: ABOUT US SECTION
 ========================================================================== -->
 <section class="about-section" id="about-section">
-    <div class="about-shape-bg d-none d-lg-block">
-        <img src="{{ asset('assets/images/about-shape.webp') }}" alt="Background shape" loading="lazy" decoding="async" width="220" height="220">
-    </div>
-
     <div class="container">
         <div class="row g-5 align-items-center">
             <!-- Left Column: Photo & Experience Counter -->
@@ -424,14 +420,15 @@
 
         <div class="row g-3">
             @foreach($categories as $cat)
-                <div class="col-6 col-md-4 col-lg-3">
-                    <a href="{{ route('tours.index', ['category' => $cat->slug]) }}" class="text-decoration-none">
+                <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                    <a href="{{ route('tours.index', ['category' => $cat->slug]) }}" class="d-block h-100 text-decoration-none">
                         <div class="destination-feature-box">
                             <div class="icon">
-                                <img class="topCatImg" src="{{ asset($cat->icon ?? 'assets/images/cat-specialized.webp') }}" alt="{{ $cat->name }}" loading="lazy" decoding="async" width="48" height="48">
+                                <img class="topCatImg" src="{{ asset($cat->icon ?? 'assets/images/cat-specialized.webp') }}" alt="{{ $cat->name }}" loading="lazy" decoding="async" width="72" height="72">
                             </div>
                             <div class="content">
                                 <h5 class="text-dark">{{ $cat->name }}</h5>
+                                <span class="cat-link-hint">Explore tours <i class="fas fa-arrow-right ms-1"></i></span>
                             </div>
                         </div>
                     </a>

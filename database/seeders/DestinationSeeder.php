@@ -48,7 +48,7 @@ class DestinationSeeder extends Seeder
                 'country' => 'Bangladesh',
                 'tagline' => 'Mist-Covered Cloud Peaks & Waterfalls',
                 'description' => 'Discover the highest peaks of Bangladesh, including Nilgiri, Boga Lake, and Nafakhum falls, combined with the warmth of indigenous hill communities.',
-                'banner_image' => 'assets/images/package-5.jpg',
+                'banner_image' => 'assets/images/hero-bandarban.webp',
                 'is_featured' => true,
             ],
             [

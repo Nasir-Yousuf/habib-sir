@@ -45,7 +45,7 @@
                     <!-- Brand Logo -->
                     <div class="header-left">
                         <a href="{{ route('home') }}" class="header-logo d-flex align-items-center gap-2" title="{{ $companyName }} Home">
-                            <img src="{{ asset('assets/images/logo.webp') }}" alt="{{ $companyName }} Logo" width="52" height="52">
+                            <img src="{{ asset('assets/images/logo.webp') }}" alt="{{ $companyName }} Logo" width="60" height="60">
                             <h3 class="header-brand-title d-none d-sm-inline mb-0">{{ $companyName }}</h3>
                         </a>
                     </div>
@@ -58,42 +58,63 @@
                                     <a href="{{ route('home') }}"><span>Home</span></a>
                                 </li>
 
-                                <li class="has-dropdown {{ request()->routeIs('about') ? 'active' : '' }}">
+                                <li class="has-dropdown {{ request()->routeIs('about', 'about.*', 'attractions.*', 'faq') ? 'active' : '' }}">
                                     <a href="{{ route('about') }}">
                                         <span>About Us</span>
                                         <i class="fas fa-chevron-down ms-1"></i>
                                     </a>
                                     <ul class="submenu shadow-lg">
                                         <li><a href="{{ route('about') }}">About {{ $companyName }}</a></li>
-                                        <li><a href="{{ route('home') }}#riverine-section">About Bangladesh</a></li>
-                                        <li><a href="{{ route('home') }}#choose-us">About Partners</a></li>
-                                        <li><a href="{{ route('home') }}#footer">Contact Offices</a></li>
+                                        <li><a href="{{ route('about.bangladesh') }}">About Bangladesh</a></li>
+                                        <li><a href="{{ route('attractions.index') }}">Bangladesh Divisions &amp; Districts</a></li>
+                                        <li><a href="{{ route('about.partners') }}">About Partners</a></li>
+                                        <li><a href="{{ route('faq') }}">FAQ</a></li>
                                     </ul>
                                 </li>
 
-                                <li class="has-dropdown {{ request()->routeIs('tours.*') ? 'active' : '' }}">
+                                <li class="has-dropdown {{ request()->routeIs('services.*') ? 'active' : '' }}">
+                                    <a href="{{ route('services.index') }}">
+                                        <span>Services</span>
+                                        <i class="fas fa-chevron-down ms-1"></i>
+                                    </a>
+                                    <ul class="submenu shadow-lg">
+                                        <li><a href="{{ route('services.index') }}">All Services</a></li>
+                                        <li><a href="{{ route('services.show', 'air-ticketing-flight-booking') }}">Air Ticketing &amp; Flight Booking</a></li>
+                                        <li><a href="{{ route('services.show', 'logistics-transportation-support') }}">Logistics &amp; Transportation</a></li>
+                                        <li><a href="{{ route('services.show', 'travel-insurance') }}">Travel Insurance</a></li>
+                                        <li><a href="{{ route('services.show', 'visa-assistance') }}">Visa Assistance</a></li>
+                                        <li><a href="{{ route('services.show', 'visa-processing') }}">Visa Processing</a></li>
+                                        <li><a href="{{ route('services.show', 'resort-stays') }}">Resort Stays</a></li>
+                                    </ul>
+                                </li>
+
+                                <li class="has-dropdown {{ request()->routeIs('tours.*', 'tailor-made*') ? 'active' : '' }}">
                                     <a href="{{ route('tours.index') }}">
                                         <span>Tour Packages</span>
                                         <i class="fas fa-chevron-down ms-1"></i>
                                     </a>
                                     <ul class="submenu shadow-lg">
                                         <li><a href="{{ route('tours.index') }}">All Tour Packages</a></li>
+                                        <li><a href="{{ route('tailor-made') }}">Tailor-Made Packages</a></li>
                                         @foreach(($navCategories ?? collect()) as $cat)
                                             <li><a href="{{ route('tours.index', ['category' => $cat->slug]) }}">{{ $cat->name }}</a></li>
                                         @endforeach
                                     </ul>
                                 </li>
 
-                                <li class="{{ request()->routeIs('destinations.*') ? 'active' : '' }}">
-                                    <a href="{{ route('destinations.index') }}"><span>Destinations</span></a>
-                                </li>
-
                                 <li class="{{ request()->routeIs('blog.*') ? 'active' : '' }}">
                                     <a href="{{ route('blog.index') }}"><span>Travel Blog</span></a>
                                 </li>
 
-                                <li class="{{ request()->routeIs('gallery.index') ? 'active' : '' }}">
-                                    <a href="{{ route('gallery.index') }}"><span>Gallery</span></a>
+                                <li class="has-dropdown {{ request()->routeIs('gallery.index', 'archive.*') ? 'active' : '' }}">
+                                    <a href="{{ route('archive.index') }}">
+                                        <span>Archive</span>
+                                        <i class="fas fa-chevron-down ms-1"></i>
+                                    </a>
+                                    <ul class="submenu shadow-lg">
+                                        <li><a href="{{ route('archive.index') }}">Tour Archive</a></li>
+                                        <li><a href="{{ route('gallery.index') }}">Gallery</a></li>
+                                    </ul>
                                 </li>
 
                                 <li class="{{ request()->routeIs('contact.index') ? 'active' : '' }}">
@@ -106,31 +127,31 @@
                     <!-- Action Controls -->
                     <div class="header-actions d-flex align-items-center gap-3">
                         <a href="{{ route('tours.index') }}" class="book-btn" title="Book your tailored tour">
-                            <i class="far fa-calendar-check me-1"></i> Book Now
+                            <i class="far fa-calendar-check me-2"></i> Book Now
                         </a>
 
                         @auth
                             @if(Auth::user()->role === 'admin')
                                 <a href="{{ route('admin.dashboard') }}" class="login-btn d-none d-sm-inline-flex" title="Admin Dashboard">
-                                    <i class="fas fa-tachometer-alt me-1"></i> Admin
+                                    <i class="fas fa-tachometer-alt me-2"></i> Admin
                                 </a>
                             @else
                                 <a href="{{ route('my-bookings') }}" class="login-btn d-none d-sm-inline-flex" title="My Bookings">
-                                    <i class="fas fa-suitcase-rolling me-1"></i> My Trips
+                                    <i class="fas fa-suitcase-rolling me-2"></i> My Trips
                                 </a>
                                 <form action="{{ route('logout') }}" method="POST" class="d-none d-sm-inline-flex">
                                     @csrf
-                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3 py-1" style="font-size: 13px;" title="Logout">
-                                        <i class="fas fa-sign-out-alt me-1"></i> Logout
+                                    <button type="submit" class="btn btn-sm btn-outline-danger d-inline-flex align-items-center justify-content-center rounded-pill px-3 py-1" style="font-size: 13px;" title="Logout">
+                                        <i class="fas fa-sign-out-alt me-2"></i> Logout
                                     </button>
                                 </form>
                             @endif
                         @else
                             <a href="{{ route('login') }}" class="login-btn d-none d-sm-inline-flex" title="User Sign In">
-                                <i class="far fa-user me-1"></i> Login
+                                <i class="far fa-user me-2"></i> Login
                             </a>
-                            <a href="{{ route('register') }}" class="btn btn-sm btn-outline-success d-none d-md-inline-flex rounded-pill px-3" style="font-size: 13px;" title="Register Account">
-                                <i class="fas fa-user-plus me-1"></i> Register
+                            <a href="{{ route('register') }}" class="register-btn d-none d-md-inline-flex align-items-center justify-content-center" title="Register Account">
+                                <i class="fas fa-user-plus me-2"></i> Register
                             </a>
                         @endauth
 

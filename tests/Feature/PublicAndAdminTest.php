@@ -24,6 +24,7 @@ class PublicAndAdminTest extends TestCase
     {
         $response = $this->get('/');
         $response->assertStatus(200);
+        $response->assertSee('id="preloader"', false);
         $response->assertSee('Bongo Tanbo Travels');
         $response->assertSee('The Sundarbans');
         $response->assertSee('Bangladesh Tourism Board');
@@ -627,5 +628,224 @@ class PublicAndAdminTest extends TestCase
         $response->assertStatus(200);
         $response->assertHeader('X-Frame-Options', 'SAMEORIGIN');
         $response->assertHeader('X-Content-Type-Options', 'nosniff');
+    }
+
+    public function test_about_bangladesh_partners_faq_and_divisions_pages_load(): void
+    {
+        $this->get('/about-us')->assertStatus(200)->assertSee('About Bongo Tanbo Travels');
+
+        $this->get('/about-bangladesh')
+            ->assertStatus(200)
+            ->assertSee('Welcome to')
+            ->assertSee('Land of Rivers')
+            ->assertSee('Somapura Mahavihara')
+            ->assertSee('Six Unique Seasons')
+            ->assertSee('Chattogram')
+            ->assertSee('Mymensingh');
+
+        $this->get('/about-partners')
+            ->assertStatus(200)
+            ->assertSee('About Our Partners')
+            ->assertSee('Kamrul Hasan, PhD')
+            ->assertSee('Mr. Rezaul Ekram')
+            ->assertSee('Mr. Hyder Lemon');
+
+        $this->get('/faq')
+            ->assertStatus(200)
+            ->assertSee('Frequently Asked Questions')
+            ->assertSee('How do I book a trip?');
+
+        $this->get('/tourist-attractions')
+            ->assertStatus(200)
+            ->assertSee('Tourist Attractions by Division')
+            ->assertSee('Sylhet');
+
+        $this->get('/tourist-attractions/chattogram')
+            ->assertStatus(200)
+            ->assertSee('Chattogram Division')
+            ->assertSee("Cox's Bazar");
+    }
+
+    public function test_tailor_made_archive_services_and_legal_pages_work(): void
+    {
+        $this->get('/tailor-made-package')
+            ->assertStatus(200)
+            ->assertSee('Request a Tailor-Made Package');
+
+        $this->post('/tailor-made-package', [
+            'name' => 'Amina Rahman',
+            'email' => 'amina@example.com',
+            'mobile' => '+8801712345678',
+            'date' => now()->addDays(20)->format('Y-m-d'),
+            'adults' => 2,
+            'children' => 1,
+            'infants' => 0,
+            'nights' => 6,
+            'hotel_category' => '4 Star Hotel',
+            'double_rooms' => 1,
+            'single_rooms' => 0,
+            'meal_plan' => 'MAP (Modified American Plan) - 2 Meals (B + L/D)',
+            'places' => 'Sundarbans, Srimangal',
+            'message' => 'Prefer eco resort in Srimangal.',
+        ])->assertRedirect()->assertSessionHas('success');
+
+        $this->assertDatabaseHas('bookings', [
+            'customer_email' => 'amina@example.com',
+            'destination_interest' => 'Sundarbans, Srimangal',
+            'time_slot' => 'Tailor-Made (6 Nights)',
+        ]);
+
+        $this->get('/archive')
+            ->assertStatus(200)
+            ->assertSee("Let's Travel to Bhutan");
+
+        $this->get('/archive/lets-travel-to-bhutan')
+            ->assertStatus(200)
+            ->assertSee("Tiger's Nest Monastery");
+
+        $this->get('/services')
+            ->assertStatus(200)
+            ->assertSee('Air Ticketing');
+
+        $this->get('/privacy-policies')
+            ->assertStatus(200)
+            ->assertSee('Privacy Policy');
+
+        $this->get('/terms-and-conditions')
+            ->assertStatus(200)
+            ->assertSee('Refund Policy');
+    }
+
+    public function test_travel_ai_assistant_renders_and_handles_gemini_and_fallback(): void
+    {
+        $this->get('/')
+            ->assertStatus(200)
+            ->assertSee('id="chat-window"', false)
+            ->assertSee('Travel AI Assistant')
+            ->assertSee('Popular Tour Packages');
+
+        // Validation check
+        $this->postJson('/travel-ai/ask', [])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('message');
+
+        // Fallback mode when GEMINI_API_KEY is empty
+        config(['services.gemini.api_key' => '']);
+        $this->postJson('/travel-ai/ask', [
+            'message' => 'What are your office addresses and WhatsApp?',
+        ])->assertStatus(200)
+            ->assertJsonPath('configured', false)
+            ->assertJsonPath('source', 'fallback')
+            ->assertJsonFragment(['configured' => false]);
+
+        // Live Gemini API call with grounded website context
+        config([
+            'services.gemini.api_key' => 'test-gemini-key',
+            'services.gemini.model' => 'gemini-2.5-flash',
+        ]);
+
+        \Illuminate\Support\Facades\Http::fake([
+            'generativelanguage.googleapis.com/*' => \Illuminate\Support\Facades\Http::response([
+                'candidates' => [
+                    [
+                        'content' => [
+                            'parts' => [
+                                ['text' => 'We offer the **7 Days Bangladesh Standard Tour** (/tours).'],
+                            ],
+                        ],
+                    ],
+                ],
+            ], 200),
+        ]);
+
+        $response = $this->postJson('/travel-ai/ask', [
+            'message' => 'Recommend a Bangladesh tour',
+            'current_page' => '/tours',
+            'history' => [
+                ['role' => 'user', 'text' => 'Hi'],
+                ['role' => 'model', 'text' => 'Hello! How can I help?'],
+            ],
+        ]);
+
+        $response->assertStatus(200)
+            ->assertJsonPath('configured', true)
+            ->assertJsonPath('source', 'gemini')
+            ->assertJsonPath('reply', 'We offer the **7 Days Bangladesh Standard Tour** (/tours).');
+
+        \Illuminate\Support\Facades\Http::assertSent(function ($request) {
+            $body = $request->data();
+            $systemText = $body['system_instruction']['parts'][0]['text'] ?? '';
+
+            return $request->hasHeader('x-goog-api-key', 'test-gemini-key')
+                && str_contains($systemText, 'Bongo Tanbo Travels')
+                && str_contains($systemText, '/tours');
+        });
+    }
+
+    public function test_signed_in_user_travel_ai_chat_is_persisted_and_retrievable(): void
+    {
+        $user = User::factory()->create();
+        $otherUser = User::factory()->create();
+
+        config([
+            'services.gemini.api_key' => 'test-gemini-key',
+            'services.gemini.model' => 'gemini-flash-latest',
+        ]);
+
+        \Illuminate\Support\Facades\Http::fake([
+            'generativelanguage.googleapis.com/*' => \Illuminate\Support\Facades\Http::response([
+                'candidates' => [
+                    [
+                        'content' => [
+                            'parts' => [
+                                ['text' => 'Sure! Our 7 Days Bangladesh Standard Tour is ideal.'],
+                            ],
+                        ],
+                    ],
+                ],
+            ], 200),
+        ]);
+
+        $this->actingAs($user)
+            ->postJson('/travel-ai/ask', [
+                'message' => 'Plan a trip to Bangladesh',
+                'current_page' => '/tours',
+            ])
+            ->assertStatus(200)
+            ->assertJsonPath('persisted', true);
+
+        $this->assertDatabaseHas('travel_ai_messages', [
+            'user_id' => $user->id,
+            'role' => 'user',
+            'message' => 'Plan a trip to Bangladesh',
+        ]);
+
+        $this->assertDatabaseHas('travel_ai_messages', [
+            'user_id' => $user->id,
+            'role' => 'model',
+            'message' => 'Sure! Our 7 Days Bangladesh Standard Tour is ideal.',
+        ]);
+
+        // Signed-in user sees their own saved chat history
+        $this->actingAs($user)
+            ->getJson('/travel-ai/history')
+            ->assertStatus(200)
+            ->assertJsonPath('authenticated', true)
+            ->assertJsonCount(2, 'messages');
+
+        // Another user cannot see the first user's chat history
+        $this->actingAs($otherUser)
+            ->getJson('/travel-ai/history')
+            ->assertStatus(200)
+            ->assertJsonPath('authenticated', true)
+            ->assertJsonCount(0, 'messages');
+
+        // Signed-in user can clear their own history
+        $this->actingAs($user)
+            ->deleteJson('/travel-ai/history')
+            ->assertStatus(200)
+            ->assertJsonPath('cleared', true);
+
+        $this->assertDatabaseCount('travel_ai_messages', 0);
     }
 }

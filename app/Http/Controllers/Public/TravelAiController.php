@@ -1,0 +1,119 @@
+<?php
+
+namespace App\Http\Controllers\Public;
+
+use App\Http\Controllers\Controller;
+use App\Models\TravelAiMessage;
+use App\Services\TravelAiService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+class TravelAiController extends Controller
+{
+    public function __construct(
+        private readonly TravelAiService $travelAiService
+    ) {}
+
+    public function ask(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'message' => ['required', 'string', 'max:1000'],
+            'current_page' => ['nullable', 'string', 'max:200'],
+            'history' => ['nullable', 'array', 'max:10'],
+            'history.*.role' => ['required_with:history', 'in:user,model'],
+            'history.*.text' => ['required_with:history', 'string', 'max:1000'],
+        ]);
+
+        $user = $request->user();
+        $history = $validated['history'] ?? [];
+
+        if ($user) {
+            $history = TravelAiMessage::where('user_id', $user->id)
+                ->latest('id')
+                ->limit(8)
+                ->get(['role', 'message'])
+                ->reverse()
+                ->map(fn (TravelAiMessage $m): array => [
+                    'role' => $m->role,
+                    'text' => $m->message,
+                ])
+                ->values()
+                ->all();
+        }
+
+        $result = $this->travelAiService->ask(
+            $validated['message'],
+            $history,
+            $validated['current_page'] ?? null
+        );
+
+        if ($user) {
+            $pageUrl = $validated['current_page'] ?? null;
+
+            TravelAiMessage::create([
+                'user_id' => $user->id,
+                'role' => 'user',
+                'message' => $validated['message'],
+                'page_url' => $pageUrl,
+            ]);
+
+            TravelAiMessage::create([
+                'user_id' => $user->id,
+                'role' => 'model',
+                'message' => $result['reply'],
+                'page_url' => $pageUrl,
+            ]);
+        }
+
+        return response()->json([
+            'reply' => $result['reply'],
+            'configured' => $result['configured'],
+            'source' => $result['source'],
+            'persisted' => (bool) $user,
+        ]);
+    }
+
+    public function history(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        if (! $user) {
+            return response()->json([
+                'authenticated' => false,
+                'messages' => [],
+            ]);
+        }
+
+        $messages = TravelAiMessage::where('user_id', $user->id)
+            ->latest('id')
+            ->limit(50)
+            ->get(['id', 'role', 'message', 'created_at'])
+            ->reverse()
+            ->map(fn (TravelAiMessage $m): array => [
+                'id' => $m->id,
+                'role' => $m->role,
+                'text' => $m->message,
+                'created_at' => $m->created_at?->toIso8601String(),
+            ])
+            ->values()
+            ->all();
+
+        return response()->json([
+            'authenticated' => true,
+            'messages' => $messages,
+        ]);
+    }
+
+    public function clear(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        if (! $user) {
+            return response()->json(['cleared' => false], 401);
+        }
+
+        TravelAiMessage::where('user_id', $user->id)->delete();
+
+        return response()->json(['cleared' => true]);
+    }
+}

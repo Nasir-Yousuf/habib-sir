@@ -7,11 +7,16 @@ use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\Public\TourController;
 use App\Http\Controllers\Public\DestinationController;
 use App\Http\Controllers\Public\AboutController;
+use App\Http\Controllers\Public\ArchiveController;
 use App\Http\Controllers\Public\ContactController;
 use App\Http\Controllers\Public\BookingController;
 use App\Http\Controllers\Public\BlogController;
 use App\Http\Controllers\Public\GalleryController;
+use App\Http\Controllers\Public\ServiceController;
 use App\Http\Controllers\Public\SitemapController;
+use App\Http\Controllers\Public\TailorMadeController;
+use App\Http\Controllers\Public\TouristAttractionController;
+use App\Http\Controllers\Public\TravelAiController;
 
 // Auth Controllers
 use App\Http\Controllers\Auth\LoginController;
@@ -37,10 +42,25 @@ use App\Http\Controllers\Admin\SettingController as AdminSettingController;
 */
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/about', [AboutController::class, 'index'])->name('about');
+Route::get('/about-us', [AboutController::class, 'index'])->name('about.us');
+Route::get('/about-bangladesh', [AboutController::class, 'bangladesh'])->name('about.bangladesh');
+Route::get('/about-partners', [AboutController::class, 'partners'])->name('about.partners');
+Route::get('/faq', [AboutController::class, 'faq'])->name('faq');
+Route::get('/privacy-policies', [AboutController::class, 'privacy'])->name('privacy');
+Route::get('/terms-and-conditions', [AboutController::class, 'terms'])->name('terms');
+
+// Tourist Attractions (Bangladesh Divisions & Districts)
+Route::get('/tourist-attractions', [TouristAttractionController::class, 'index'])->name('attractions.index');
+Route::get('/tourist-attractions/{division}', [TouristAttractionController::class, 'show'])->name('attractions.show');
+
+// Tailor-Made Packages
+Route::get('/tailor-made-package', [TailorMadeController::class, 'index'])->name('tailor-made');
+Route::post('/tailor-made-package', [TailorMadeController::class, 'store'])->middleware('throttle:5,1')->name('tailor-made.store');
 
 // Tours
 Route::get('/tours', [TourController::class, 'index'])->name('tours.index');
 Route::get('/tours/{slug}', [TourController::class, 'show'])->name('tours.show');
+Route::redirect('/packages', '/tours', 301);
 
 // Destinations
 Route::get('/destinations', [DestinationController::class, 'index'])->name('destinations.index');
@@ -49,13 +69,25 @@ Route::get('/destinations/{slug}', [DestinationController::class, 'show'])->name
 // Blog & Stories
 Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
 Route::get('/blog/{slug}', [BlogController::class, 'show'])->name('blog.show');
+Route::redirect('/news', '/blog', 301);
 
-// Gallery
+// Archive & Gallery
+Route::get('/archive', [ArchiveController::class, 'index'])->name('archive.index');
+Route::get('/archive/{slug}', [ArchiveController::class, 'show'])->name('archive.show');
 Route::get('/gallery', [GalleryController::class, 'index'])->name('gallery.index');
+
+// Services
+Route::get('/services', [ServiceController::class, 'index'])->name('services.index');
+Route::get('/services/{slug}', [ServiceController::class, 'show'])->name('services.show');
 
 // Contact
 Route::get('/contact', [ContactController::class, 'index'])->name('contact.index');
 Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:5,1')->name('contact.store');
+
+// Travel AI Assistant
+Route::post('/travel-ai/ask', [TravelAiController::class, 'ask'])->middleware('throttle:20,1')->name('travel-ai.ask');
+Route::get('/travel-ai/history', [TravelAiController::class, 'history'])->name('travel-ai.history');
+Route::delete('/travel-ai/history', [TravelAiController::class, 'clear'])->name('travel-ai.clear');
 
 // Inquiries / Bookings
 Route::post('/bookings', [BookingController::class, 'store'])->middleware('throttle:5,1')->name('bookings.store');

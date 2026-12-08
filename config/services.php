@@ -35,4 +35,11 @@ return [
         ],
     ],
 
+    'gemini' => [
+        'api_key' => env('GEMINI_API_KEY'),
+        'project_id' => env('GEMINI_PROJECT_ID', 'gen-lang-client-0796570102'),
+        'project_number' => env('GEMINI_PROJECT_NUMBER', '999794050181'),
+        'model' => env('GEMINI_MODEL', 'gemini-flash-latest'),
+    ],
+
 ];

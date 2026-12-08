@@ -23,23 +23,42 @@
                 <a href="#" class="mobile-dropdown-toggle">About Us <i class="fas fa-chevron-down"></i></a>
                 <ul class="mobile-submenu">
                     <li><a href="{{ route('about') }}">About Bongo Tanbo</a></li>
-                    <li><a href="{{ route('home') }}#riverine-section">About Bangladesh</a></li>
-                    <li><a href="{{ route('home') }}#choose-us">About Partners</a></li>
-                    <li><a href="{{ route('home') }}#footer">Contact Offices</a></li>
+                    <li><a href="{{ route('about.bangladesh') }}">About Bangladesh</a></li>
+                    <li><a href="{{ route('attractions.index') }}">Bangladesh Divisions &amp; Districts</a></li>
+                    <li><a href="{{ route('about.partners') }}">About Partners</a></li>
+                    <li><a href="{{ route('faq') }}">FAQ</a></li>
+                </ul>
+            </li>
+            <li>
+                <a href="#" class="mobile-dropdown-toggle">Services <i class="fas fa-chevron-down"></i></a>
+                <ul class="mobile-submenu">
+                    <li><a href="{{ route('services.index') }}">All Services</a></li>
+                    <li><a href="{{ route('services.show', 'air-ticketing-flight-booking') }}">Air Ticketing &amp; Flight Booking</a></li>
+                    <li><a href="{{ route('services.show', 'logistics-transportation-support') }}">Logistics &amp; Transportation</a></li>
+                    <li><a href="{{ route('services.show', 'travel-insurance') }}">Travel Insurance</a></li>
+                    <li><a href="{{ route('services.show', 'visa-assistance') }}">Visa Assistance</a></li>
+                    <li><a href="{{ route('services.show', 'visa-processing') }}">Visa Processing</a></li>
+                    <li><a href="{{ route('services.show', 'resort-stays') }}">Resort Stays</a></li>
                 </ul>
             </li>
             <li>
                 <a href="#" class="mobile-dropdown-toggle">Tour Packages <i class="fas fa-chevron-down"></i></a>
                 <ul class="mobile-submenu">
                     <li><a href="{{ route('tours.index') }}">All Tour Packages</a></li>
+                    <li><a href="{{ route('tailor-made') }}">Tailor-Made Packages</a></li>
                     @foreach(($navCategories ?? collect()) as $cat)
                         <li><a href="{{ route('tours.index', ['category' => $cat->slug]) }}">{{ $cat->name }}</a></li>
                     @endforeach
                 </ul>
             </li>
-            <li><a href="{{ route('destinations.index') }}">Destinations</a></li>
             <li><a href="{{ route('blog.index') }}">Travel Blog</a></li>
-            <li><a href="{{ route('gallery.index') }}">Gallery</a></li>
+            <li>
+                <a href="#" class="mobile-dropdown-toggle">Archive <i class="fas fa-chevron-down"></i></a>
+                <ul class="mobile-submenu">
+                    <li><a href="{{ route('archive.index') }}">Tour Archive</a></li>
+                    <li><a href="{{ route('gallery.index') }}">Gallery</a></li>
+                </ul>
+            </li>
             <li><a href="{{ route('contact.index') }}">Contact</a></li>
             @auth
                 @if(Auth::user()->role === 'admin')

@@ -46,6 +46,17 @@
                 <p class="text-muted leading-relaxed">
                     Our dual headquarters in <b>Fukuoka, Japan</b> and <b>Uttara, Dhaka, Bangladesh</b> allow us to maintain direct relationships with airlines, top eco-resorts, local community leaders, and government agencies. We eliminate middle-agents, ensuring unmatched accountability, safety, and authenticity.
                 </p>
+                <div class="d-flex flex-wrap gap-2 mt-4">
+                    <a href="{{ route('about.bangladesh') }}" class="theme-btn py-2 px-4">
+                        <span>Explore Bangladesh</span> <i class="fas fa-arrow-right ms-1"></i>
+                    </a>
+                    <a href="{{ route('about.partners') }}" class="btn btn-outline-success rounded-pill px-4 py-2 fw-semibold">
+                        Meet Our Partners
+                    </a>
+                    <a href="{{ route('faq') }}" class="btn btn-outline-secondary rounded-pill px-4 py-2 fw-semibold">
+                        Read FAQ
+                    </a>
+                </div>
             </div>
         </div>
     </div>

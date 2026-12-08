@@ -46,10 +46,12 @@
                     <h3 class="footer-widget-title">Quick Links</h3>
                     <ul class="list-items ps-0 mb-0">
                         <li><i class="fas fa-chevron-right me-1"></i><a href="{{ route('tours.index') }}">Tour Packages</a></li>
-                        <li><i class="fas fa-chevron-right me-1"></i><a href="{{ route('destinations.index') }}">Destinations</a></li>
-                        <li><i class="fas fa-chevron-right me-1"></i><a href="{{ route('blog.index') }}">Travel Insights</a></li>
-                        <li><i class="fas fa-chevron-right me-1"></i><a href="{{ route('gallery.index') }}">Photo Gallery</a></li>
-                        <li><i class="fas fa-chevron-right me-1"></i><a href="{{ route('about') }}">About {{ $companyName }}</a></li>
+                        <li><i class="fas fa-chevron-right me-1"></i><a href="{{ route('tailor-made') }}">Tailor-Made Packages</a></li>
+                        <li><i class="fas fa-chevron-right me-1"></i><a href="{{ route('about.bangladesh') }}">About Bangladesh</a></li>
+                        <li><i class="fas fa-chevron-right me-1"></i><a href="{{ route('about.partners') }}">Our Partners</a></li>
+                        <li><i class="fas fa-chevron-right me-1"></i><a href="{{ route('faq') }}">FAQ</a></li>
+                        <li><i class="fas fa-chevron-right me-1"></i><a href="{{ route('privacy') }}">Privacy Policy</a></li>
+                        <li><i class="fas fa-chevron-right me-1"></i><a href="{{ route('terms') }}">Terms &amp; Conditions</a></li>
                         <li><i class="fas fa-chevron-right me-1"></i><a href="{{ route('contact.index') }}">Contact Us</a></li>
                     </ul>
                 </div>

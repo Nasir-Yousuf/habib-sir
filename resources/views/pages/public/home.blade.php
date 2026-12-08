@@ -191,7 +191,7 @@
                     <span class="bdt-intro-tag">Friendly People</span>
                 </div>
 
-                <a href="{{ route('about') }}" class="bdt-intro-btn">
+                <a href="{{ route('about.bangladesh') }}" class="bdt-intro-btn">
                     <span>Read More</span> <i class="fas fa-arrow-right ms-1"></i>
                 </a>
             </div>
@@ -413,7 +413,7 @@
                 <h2>Inspiration For Future Travel</h2>
                 <p class="text-muted mt-2 mb-0">Our curated destination passes save you more than individual tickets for your tailored holiday experience.</p>
             </div>
-            <a href="{{ route('tours.index') }}" class="theme-btn theme-btn-2">
+            <a href="{{ route('tailor-made') }}" class="theme-btn theme-btn-2">
                 <span>Tailor-made Packages</span> <i class="fas fa-long-arrow-alt-right ms-1"></i>
             </a>
         </div>

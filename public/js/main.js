@@ -21,6 +21,44 @@ document.addEventListener("DOMContentLoaded", function () {
   "use strict";
 
   /* ==========================================================================
+     0. PAGE PRELOADER (MULTI-VARIANT)
+     Dismisses smoothly once the page finishes loading, and handles browser
+     back/forward cache (pageshow) without flickering or freezing mid-navigation.
+     ========================================================================== */
+  const preloader = document.getElementById("preloader");
+
+  if (preloader) {
+    let preloaderHidden = false;
+    const hidePreloader = () => {
+      if (preloaderHidden) return;
+      preloaderHidden = true;
+      preloader.classList.add("loaded");
+    };
+
+    if (document.readyState === "complete") {
+      setTimeout(hidePreloader, 250);
+    } else {
+      window.addEventListener(
+        "load",
+        () => {
+          setTimeout(hidePreloader, 250);
+        },
+        { once: true }
+      );
+    }
+
+    // Safety fallback so slow external assets never block the screen
+    setTimeout(hidePreloader, 2200);
+
+    // Ensure browser back/forward cache restores the page cleanly
+    window.addEventListener("pageshow", (event) => {
+      if (event.persisted) {
+        hidePreloader();
+      }
+    });
+  }
+
+  /* ==========================================================================
      1. STICKY NAVBAR ON SCROLL
      Detects user scrolling. When scrolled past 150px, the header is pinned 
      to the top of the viewport with a subtle slide-down shadow animation.
@@ -254,16 +292,664 @@ document.addEventListener("DOMContentLoaded", function () {
      and allows native GET submission to /tours.
      ========================================================================== */
   const datePickerInput = document.getElementById("departureDatePicker");
+  const tomorrow = new Date();
+  tomorrow.setHours(0, 0, 0, 0);
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  const formatIso = (d) => {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  };
+  const formatDisplay = (iso) => {
+    const parts = iso.split("-");
+    if (parts.length !== 3) return iso;
+    const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  };
+  const minDateIso = formatIso(tomorrow);
+
   if (datePickerInput) {
-    const tomorrow = new Date();
-    tomorrow.setDate(tomorrow.getDate() + 1);
-    const yyyy = tomorrow.getFullYear();
-    const mm = String(tomorrow.getMonth() + 1).padStart(2, "0");
-    const dd = String(tomorrow.getDate()).padStart(2, "0");
-    const minDate = `${yyyy}-${mm}-${dd}`;
-    datePickerInput.min = minDate;
+    datePickerInput.min = minDateIso;
     if (!datePickerInput.value) {
-      datePickerInput.value = minDate;
+      datePickerInput.value = minDateIso;
     }
+  }
+
+  /* Custom Styled Dropdowns & Calendar for Hero Search Bar */
+  const heroForm = document.getElementById("heroBookingForm");
+  if (heroForm) {
+    const selects = heroForm.querySelectorAll("select");
+    const allDropdowns = [];
+
+    const closeAllDropdowns = () => {
+      allDropdowns.forEach(function (d) {
+        d.classList.remove("is-open");
+        const btn = d.querySelector(".booking-dropdown-trigger");
+        if (btn) btn.setAttribute("aria-expanded", "false");
+      });
+    };
+
+    selects.forEach(function (select) {
+      select.classList.add("booking-select-native");
+
+      const wrapper = document.createElement("div");
+      wrapper.className = "booking-dropdown";
+
+      const trigger = document.createElement("button");
+      trigger.type = "button";
+      trigger.className = "booking-dropdown-trigger";
+      trigger.setAttribute("aria-haspopup", "listbox");
+      trigger.setAttribute("aria-expanded", "false");
+
+      const triggerText = document.createElement("span");
+      triggerText.className = "trigger-text";
+      const selectedOption = select.options[select.selectedIndex];
+      triggerText.textContent = selectedOption ? selectedOption.textContent.trim() : "";
+
+      const chevron = document.createElement("i");
+      chevron.className = "fas fa-chevron-down";
+
+      trigger.appendChild(triggerText);
+      trigger.appendChild(chevron);
+
+      const menu = document.createElement("ul");
+      menu.className = "booking-dropdown-menu";
+      menu.setAttribute("role", "listbox");
+
+      Array.from(select.options).forEach(function (opt, idx) {
+        const item = document.createElement("li");
+        item.className = "booking-dropdown-item" + (idx === select.selectedIndex ? " is-selected" : "");
+        item.setAttribute("role", "option");
+        item.dataset.value = opt.value;
+
+        const labelSpan = document.createElement("span");
+        labelSpan.textContent = opt.textContent.trim();
+
+        const checkIcon = document.createElement("i");
+        checkIcon.className = "fas fa-check check-icon";
+
+        item.appendChild(labelSpan);
+        item.appendChild(checkIcon);
+
+        item.addEventListener("click", function (e) {
+          e.stopPropagation();
+          select.value = opt.value;
+          triggerText.textContent = opt.textContent.trim();
+          menu.querySelectorAll(".booking-dropdown-item").forEach(function (el) {
+            el.classList.remove("is-selected");
+          });
+          item.classList.add("is-selected");
+          closeAllDropdowns();
+          select.dispatchEvent(new Event("change", { bubbles: true }));
+        });
+
+        menu.appendChild(item);
+      });
+
+      trigger.addEventListener("click", function (e) {
+        e.stopPropagation();
+        const isOpen = wrapper.classList.contains("is-open");
+        closeAllDropdowns();
+        if (!isOpen) {
+          wrapper.classList.add("is-open");
+          trigger.setAttribute("aria-expanded", "true");
+        }
+      });
+
+      wrapper.appendChild(trigger);
+      wrapper.appendChild(menu);
+      select.parentNode.insertBefore(wrapper, select.nextSibling);
+      allDropdowns.push(wrapper);
+    });
+
+    /* Custom Calendar for Departure Date */
+    if (datePickerInput) {
+      datePickerInput.classList.add("booking-select-native");
+
+      const calWrapper = document.createElement("div");
+      calWrapper.className = "booking-dropdown";
+
+      const calTrigger = document.createElement("button");
+      calTrigger.type = "button";
+      calTrigger.className = "booking-dropdown-trigger";
+      calTrigger.setAttribute("aria-haspopup", "dialog");
+      calTrigger.setAttribute("aria-expanded", "false");
+
+      const calText = document.createElement("span");
+      calText.className = "trigger-text";
+      calText.textContent = formatDisplay(datePickerInput.value || minDateIso);
+
+      const calIcon = document.createElement("i");
+      calIcon.className = "far fa-calendar-alt";
+
+      calTrigger.appendChild(calText);
+      calTrigger.appendChild(calIcon);
+
+      const calMenu = document.createElement("div");
+      calMenu.className = "booking-dropdown-menu booking-calendar-menu";
+      calMenu.addEventListener("click", function (e) {
+        e.stopPropagation();
+      });
+
+      const initParts = (datePickerInput.value || minDateIso).split("-");
+      let viewYear = Number(initParts[0]);
+      let viewMonth = Number(initParts[1]) - 1;
+
+      const renderCalendar = () => {
+        calMenu.innerHTML = "";
+
+        const header = document.createElement("div");
+        header.className = "booking-cal-header";
+
+        const prevBtn = document.createElement("button");
+        prevBtn.type = "button";
+        prevBtn.className = "booking-cal-nav";
+        prevBtn.innerHTML = '<i class="fas fa-chevron-left"></i>';
+        const isMinMonth =
+          viewYear < tomorrow.getFullYear() ||
+          (viewYear === tomorrow.getFullYear() && viewMonth <= tomorrow.getMonth());
+        prevBtn.disabled = isMinMonth;
+        prevBtn.addEventListener("click", function () {
+          viewMonth--;
+          if (viewMonth < 0) {
+            viewMonth = 11;
+            viewYear--;
+          }
+          renderCalendar();
+        });
+
+        const title = document.createElement("span");
+        title.className = "booking-cal-title";
+        title.textContent = new Date(viewYear, viewMonth, 1).toLocaleDateString("en-US", {
+          month: "long",
+          year: "numeric",
+        });
+
+        const nextBtn = document.createElement("button");
+        nextBtn.type = "button";
+        nextBtn.className = "booking-cal-nav";
+        nextBtn.innerHTML = '<i class="fas fa-chevron-right"></i>';
+        nextBtn.addEventListener("click", function () {
+          viewMonth++;
+          if (viewMonth > 11) {
+            viewMonth = 0;
+            viewYear++;
+          }
+          renderCalendar();
+        });
+
+        header.appendChild(prevBtn);
+        header.appendChild(title);
+        header.appendChild(nextBtn);
+        calMenu.appendChild(header);
+
+        const weekdays = document.createElement("div");
+        weekdays.className = "booking-cal-weekdays";
+        ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].forEach(function (wd) {
+          const sp = document.createElement("span");
+          sp.textContent = wd;
+          weekdays.appendChild(sp);
+        });
+        calMenu.appendChild(weekdays);
+
+        const daysGrid = document.createElement("div");
+        daysGrid.className = "booking-cal-days";
+        const firstDay = new Date(viewYear, viewMonth, 1).getDay();
+        const totalDays = new Date(viewYear, viewMonth + 1, 0).getDate();
+
+        for (let i = 0; i < firstDay; i++) {
+          daysGrid.appendChild(document.createElement("span"));
+        }
+
+        for (let d = 1; d <= totalDays; d++) {
+          const cellDate = new Date(viewYear, viewMonth, d);
+          const cellIso = formatIso(cellDate);
+          const dayBtn = document.createElement("button");
+          dayBtn.type = "button";
+          dayBtn.className = "booking-cal-day" + (cellIso === datePickerInput.value ? " is-selected" : "");
+          dayBtn.textContent = String(d);
+          dayBtn.disabled = cellIso < minDateIso;
+
+          dayBtn.addEventListener("click", function () {
+            datePickerInput.value = cellIso;
+            calText.textContent = formatDisplay(cellIso);
+            closeAllDropdowns();
+          });
+
+          daysGrid.appendChild(dayBtn);
+        }
+
+        calMenu.appendChild(daysGrid);
+      };
+
+      renderCalendar();
+
+      calTrigger.addEventListener("click", function (e) {
+        e.stopPropagation();
+        const isOpen = calWrapper.classList.contains("is-open");
+        closeAllDropdowns();
+        if (!isOpen) {
+          renderCalendar();
+          calWrapper.classList.add("is-open");
+          calTrigger.setAttribute("aria-expanded", "true");
+        }
+      });
+
+      calWrapper.appendChild(calTrigger);
+      calWrapper.appendChild(calMenu);
+      datePickerInput.parentNode.insertBefore(calWrapper, datePickerInput.nextSibling);
+      allDropdowns.push(calWrapper);
+    }
+
+    document.addEventListener("click", closeAllDropdowns);
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") closeAllDropdowns();
+    });
+  }
+
+  /* ==========================================================================
+     8. PLANE CURSOR & SMOKE TRAIL EFFECT
+     ========================================================================== */
+  const planeSvg = document.getElementById("plane-cursor-svg");
+  const cursorToggle = document.getElementById("cursor-effect-toggle");
+  if (planeSvg && cursorToggle) {
+    let smokePool = [];
+    let isEnabled = localStorage.getItem("plane_cursor_enabled") === "true";
+    cursorToggle.checked = isEnabled;
+    planeSvg.style.display = isEnabled ? "block" : "none";
+
+    cursorToggle.addEventListener("change", function () {
+      isEnabled = this.checked;
+      localStorage.setItem("plane_cursor_enabled", isEnabled);
+      if (isEnabled) {
+        planeSvg.style.display = "block";
+      } else {
+        planeSvg.style.display = "none";
+        smokePool.forEach((p) => {
+          if (p.el) p.el.remove();
+        });
+        smokePool = [];
+      }
+    });
+
+    let mouseX = window.innerWidth / 2;
+    let mouseY = window.innerHeight / 2;
+    let planeX = window.innerWidth / 2;
+    let planeY = window.innerHeight / 2;
+    let planeAngle = 0;
+    let frameCount = 0;
+    let isFollowing = false;
+    let autoAngle = 0;
+    let idleTimer = null;
+
+    document.addEventListener("mousemove", function (e) {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+      isFollowing = true;
+      clearTimeout(idleTimer);
+      idleTimer = setTimeout(function () {
+        isFollowing = false;
+      }, 2000);
+    });
+
+    document.addEventListener("mouseleave", function () {
+      isFollowing = false;
+    });
+
+    function spawnSmoke(x, y, angle) {
+      if (!isEnabled) return;
+      for (let i = 0; i < 3; i++) {
+        const el = document.createElement("div");
+        el.className = "plane-cursor-smoke";
+        const sz = 6 + Math.random() * 10;
+        const offset = (Math.random() - 0.5) * 8;
+        const tailX = x - Math.cos(angle) * 28 + Math.sin(angle) * offset;
+        const tailY = y - Math.sin(angle) * 28 - Math.cos(angle) * offset;
+        el.style.cssText =
+          "width:" + sz + "px;height:" + sz + "px;left:" + tailX + "px;top:" + tailY + "px;opacity:0.7;transform:translate(-50%,-50%)";
+        document.body.appendChild(el);
+        smokePool.push({
+          el: el,
+          x: tailX,
+          y: tailY,
+          vx: -Math.cos(angle) * 0.4 + (Math.random() - 0.5) * 0.5,
+          vy: -Math.sin(angle) * 0.4 + (Math.random() - 0.5) * 0.5,
+          life: 1.0,
+          decay: 0.012 + Math.random() * 0.01,
+          sz: sz,
+        });
+      }
+    }
+
+    function updateSmoke() {
+      smokePool = smokePool.filter(function (p) {
+        p.life -= p.decay;
+        p.x += p.vx;
+        p.y += p.vy;
+        const newSz = p.sz * (0.95 + p.life * 0.08);
+        p.el.style.left = p.x + "px";
+        p.el.style.top = p.y + "px";
+        p.el.style.opacity = p.life * 0.55;
+        p.el.style.width = newSz + "px";
+        p.el.style.height = newSz + "px";
+        if (p.life <= 0) {
+          p.el.remove();
+          return false;
+        }
+        return true;
+      });
+    }
+
+    function loop() {
+      frameCount++;
+
+      if (isEnabled) {
+        if (isFollowing) {
+          const dx = mouseX - planeX;
+          const dy = mouseY - planeY;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist > 2) {
+            const speed = Math.min(dist * 0.16, 18);
+            planeX += (dx / dist) * speed;
+            planeY += (dy / dist) * speed;
+            planeAngle = Math.atan2(dy, dx);
+          }
+        } else {
+          autoAngle += 0.014;
+          const cx = window.innerWidth / 2;
+          const cy = window.innerHeight / 2;
+          const rx = window.innerWidth * 0.3;
+          const ry = window.innerHeight * 0.25;
+          const tx = cx + Math.cos(autoAngle) * rx;
+          const ty = cy + Math.sin(autoAngle) * ry;
+          const adx = tx - planeX;
+          const ady = ty - planeY;
+          planeX += adx * 0.09;
+          planeY += ady * 0.09;
+          planeAngle = Math.atan2(ady, adx);
+        }
+
+        planeX = Math.max(30, Math.min(window.innerWidth - 30, planeX));
+        planeY = Math.max(30, Math.min(window.innerHeight - 30, planeY));
+
+        const deg = (planeAngle * 180) / Math.PI;
+        const flipY = Math.abs(deg) > 90 ? "scale(1,-1)" : "";
+        planeSvg.style.left = planeX - 27 + "px";
+        planeSvg.style.top = planeY - 27 + "px";
+        planeSvg.style.transform = "rotate(" + deg + "deg) " + flipY;
+
+        if (frameCount % 2 === 0) spawnSmoke(planeX, planeY, planeAngle);
+      }
+
+      updateSmoke();
+      requestAnimationFrame(loop);
+    }
+
+    loop();
+  }
+
+  /* ==========================================================================
+     11. TRAVEL AI ASSISTANT (GEMINI-POWERED FLOATING CHATBOT)
+     ========================================================================== */
+  const chatTrigger = document.getElementById("chat-icon");
+  const chatWindow = document.getElementById("chat-window");
+  const closeChatBtn = document.getElementById("close-chat");
+  const resetChatBtn = document.getElementById("reset-chat");
+  const chatBody = document.getElementById("chat-body");
+  const chatForm = document.getElementById("chat-form");
+  const chatInput = document.getElementById("chat-input");
+  const sendChatBtn = document.getElementById("send-chat");
+  const quickPromptsBox = document.getElementById("chat-quick-prompts");
+  const chatStatusText = document.getElementById("chat-status-text");
+  const chatSubtitle = chatStatusText ? chatStatusText.closest(".chat-subtitle") : null;
+
+  if (chatTrigger && chatWindow && chatBody && chatForm && chatInput && sendChatBtn) {
+    const endpoint = chatWindow.dataset.endpoint || "/travel-ai/ask";
+    const historyUrl = chatWindow.dataset.historyUrl || "/travel-ai/history";
+    const clearUrl = chatWindow.dataset.clearUrl || "/travel-ai/history";
+    const isAuthenticated = chatWindow.dataset.authenticated === "1";
+    const csrfToken = chatWindow.dataset.csrf || "";
+    const STORAGE_KEY = "bt_travel_ai_history";
+    let chatHistory = [];
+    let isSending = false;
+
+    const setTypingStatus = (typing) => {
+      if (chatStatusText) {
+        chatStatusText.textContent = typing ? "typing..." : "Bongo Tanbo Guide";
+      }
+      if (chatSubtitle) {
+        chatSubtitle.classList.toggle("is-typing", typing);
+      }
+    };
+
+    const escapeHtml = (str) =>
+      String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+
+    const formatAiText = (rawText) => {
+      let safe = escapeHtml(rawText);
+      safe = safe.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+      safe = safe.replace(
+        /\[([^\]]+)\]\((https?:\/\/[^\s)]+|\/[a-zA-Z0-9\-_\/]+)\)/g,
+        '<a href="$2">$1</a>'
+      );
+      safe = safe.replace(
+        /(^|[\s(>])((?:https?:\/\/[^\s<)]+|\/(?:tours|destinations|blog|archive|services|about|about-bangladesh|about-partners|tailor-made-package|tourist-attractions|gallery|contact|faq|my-bookings)(?:\/[a-zA-Z0-9\-_]+)*))/g,
+        (match, prefix, url) => `${prefix}<a href="${url}">${url}</a>`
+      );
+      return safe.replace(/\n/g, "<br>");
+    };
+
+    const scrollToBottom = () => {
+      chatBody.scrollTop = chatBody.scrollHeight;
+    };
+
+    const appendMessage = (role, text) => {
+      const msgDiv = document.createElement("div");
+      msgDiv.className = role === "user" ? "user-msg" : "ai-msg";
+      if (role === "user") {
+        msgDiv.textContent = text;
+      } else {
+        msgDiv.innerHTML = formatAiText(text);
+      }
+      chatBody.appendChild(msgDiv);
+      scrollToBottom();
+      return msgDiv;
+    };
+
+    const saveHistory = () => {
+      if (isAuthenticated) return;
+      try {
+        sessionStorage.setItem(STORAGE_KEY, JSON.stringify(chatHistory.slice(-12)));
+      } catch (_) {}
+    };
+
+    const renderHistoryMessages = (items) => {
+      if (!Array.isArray(items) || items.length === 0) return;
+      chatHistory = items;
+      if (quickPromptsBox) quickPromptsBox.style.display = "none";
+      chatHistory.forEach((item) => {
+        if (item && (item.role === "user" || item.role === "model") && item.text) {
+          appendMessage(item.role, item.text);
+        }
+      });
+    };
+
+    const loadHistory = async () => {
+      if (isAuthenticated) {
+        try {
+          const res = await fetch(historyUrl, {
+            headers: { Accept: "application/json" },
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (data && Array.isArray(data.messages) && data.messages.length > 0) {
+              renderHistoryMessages(data.messages);
+              return;
+            }
+          }
+        } catch (_) {}
+      }
+
+      try {
+        const raw = sessionStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        renderHistoryMessages(parsed);
+      } catch (_) {}
+    };
+
+    const toggleChat = (open) => {
+      const shouldOpen = typeof open === "boolean" ? open : !chatWindow.classList.contains("open");
+      chatWindow.classList.toggle("open", shouldOpen);
+      chatWindow.setAttribute("aria-hidden", shouldOpen ? "false" : "true");
+      chatTrigger.setAttribute("aria-expanded", shouldOpen ? "true" : "false");
+      if (shouldOpen) {
+        scrollToBottom();
+        setTimeout(() => chatInput.focus(), 80);
+      }
+    };
+
+    const streamAiMessage = (fullText) =>
+      new Promise((resolve) => {
+        const msgDiv = document.createElement("div");
+        msgDiv.className = "ai-msg";
+        chatBody.appendChild(msgDiv);
+
+        // Split into words/whitespace tokens so text flows naturally like WhatsApp/AI streaming
+        const tokens = fullText.split(/(\s+)/);
+        const total = tokens.length;
+        const stepSize = total > 140 ? 3 : total > 70 ? 2 : 1;
+        let idx = 0;
+
+        const tick = () => {
+          idx = Math.min(idx + stepSize, total);
+          const partial = tokens.slice(0, idx).join("");
+          msgDiv.innerHTML =
+            formatAiText(partial) + (idx < total ? '<span class="ai-typing-cursor"></span>' : "");
+          scrollToBottom();
+
+          if (idx < total) {
+            setTimeout(tick, 24);
+          } else {
+            resolve(msgDiv);
+          }
+        };
+
+        tick();
+      });
+
+    const sendQuestion = async (questionText) => {
+      const clean = questionText.trim();
+      if (!clean || isSending) return;
+
+      isSending = true;
+      sendChatBtn.disabled = true;
+      setTypingStatus(true);
+      if (quickPromptsBox) quickPromptsBox.style.display = "none";
+
+      appendMessage("user", clean);
+      chatInput.value = "";
+
+      const typingEl = document.createElement("div");
+      typingEl.className = "ai-msg ai-typing";
+      typingEl.innerHTML = "<span></span><span></span><span></span>";
+      chatBody.appendChild(typingEl);
+      scrollToBottom();
+
+      try {
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+            "X-CSRF-TOKEN": csrfToken,
+          },
+          body: JSON.stringify({
+            message: clean,
+            current_page: window.location.pathname,
+            history: chatHistory.slice(-8),
+          }),
+        });
+
+        const data = await res.json();
+        typingEl.remove();
+
+        const reply =
+          data && typeof data.reply === "string" && data.reply.trim() !== ""
+            ? data.reply
+            : "Sorry, I could not generate a response right now. Please try again or reach us at /contact.";
+
+        await streamAiMessage(reply);
+        chatHistory.push({ role: "user", text: clean });
+        chatHistory.push({ role: "model", text: reply });
+        saveHistory();
+      } catch (_) {
+        typingEl.remove();
+        appendMessage(
+          "model",
+          "Connection hiccup! Please try again in a moment, or reach our team at /contact."
+        );
+      } finally {
+        setTypingStatus(false);
+        isSending = false;
+        sendChatBtn.disabled = false;
+        chatInput.focus();
+      }
+    };
+
+    loadHistory();
+
+    chatTrigger.addEventListener("click", () => toggleChat());
+    if (closeChatBtn) {
+      closeChatBtn.addEventListener("click", () => toggleChat(false));
+    }
+
+    if (resetChatBtn) {
+      resetChatBtn.addEventListener("click", async () => {
+        chatHistory = [];
+        try {
+          sessionStorage.removeItem(STORAGE_KEY);
+        } catch (_) {}
+        if (isAuthenticated) {
+          try {
+            await fetch(clearUrl, {
+              method: "DELETE",
+              headers: {
+                Accept: "application/json",
+                "X-CSRF-TOKEN": csrfToken,
+              },
+            });
+          } catch (_) {}
+        }
+        chatBody.querySelectorAll(".ai-msg:not(:first-child), .user-msg").forEach((el) => el.remove());
+        if (quickPromptsBox) quickPromptsBox.style.display = "flex";
+      });
+    }
+
+    if (quickPromptsBox) {
+      quickPromptsBox.querySelectorAll(".quick-prompt-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          const prompt = chip.getAttribute("data-prompt") || chip.textContent;
+          sendQuestion(prompt);
+        });
+      });
+    }
+
+    chatForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      sendQuestion(chatInput.value);
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && chatWindow.classList.contains("open")) {
+        toggleChat(false);
+      }
+    });
   }
 });

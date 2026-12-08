@@ -37,9 +37,9 @@ class SecurityHeadersMiddleware
             $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
         }
 
-        // 7. Remove server fingerprinting headers
+        // 7. Remove server fingerprinting headers safely before output begins
         $response->headers->remove('X-Powered-By');
-        if (function_exists('header_remove')) {
+        if (! headers_sent() && function_exists('header_remove')) {
             header_remove('X-Powered-By');
         }
 

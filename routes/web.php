@@ -16,6 +16,8 @@ use App\Http\Controllers\Public\SitemapController;
 // Auth Controllers
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
+use Illuminate\Foundation\Auth\EmailVerificationRequest;
+use Illuminate\Http\Request;
 
 // Admin Controllers
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
@@ -77,6 +79,38 @@ Route::post('/login', [LoginController::class, 'login'])->middleware('throttle:5
 Route::get('/register', [RegisterController::class, 'showRegistrationForm'])->name('register');
 Route::post('/register', [RegisterController::class, 'register'])->middleware('throttle:5,1')->name('register.submit');
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
+
+Route::middleware('auth')->group(function () {
+    Route::get('/email/verify', function (Request $request) {
+        if ($request->user()->hasVerifiedEmail()) {
+            return redirect()->route('my-bookings');
+        }
+
+        return view('pages.auth.verify-email');
+    })->name('verification.notice');
+
+    Route::get('/email/verify/{id}/{hash}', function (EmailVerificationRequest $request) {
+        $request->fulfill();
+
+        return redirect()->route('my-bookings')->with('success', 'Your email address has been verified! Any guest bookings matching your email are now unlocked.');
+    })->middleware(['signed', 'throttle:6,1'])->name('verification.verify');
+
+    Route::post('/email/verification-notification', function (Request $request) {
+        if ($request->user()->hasVerifiedEmail()) {
+            return redirect()->route('my-bookings');
+        }
+
+        try {
+            $request->user()->sendEmailVerificationNotification();
+        } catch (\Throwable $e) {
+            report($e);
+
+            return back()->with('error', 'Unable to send verification email right now. Please try again later or contact support.');
+        }
+
+        return back()->with('success', 'A fresh verification link has been sent to your email address.');
+    })->middleware('throttle:6,1')->name('verification.send');
+});
 
 /*
 |--------------------------------------------------------------------------

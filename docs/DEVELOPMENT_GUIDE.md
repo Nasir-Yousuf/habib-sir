@@ -191,7 +191,26 @@ To deploy this project to a live public server, you or your hosting provider nee
 
 ---
 
-### D. Security Verification Checklist for Production
+### D. Persistent Media Storage on Ephemeral Platforms (Render Free Tier)
+Render's Free Tier uses an **ephemeral container filesystem**, meaning files saved to local `storage/app/public/` are lost on container restarts or redeploys. Built-in static images in `public/assets/images/` remain safe because they are committed in Git and baked into the Docker image.
+
+For persistent admin uploads on Render (without upgrading to a paid Render Persistent Disk), configure Laravel's built-in `s3` disk via `MEDIA_DISK=s3` with an S3-compatible object store (such as **Cloudflare R2** — 10 GB/month free with zero egress fees, **Backblaze B2** — 10 GB free, **MinIO**, or **AWS S3**):
+```ini
+MEDIA_DISK=s3
+AWS_ACCESS_KEY_ID=your_access_key
+AWS_SECRET_ACCESS_KEY=your_secret_key
+AWS_DEFAULT_REGION=auto
+AWS_BUCKET=your_bucket_name
+AWS_ENDPOINT=https://<account-id>.r2.cloudflarestorage.com
+AWS_URL=https://pub-<public-bucket-id>.r2.dev
+AWS_USE_PATH_STYLE_ENDPOINT=true
+```
+- Existing `assets/images/...` and `storage/...` paths continue rendering unchanged.
+- On cPanel / VPS servers with persistent disks, leave `MEDIA_DISK=public` (`php artisan storage:link`).
+
+---
+
+### E. Security Verification Checklist for Production
 - [x] **`APP_DEBUG=false`**: Prevents sensitive database queries and stack traces from leaking on errors.
 - [x] **Custom Error Pages**: Branded 404, 403, 419, and 500 error views in `resources/views/errors/`.
 - [x] **Security Headers**: Injected via `SecurityHeadersMiddleware` (Clickjacking, MIME sniffing, XSS filter, Referrer policy).

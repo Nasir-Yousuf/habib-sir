@@ -20,7 +20,7 @@ class CategoryController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:100',
-            'icon' => 'nullable|string|max:191',
+            'icon' => ['nullable', 'string', 'max:255', SiteCacheService::safeAssetPathRule()],
             'icon_file' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
             'description' => 'nullable|string',
             'sort_order' => 'integer|min:0',
@@ -28,15 +28,12 @@ class CategoryController extends Controller
         ]);
 
         if ($request->hasFile('icon_file')) {
-            $file = $request->file('icon_file');
-            $filename = 'cat_' . time() . '_' . Str::random(6) . '.' . $file->getClientOriginalExtension();
-            $path = $file->storeAs('categories', $filename, 'public');
-            $validated['icon'] = 'storage/' . $path;
+            $validated['icon'] = SiteCacheService::storeMediaFile($request->file('icon_file'), 'categories', 'cat');
         }
 
         unset($validated['icon_file']);
         $validated['slug'] = SiteCacheService::uniqueSlug(Category::class, $validated['name']);
-        $validated['is_active'] = $request->boolean('is_active', true);
+        $validated['is_active'] = $request->boolean('is_active');
 
         Category::create($validated);
         SiteCacheService::forgetCategories();
@@ -50,7 +47,7 @@ class CategoryController extends Controller
 
         $validated = $request->validate([
             'name' => 'required|string|max:100',
-            'icon' => 'nullable|string|max:191',
+            'icon' => ['nullable', 'string', 'max:255', SiteCacheService::safeAssetPathRule()],
             'icon_file' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
             'description' => 'nullable|string',
             'sort_order' => 'integer|min:0',
@@ -59,10 +56,7 @@ class CategoryController extends Controller
 
         if ($request->hasFile('icon_file')) {
             SiteCacheService::deletePublicStorageFile($category->icon);
-            $file = $request->file('icon_file');
-            $filename = 'cat_' . time() . '_' . Str::random(6) . '.' . $file->getClientOriginalExtension();
-            $path = $file->storeAs('categories', $filename, 'public');
-            $validated['icon'] = 'storage/' . $path;
+            $validated['icon'] = SiteCacheService::storeMediaFile($request->file('icon_file'), 'categories', 'cat');
         }
 
         unset($validated['icon_file']);

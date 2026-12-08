@@ -49,10 +49,7 @@ class TourController extends Controller
             : SiteCacheService::uniqueSlug(Tour::class, $data['title']);
 
         if ($request->hasFile('featured_image_file')) {
-            $file = $request->file('featured_image_file');
-            $filename = 'tour_' . time() . '_' . Str::random(6) . '.' . $file->getClientOriginalExtension();
-            $path = $file->storeAs('tours', $filename, 'public');
-            $data['featured_image'] = 'storage/' . $path;
+            $data['featured_image'] = SiteCacheService::storeMediaFile($request->file('featured_image_file'), 'tours', 'tour');
         }
 
         $data['inclusions'] = $this->parseLines($request->input('inclusions_text'));
@@ -91,10 +88,7 @@ class TourController extends Controller
 
         if ($request->hasFile('featured_image_file')) {
             SiteCacheService::deletePublicStorageFile($tour->featured_image);
-            $file = $request->file('featured_image_file');
-            $filename = 'tour_' . time() . '_' . Str::random(6) . '.' . $file->getClientOriginalExtension();
-            $path = $file->storeAs('tours', $filename, 'public');
-            $data['featured_image'] = 'storage/' . $path;
+            $data['featured_image'] = SiteCacheService::storeMediaFile($request->file('featured_image_file'), 'tours', 'tour');
         }
 
         // Always update inclusions/exclusions so clearing lines persists cleanly
@@ -105,9 +99,8 @@ class TourController extends Controller
 
         $tour->update($data);
 
-        if ($request->has('itineraries') && is_array($request->itineraries)) {
-            $this->syncItineraries($tour, $request->itineraries);
-        }
+        // Always synchronize itineraries so deleting all days clears stale records cleanly
+        $this->syncItineraries($tour, $request->input('itineraries', []));
 
         $this->storeGalleryFiles($tour, $request->file('gallery_files', []));
 
@@ -187,11 +180,10 @@ class TourController extends Controller
             if (!$file || !$file->isValid()) {
                 continue;
             }
-            $filename = 'tour_gal_' . time() . '_' . Str::random(6) . '.' . $file->getClientOriginalExtension();
-            $path = $file->storeAs('tours/gallery', $filename, 'public');
+            $storedPath = SiteCacheService::storeMediaFile($file, 'tours/gallery', 'tour_gal');
             TourImage::create([
                 'tour_id' => $tour->id,
-                'image_path' => 'storage/' . $path,
+                'image_path' => $storedPath,
                 'caption' => $tour->title,
                 'sort_order' => ++$maxOrder,
             ]);

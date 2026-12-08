@@ -26,15 +26,12 @@ class GalleryController extends Controller
             'destination_id' => 'nullable|exists:destinations,id',
             'tag' => 'nullable|string|max:100',
             'sort_order' => 'nullable|integer|min:0',
-            'image_path' => 'nullable|string|max:191',
+            'image_path' => ['nullable', 'string', 'max:255', SiteCacheService::safeAssetPathRule()],
             'image_file' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:4096',
         ]);
 
         if ($request->hasFile('image_file')) {
-            $file = $request->file('image_file');
-            $filename = 'gal_' . time() . '_' . Str::random(6) . '.' . $file->getClientOriginalExtension();
-            $path = $file->storeAs('galleries', $filename, 'public');
-            $validated['image_path'] = 'storage/' . $path;
+            $validated['image_path'] = SiteCacheService::storeMediaFile($request->file('image_file'), 'galleries', 'gal');
         }
 
         if (empty($validated['image_path'])) {
@@ -59,16 +56,13 @@ class GalleryController extends Controller
             'destination_id' => 'nullable|exists:destinations,id',
             'tag' => 'nullable|string|max:100',
             'sort_order' => 'nullable|integer|min:0',
-            'image_path' => 'nullable|string|max:191',
+            'image_path' => ['nullable', 'string', 'max:255', SiteCacheService::safeAssetPathRule()],
             'image_file' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:4096',
         ]);
 
         if ($request->hasFile('image_file')) {
             SiteCacheService::deletePublicStorageFile($gallery->image_path);
-            $file = $request->file('image_file');
-            $filename = 'gal_' . time() . '_' . Str::random(6) . '.' . $file->getClientOriginalExtension();
-            $path = $file->storeAs('galleries', $filename, 'public');
-            $validated['image_path'] = 'storage/' . $path;
+            $validated['image_path'] = SiteCacheService::storeMediaFile($request->file('image_file'), 'galleries', 'gal');
         } elseif (empty($validated['image_path'])) {
             $validated['image_path'] = $gallery->image_path;
         }

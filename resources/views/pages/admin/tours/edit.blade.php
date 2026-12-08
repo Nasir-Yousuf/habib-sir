@@ -150,18 +150,13 @@
                             'description' => $it->description,
                         ])->toArray();
                     }
-                    if (empty($itineraryRows)) {
-                        $itineraryRows = [['title' => '', 'accommodation' => '', 'meals' => '', 'description' => '']];
-                    }
                 @endphp
                 <div id="itineraryContainer" class="d-flex flex-column gap-3">
                     @foreach($itineraryRows as $idx => $it)
                         <div class="p-3 border rounded-3 bg-light itinerary-item">
                             <div class="d-flex justify-content-between align-items-center mb-2">
                                 <span class="fw-bold text-success fs-7 day-number-label">Day {{ $idx + 1 }}</span>
-                                @if($idx > 0)
-                                    <button type="button" class="btn btn-sm btn-outline-danger remove-day-btn py-0 px-2">&times;</button>
-                                @endif
+                                <button type="button" class="btn btn-sm btn-outline-danger remove-day-btn py-0 px-2" aria-label="Remove Day">&times;</button>
                             </div>
                             <div class="row g-2">
                                 <div class="col-md-6">

@@ -25,9 +25,15 @@
                     </div>
                     <h5 class="fw-bold mb-1 text-dark">{{ $user->name }}</h5>
                     <p class="text-muted small mb-0"><i class="far fa-envelope me-1"></i> {{ $user->email }}</p>
-                    <span class="badge bg-light text-success border border-success mt-2 px-3 py-1 rounded-pill">
-                        <i class="fas fa-check-circle me-1"></i> Verified Traveler
-                    </span>
+                    @if($user->hasVerifiedEmail())
+                        <span class="badge bg-light text-success border border-success mt-2 px-3 py-1 rounded-pill">
+                            <i class="fas fa-check-circle me-1"></i> Verified Traveler
+                        </span>
+                    @else
+                        <span class="badge bg-warning bg-opacity-25 text-dark border border-warning mt-2 px-3 py-1 rounded-pill">
+                            <i class="fas fa-exclamation-circle me-1"></i> Unverified Email
+                        </span>
+                    @endif
                 </div>
                 <div class="d-flex flex-column gap-2 text-muted small">
                     <div class="d-flex justify-content-between py-1">
@@ -55,6 +61,21 @@
 
         <!-- Bookings List -->
         <div class="col-lg-8">
+            @if(!$user->hasVerifiedEmail())
+                <div class="alert alert-warning border-0 shadow-sm rounded-4 p-4 mb-4 d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-3">
+                    <div>
+                        <h6 class="fw-bold mb-1 text-dark"><i class="fas fa-shield-alt text-warning me-1"></i> Email Verification Required for Prior Guest Inquiries</h6>
+                        <p class="small text-muted mb-0">Verify <strong>{{ $user->email }}</strong> to unlock any inquiries submitted before you created your account.</p>
+                    </div>
+                    <form action="{{ route('verification.send') }}" method="POST" class="flex-shrink-0">
+                        @csrf
+                        <button type="submit" class="btn btn-sm btn-dark rounded-pill px-3 fw-semibold">
+                            <i class="far fa-envelope me-1"></i> Send Verification Link
+                        </button>
+                    </form>
+                </div>
+            @endif
+
             <div class="d-flex justify-content-between align-items-center mb-4">
                 <h4 class="fw-bold text-dark mb-0">Booking Inquiries</h4>
                 <span class="text-muted small">Showing {{ $bookings->count() }} of {{ $bookings->total() }}</span>

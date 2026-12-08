@@ -36,22 +36,19 @@ class BlogController extends Controller
             'category' => 'required|string|max:100',
             'excerpt' => 'nullable|string|max:500',
             'content' => 'required|string',
-            'featured_image' => 'nullable|string|max:191',
+            'featured_image' => ['nullable', 'string', 'max:255', SiteCacheService::safeAssetPathRule()],
             'featured_image_file' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:4096',
             'is_published' => 'boolean',
         ]);
 
         if ($request->hasFile('featured_image_file')) {
-            $file = $request->file('featured_image_file');
-            $filename = 'blog_' . time() . '_' . Str::random(6) . '.' . $file->getClientOriginalExtension();
-            $path = $file->storeAs('blogs', $filename, 'public');
-            $validated['featured_image'] = 'storage/' . $path;
+            $validated['featured_image'] = SiteCacheService::storeMediaFile($request->file('featured_image_file'), 'blogs', 'blog');
         }
 
         unset($validated['featured_image_file']);
         $validated['user_id'] = Auth::id();
         $validated['slug'] = SiteCacheService::uniqueSlug(Blog::class, $validated['title']);
-        $validated['is_published'] = $request->boolean('is_published', true);
+        $validated['is_published'] = $request->boolean('is_published');
         $validated['published_at'] = $validated['is_published'] ? now() : null;
 
         Blog::create($validated);
@@ -75,17 +72,14 @@ class BlogController extends Controller
             'category' => 'required|string|max:100',
             'excerpt' => 'nullable|string|max:500',
             'content' => 'required|string',
-            'featured_image' => 'nullable|string|max:191',
+            'featured_image' => ['nullable', 'string', 'max:255', SiteCacheService::safeAssetPathRule()],
             'featured_image_file' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:4096',
             'is_published' => 'boolean',
         ]);
 
         if ($request->hasFile('featured_image_file')) {
             SiteCacheService::deletePublicStorageFile($blog->featured_image);
-            $file = $request->file('featured_image_file');
-            $filename = 'blog_' . time() . '_' . Str::random(6) . '.' . $file->getClientOriginalExtension();
-            $path = $file->storeAs('blogs', $filename, 'public');
-            $validated['featured_image'] = 'storage/' . $path;
+            $validated['featured_image'] = SiteCacheService::storeMediaFile($request->file('featured_image_file'), 'blogs', 'blog');
         }
 
         unset($validated['featured_image_file']);

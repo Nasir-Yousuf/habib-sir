@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Public;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\BookingStoreRequest;
 use App\Models\Booking;
+use App\Models\User;
 use App\Services\SiteCacheService;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 
@@ -14,6 +16,7 @@ class BookingController extends Controller
     public function store(BookingStoreRequest $request)
     {
         $validated = $request->validated();
+        $validated['customer_email'] = strtolower(trim($validated['customer_email']));
         $validated['booking_reference'] = 'BTB-' . date('Y') . '-' . strtoupper(Str::random(6));
         $validated['status'] = 'pending';
         $validated['time_slot'] = !empty($validated['time_slot']) ? $validated['time_slot'] : 'Flexible Schedule';
@@ -35,13 +38,11 @@ class BookingController extends Controller
      */
     public function myBookings()
     {
+        /** @var User $user */
         $user = Auth::user();
 
-        $bookings = Booking::with('tour')
-            ->where(function ($query) use ($user) {
-                $query->where('user_id', $user->id)
-                      ->orWhere('customer_email', $user->email);
-            })
+        $bookings = $this->accessibleBookingsQuery($user)
+            ->with('tour')
             ->latest()
             ->paginate(10);
 
@@ -53,13 +54,11 @@ class BookingController extends Controller
      */
     public function cancel(string $reference)
     {
+        /** @var User $user */
         $user = Auth::user();
 
-        $booking = Booking::where('booking_reference', $reference)
-            ->where(function ($query) use ($user) {
-                $query->where('user_id', $user->id)
-                      ->orWhere('customer_email', $user->email);
-            })
+        $booking = $this->accessibleBookingsQuery($user)
+            ->where('booking_reference', $reference)
             ->firstOrFail();
 
         if ($booking->status !== 'pending') {
@@ -77,18 +76,37 @@ class BookingController extends Controller
      */
     public function voucher(string $reference)
     {
+        /** @var User $user */
         $user = Auth::user();
 
-        $booking = Booking::with(['tour.category', 'tour.images'])
-            ->where('booking_reference', $reference)
-            ->where(function ($query) use ($user) {
-                if ($user->role !== 'admin') {
-                    $query->where('user_id', $user->id)
-                          ->orWhere('customer_email', $user->email);
-                }
-            })
-            ->firstOrFail();
+        $query = Booking::with(['tour.category', 'tour.images'])
+            ->where('booking_reference', $reference);
+
+        if ($user->role !== 'admin') {
+            $query = $this->accessibleBookingsQuery($user, $query);
+        }
+
+        $booking = $query->firstOrFail();
 
         return view('pages.public.booking-voucher', compact('booking'));
+    }
+
+    /**
+     * Restrict booking access to the owning account, or guest bookings matching a verified email.
+     */
+    private function accessibleBookingsQuery(User $user, ?Builder $baseQuery = null): Builder
+    {
+        $query = $baseQuery ?? Booking::query();
+
+        return $query->where(function (Builder $q) use ($user) {
+            $q->where('user_id', $user->id);
+
+            if ($user->hasVerifiedEmail()) {
+                $q->orWhere(function (Builder $guestQuery) use ($user) {
+                    $guestQuery->whereNull('user_id')
+                        ->whereRaw('LOWER(customer_email) = ?', [strtolower($user->email)]);
+                });
+            }
+        });
     }
 }

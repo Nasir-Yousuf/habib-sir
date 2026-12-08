@@ -23,16 +23,13 @@ class DestinationController extends Controller
             'country' => 'required|string|max:100',
             'tagline' => 'nullable|string|max:191',
             'description' => 'nullable|string',
-            'banner_image' => 'nullable|string|max:191',
+            'banner_image' => ['nullable', 'string', 'max:255', SiteCacheService::safeAssetPathRule()],
             'banner_image_file' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:4096',
             'is_featured' => 'boolean',
         ]);
 
         if ($request->hasFile('banner_image_file')) {
-            $file = $request->file('banner_image_file');
-            $filename = 'dest_' . time() . '_' . Str::random(6) . '.' . $file->getClientOriginalExtension();
-            $path = $file->storeAs('destinations', $filename, 'public');
-            $validated['banner_image'] = 'storage/' . $path;
+            $validated['banner_image'] = SiteCacheService::storeMediaFile($request->file('banner_image_file'), 'destinations', 'dest');
         }
 
         unset($validated['banner_image_file']);
@@ -55,17 +52,14 @@ class DestinationController extends Controller
             'country' => 'required|string|max:100',
             'tagline' => 'nullable|string|max:191',
             'description' => 'nullable|string',
-            'banner_image' => 'nullable|string|max:191',
+            'banner_image' => ['nullable', 'string', 'max:255', SiteCacheService::safeAssetPathRule()],
             'banner_image_file' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:4096',
             'is_featured' => 'boolean',
         ]);
 
         if ($request->hasFile('banner_image_file')) {
             SiteCacheService::deletePublicStorageFile($destination->banner_image);
-            $file = $request->file('banner_image_file');
-            $filename = 'dest_' . time() . '_' . Str::random(6) . '.' . $file->getClientOriginalExtension();
-            $path = $file->storeAs('destinations', $filename, 'public');
-            $validated['banner_image'] = 'storage/' . $path;
+            $validated['banner_image'] = SiteCacheService::storeMediaFile($request->file('banner_image_file'), 'destinations', 'dest');
         }
 
         unset($validated['banner_image_file']);

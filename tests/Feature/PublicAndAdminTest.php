@@ -5,12 +5,17 @@ namespace Tests\Feature;
 use App\Models\Blog;
 use App\Models\Booking;
 use App\Models\Category;
+use App\Models\ContactMessage;
 use App\Models\Destination;
 use App\Models\Gallery;
 use App\Models\SiteSetting;
 use App\Models\Tour;
+use App\Models\TourItinerary;
 use App\Models\User;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
 
 class PublicAndAdminTest extends TestCase
@@ -408,5 +413,219 @@ class PublicAndAdminTest extends TestCase
         $this->get('/blog')->assertStatus(200);
         $blog = Blog::first();
         $this->get('/blog/' . $blog->slug)->assertStatus(200)->assertSee('BlogPosting');
+    }
+
+    public function test_input_sanitization_neutralizes_xss_bypasses_and_preserves_plain_text(): void
+    {
+        $this->post('/contact', [
+            'name' => 'Plain Text User',
+            'email' => 'plain@example.com',
+            'subject' => 'Budget 5 < 10 days & 10 > 5',
+            'message' => 'Nested <scr<script>alert(1)</script>ipt> and <p onmouseover = "alert(1)">Hi</p> and <p/onmouseover=alert(1)>Yo</p> and <a href="javajavascript:script:alert(1)">Link</a> and <a href="data:text/html;base64,PHNjcmlwdD4=">Data</a>',
+        ])->assertRedirect();
+
+        $saved = ContactMessage::where('email', 'plain@example.com')->firstOrFail();
+
+        $this->assertSame('Budget 5 < 10 days & 10 > 5', $saved->subject);
+        $this->assertStringNotContainsString('<script', strtolower($saved->message));
+        $this->assertStringNotContainsString('onmouseover', strtolower($saved->message));
+        $this->assertStringNotContainsString('javascript:', strtolower($saved->message));
+        $this->assertStringNotContainsString('data:text/html', strtolower($saved->message));
+    }
+
+    public function test_unverified_account_cannot_access_guest_bookings_until_email_verified(): void
+    {
+        $tour = Tour::first();
+
+        // Guest creates a booking using victim@example.com
+        $this->post('/bookings', [
+            'tour_id' => $tour?->id,
+            'customer_name' => 'Guest Victim',
+            'customer_email' => 'victim@example.com',
+            'customer_phone' => '+8801712345678',
+            'adults_count' => 2,
+        ])->assertRedirect();
+
+        $guestBooking = Booking::where('customer_email', 'victim@example.com')->firstOrFail();
+        $this->assertNull($guestBooking->user_id);
+
+        // Attacker registers an unverified account with victim@example.com (and attempts role injection)
+        $this->post('/register', [
+            'name' => 'Unverified Account',
+            'email' => 'victim@example.com',
+            'password' => 'secret12345',
+            'password_confirmation' => 'secret12345',
+            'role' => 'admin',
+        ])->assertRedirect('/');
+
+        $user = User::where('email', 'victim@example.com')->firstOrFail();
+        $this->assertSame('customer', $user->role);
+        $this->assertFalse($user->hasVerifiedEmail());
+
+        // Unverified account must not see, view voucher for, or cancel the guest booking
+        $this->actingAs($user)->get('/my-bookings')
+            ->assertStatus(200)
+            ->assertDontSee($guestBooking->booking_reference)
+            ->assertSee('Email Verification Required');
+
+        $this->actingAs($user)->get('/bookings/' . $guestBooking->booking_reference . '/voucher')
+            ->assertStatus(404);
+
+        $this->actingAs($user)->post('/bookings/' . $guestBooking->booking_reference . '/cancel')
+            ->assertStatus(404);
+
+        // Verify email via signed Laravel verification URL
+        $verificationUrl = URL::temporarySignedRoute(
+            'verification.verify',
+            now()->addMinutes(30),
+            ['id' => $user->id, 'hash' => sha1($user->getEmailForVerification())]
+        );
+
+        $this->actingAs($user)->get($verificationUrl)
+            ->assertRedirect(route('my-bookings'));
+
+        $user->refresh();
+        $this->assertTrue($user->hasVerifiedEmail());
+
+        // Verified owner can now view booking, download voucher, and cancel pending inquiry
+        $this->actingAs($user)->get('/my-bookings')
+            ->assertStatus(200)
+            ->assertSee($guestBooking->booking_reference);
+
+        $this->actingAs($user)->get('/bookings/' . $guestBooking->booking_reference . '/voucher')
+            ->assertStatus(200)
+            ->assertSee($guestBooking->booking_reference);
+
+        $this->actingAs($user)->post('/bookings/' . $guestBooking->booking_reference . '/cancel')
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('bookings', [
+            'id' => $guestBooking->id,
+            'status' => 'cancelled',
+        ]);
+    }
+
+    public function test_user_role_cannot_be_mass_assigned(): void
+    {
+        $user = new User();
+        $user->fill([
+            'name' => 'Regular User',
+            'email' => 'massassign@example.com',
+            'password' => 'secret12345',
+            'role' => 'admin',
+        ]);
+
+        $this->assertNull($user->role);
+    }
+
+    public function test_admin_can_create_draft_blog_inactive_category_and_clear_all_tour_itineraries(): void
+    {
+        $admin = User::where('role', 'admin')->firstOrFail();
+
+        // 1. Draft blog (is_published omitted/unchecked)
+        $this->actingAs($admin)->post('/admin/blogs', [
+            'title' => 'Unpublished Draft Article',
+            'category' => 'Guides',
+            'content' => 'Internal draft content.',
+            'featured_image' => 'assets/images/blog-1.webp',
+        ])->assertRedirect('/admin/blogs');
+
+        $draftBlog = Blog::where('title', 'Unpublished Draft Article')->firstOrFail();
+        $this->assertFalse($draftBlog->is_published);
+        $this->assertNull($draftBlog->published_at);
+        $this->get('/blog')->assertDontSee('Unpublished Draft Article');
+
+        // 2. Inactive category (is_active omitted/unchecked)
+        $this->actingAs($admin)->post('/admin/categories', [
+            'name' => 'Hidden Seasonal Category',
+            'sort_order' => 99,
+            'icon' => 'assets/images/cat-specialized.webp',
+        ])->assertRedirect();
+
+        $inactiveCat = Category::where('name', 'Hidden Seasonal Category')->firstOrFail();
+        $this->assertFalse($inactiveCat->is_active);
+
+        // 3. Tour itinerary clearing when all itinerary days are removed on update
+        $tour = Tour::firstOrFail();
+        $this->assertGreaterThan(0, $tour->itineraries()->count());
+
+        $this->actingAs($admin)->put('/admin/tours/' . $tour->id, [
+            'title' => $tour->title,
+            'duration_days' => $tour->duration_days,
+            'places_count' => $tour->places_count,
+            'difficulty' => $tour->difficulty,
+            'featured_image' => $tour->featured_image,
+            'is_active' => '1',
+            // itineraries intentionally omitted (all days removed)
+        ])->assertRedirect('/admin/tours');
+
+        $this->assertSame(0, TourItinerary::where('tour_id', $tour->id)->count());
+    }
+
+    public function test_media_upload_uses_configured_disk_and_rejects_arbitrary_image_paths(): void
+    {
+        $admin = User::where('role', 'admin')->firstOrFail();
+
+        // Reject arbitrary external / traversal / javascript image path inputs
+        $this->actingAs($admin)->post('/admin/galleries', [
+            'title' => 'Bad External Image',
+            'image_path' => 'https://evil.example.com/payload.jpg',
+        ])->assertSessionHasErrors('image_path');
+
+        $this->actingAs($admin)->post('/admin/galleries', [
+            'title' => 'Traversal Image',
+            'image_path' => '../.env',
+        ])->assertSessionHasErrors('image_path');
+
+        $onePxPng = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=');
+
+        // Test public disk upload
+        Storage::fake('public');
+        config(['filesystems.media_disk' => 'public']);
+
+        $this->actingAs($admin)->post('/admin/galleries', [
+            'title' => 'Public Disk Photo',
+            'image_file' => UploadedFile::fake()->createWithContent('public-photo.png', $onePxPng),
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $publicGallery = Gallery::where('title', 'Public Disk Photo')->firstOrFail();
+        $this->assertStringStartsWith('storage/galleries/', $publicGallery->image_path);
+        Storage::disk('public')->assertExists(substr($publicGallery->image_path, strlen('storage/')));
+
+        // Test S3 persistent disk upload
+        Storage::fake('s3');
+        config(['filesystems.media_disk' => 's3']);
+
+        $this->actingAs($admin)->post('/admin/galleries', [
+            'title' => 'S3 Persistent Photo',
+            'image_file' => UploadedFile::fake()->createWithContent('s3-photo.png', $onePxPng),
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $s3Gallery = Gallery::where('title', 'S3 Persistent Photo')->firstOrFail();
+        $s3Filename = basename($s3Gallery->image_path);
+        $this->assertSame(Storage::disk('s3')->url('galleries/' . $s3Filename), $s3Gallery->image_path);
+        Storage::disk('s3')->assertExists('galleries/' . $s3Filename);
+        Storage::disk('public')->assertMissing('galleries/' . $s3Filename);
+
+        // Verify real S3 driver URL generation when AWS_URL is configured
+        $realS3Disk = Storage::build([
+            'driver' => 's3',
+            'key' => 'test-key',
+            'secret' => 'test-secret',
+            'region' => 'auto',
+            'bucket' => 'test-bucket',
+            'url' => 'https://cdn.example.test',
+        ]);
+        $this->assertSame('https://cdn.example.test/galleries/example.png', $realS3Disk->url('galleries/example.png'));
+    }
+
+    public function test_security_headers_middleware_handles_streamed_export_without_crashing(): void
+    {
+        $admin = User::where('role', 'admin')->firstOrFail();
+
+        $response = $this->actingAs($admin)->get('/admin/bookings/export');
+        $response->assertStatus(200);
+        $response->assertHeader('X-Frame-Options', 'SAMEORIGIN');
+        $response->assertHeader('X-Content-Type-Options', 'nosniff');
     }
 }

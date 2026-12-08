@@ -2,18 +2,22 @@
 
 namespace App\Http\Requests;
 
+use App\Services\SiteCacheService;
 use Illuminate\Foundation\Http\FormRequest;
 
 class TourStoreRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return auth()->check();
+        return auth()->check() && auth()->user()->role === 'admin';
     }
 
     public function rules(): array
     {
         $tourId = $this->route('tour');
+        if (is_object($tourId) && method_exists($tourId, 'getKey')) {
+            $tourId = $tourId->getKey();
+        }
 
         return [
             'category_id' => 'nullable|exists:categories,id',
@@ -28,7 +32,7 @@ class TourStoreRequest extends FormRequest
             'badge_text' => 'nullable|string|max:100',
             'overview' => 'nullable|string',
             'difficulty' => 'required|in:Easy,Moderate,Challenging',
-            'featured_image' => 'nullable|string|max:255',
+            'featured_image' => ['nullable', 'string', 'max:255', SiteCacheService::safeAssetPathRule()],
             'featured_image_file' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:4096',
             'gallery_files' => 'nullable|array',
             'gallery_files.*' => 'image|mimes:jpeg,png,jpg,webp|max:4096',

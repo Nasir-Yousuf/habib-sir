@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use Closure;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -97,17 +99,90 @@ class SiteCacheService
     }
 
     /**
-     * Safely delete an uploaded file stored on the public storage disk.
+     * Resolve the disk used for admin-uploaded public media assets.
+     */
+    public static function mediaDisk(): string
+    {
+        return (string) config('filesystems.media_disk', 'public');
+    }
+
+    /**
+     * Store an uploaded media file on the configured persistent media disk using its MIME-derived extension.
+     */
+    public static function storeMediaFile(UploadedFile $file, string $directory, string $prefix): string
+    {
+        $disk = self::mediaDisk();
+        $directory = trim($directory, '/');
+        $extension = $file->extension() ?: 'webp';
+        $filename = $prefix . '_' . time() . '_' . Str::random(8) . '.' . $extension;
+        $relativePath = $directory . '/' . $filename;
+
+        Storage::disk($disk)->putFileAs($directory, $file, $filename);
+
+        if ($disk === 'public') {
+            return 'storage/' . $relativePath;
+        }
+
+        return Storage::disk($disk)->url($relativePath);
+    }
+
+    /**
+     * Validation rule allowing local public asset paths, stored uploads, or configured media disk URLs.
+     */
+    public static function safeAssetPathRule(): Closure
+    {
+        return function (string $attribute, mixed $value, Closure $fail): void {
+            if (! is_string($value) || trim($value) === '') {
+                return;
+            }
+
+            $trimmed = trim($value);
+
+            if (preg_match('/[\x00-\x1F\x7F]/', $trimmed) || str_contains($trimmed, '..')) {
+                $fail("The {$attribute} contains invalid path characters.");
+
+                return;
+            }
+
+            if (preg_match('#^(assets|storage)/[A-Za-z0-9/_\-.]+\.(?:jpg|jpeg|png|webp)$#i', $trimmed)) {
+                return;
+            }
+
+            $s3Base = rtrim((string) config('filesystems.disks.s3.url'), '/');
+            if ($s3Base !== '' && str_starts_with($trimmed, $s3Base . '/') && preg_match('#\.(?:jpg|jpeg|png|webp)(?:\?.*)?$#i', $trimmed)) {
+                return;
+            }
+
+            $fail("The {$attribute} must be a valid local asset path (assets/... or storage/...) or configured media URL.");
+        };
+    }
+
+    /**
+     * Safely delete an uploaded file stored on the public or configured persistent media disk.
      */
     public static function deletePublicStorageFile(?string $relativePath): void
     {
-        if (!$relativePath || !str_starts_with($relativePath, 'storage/')) {
+        if (! $relativePath) {
             return;
         }
 
-        $diskPath = substr($relativePath, strlen('storage/'));
-        if ($diskPath !== '' && Storage::disk('public')->exists($diskPath)) {
-            Storage::disk('public')->delete($diskPath);
+        if (str_starts_with($relativePath, 'storage/')) {
+            $diskPath = substr($relativePath, strlen('storage/'));
+            if ($diskPath !== '' && Storage::disk('public')->exists($diskPath)) {
+                Storage::disk('public')->delete($diskPath);
+            }
+
+            return;
+        }
+
+        if (str_starts_with($relativePath, 'http://') || str_starts_with($relativePath, 'https://')) {
+            $s3Base = rtrim((string) config('filesystems.disks.s3.url'), '/');
+            if ($s3Base !== '' && str_starts_with($relativePath, $s3Base . '/')) {
+                $objectKey = ltrim(substr($relativePath, strlen($s3Base . '/')), '/');
+                if ($objectKey !== '' && Storage::disk('s3')->exists($objectKey)) {
+                    Storage::disk('s3')->delete($objectKey);
+                }
+            }
         }
     }
 }

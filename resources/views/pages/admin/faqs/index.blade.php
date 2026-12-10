@@ -74,7 +74,7 @@
                                 data-active="{{ $faq->is_active ? '1' : '0' }}">
                                 <i class="fas fa-edit"></i>
                             </button>
-                            <form action="{{ route('admin.faqs.destroy', $faq->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this FAQ?');">
+                            <form action="{{ route('admin.faqs.destroy', $faq->id) }}" method="POST" class="d-inline" data-confirm="Delete this FAQ?">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill"><i class="fas fa-trash-alt"></i></button>
@@ -115,7 +115,7 @@
                     data-active="{{ $faq->is_active ? '1' : '0' }}">
                     <i class="fas fa-edit me-1"></i> Edit
                 </button>
-                <form action="{{ route('admin.faqs.destroy', $faq->id) }}" method="POST" onsubmit="return confirm('Delete this FAQ?');">
+                <form action="{{ route('admin.faqs.destroy', $faq->id) }}" method="POST" data-confirm="Delete this FAQ?">
                     @csrf
                     @method('DELETE')
                     <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3 btn-touch"><i class="fas fa-trash-alt"></i></button>

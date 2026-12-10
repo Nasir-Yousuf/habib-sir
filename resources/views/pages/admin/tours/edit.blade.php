@@ -271,11 +271,12 @@ document.addEventListener("DOMContentLoaded", function () {
 
     document.querySelectorAll(".delete-tour-img-btn").forEach(btn => {
         btn.addEventListener("click", function () {
-            if (confirm("Remove this gallery photo?")) {
+            const actionUrl = this.dataset.action;
+            window.adminConfirmAction("Remove this gallery photo?", function () {
                 const form = document.getElementById("deleteTourImageForm");
-                form.action = this.dataset.action;
+                form.action = actionUrl;
                 form.submit();
-            }
+            });
         });
     });
     const container = document.getElementById("itineraryContainer");

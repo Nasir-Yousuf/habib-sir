@@ -92,7 +92,7 @@
                                 data-active="{{ $p->is_active ? '1' : '0' }}">
                                 <i class="fas fa-edit"></i>
                             </button>
-                            <form action="{{ route('admin.partners.destroy', $p->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this partner?');">
+                            <form action="{{ route('admin.partners.destroy', $p->id) }}" method="POST" class="d-inline" data-confirm="Delete this partner?">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill"><i class="fas fa-trash-alt"></i></button>
@@ -153,7 +153,7 @@
                     data-active="{{ $p->is_active ? '1' : '0' }}">
                     <i class="fas fa-edit me-1"></i> Edit
                 </button>
-                <form action="{{ route('admin.partners.destroy', $p->id) }}" method="POST" onsubmit="return confirm('Delete this partner?');">
+                <form action="{{ route('admin.partners.destroy', $p->id) }}" method="POST" data-confirm="Delete this partner?">
                     @csrf
                     @method('DELETE')
                     <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3 btn-touch"><i class="fas fa-trash-alt"></i></button>

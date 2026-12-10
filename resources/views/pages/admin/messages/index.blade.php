@@ -83,7 +83,7 @@
                                 </button>
                             </form>
 
-                            <form action="{{ route('admin.messages.destroy', $msg->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this message?');">
+                            <form action="{{ route('admin.messages.destroy', $msg->id) }}" method="POST" class="d-inline" data-confirm="Delete this message?">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill" title="Delete Message">
@@ -145,7 +145,7 @@
                     </button>
                 </form>
 
-                <form action="{{ route('admin.messages.destroy', $msg->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this message?');">
+                <form action="{{ route('admin.messages.destroy', $msg->id) }}" method="POST" class="d-inline" data-confirm="Delete this message?">
                     @csrf
                     @method('DELETE')
                     <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3 btn-touch" title="Delete Message">

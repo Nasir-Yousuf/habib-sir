@@ -425,10 +425,31 @@
         </div>
     </div>
 
+    <!-- Reusable Admin Delete / Action Confirmation Modal -->
+    <div class="modal fade" id="adminConfirmDeleteModal" tabindex="-1" aria-labelledby="adminConfirmDeleteTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="modal-body text-center p-4">
+                    <div class="mx-auto mb-3 d-inline-flex align-items-center justify-content-center rounded-circle bg-danger bg-opacity-10 text-danger" style="width: 56px; height: 56px;">
+                        <i class="fas fa-trash-alt fs-4"></i>
+                    </div>
+                    <h5 class="fw-bold text-dark mb-2" id="adminConfirmDeleteTitle">Confirm Deletion</h5>
+                    <p class="text-muted small mb-4" id="adminConfirmDeleteMessage">Are you sure you want to delete this item? This action cannot be undone.</p>
+                    <div class="d-flex justify-content-center gap-2">
+                        <button type="button" class="btn btn-light border rounded-pill px-4 fw-semibold" data-bs-dismiss="modal">Cancel</button>
+                        <button type="button" class="btn btn-danger rounded-pill px-4 fw-semibold" id="adminConfirmDeleteBtn">
+                            <i class="fas fa-trash-alt me-1"></i> Delete
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Bootstrap Bundle JS -->
     <script src="{{ asset('js/bootstrap.bundle.min.js') }}"></script>
 
-    <!-- Mobile Drawer Interaction Script -->
+    <!-- Mobile Drawer & Confirmation Modal Scripts -->
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             const sidebarToggle = document.getElementById('adminSidebarToggle');
@@ -468,6 +489,56 @@
                     link.addEventListener('click', closeSidebar);
                 });
             }
+
+            // Styled Delete / Action Confirmation Modal
+            const confirmModalEl = document.getElementById('adminConfirmDeleteModal');
+            const confirmMessageEl = document.getElementById('adminConfirmDeleteMessage');
+            const confirmBtnEl = document.getElementById('adminConfirmDeleteBtn');
+            let pendingConfirmCallback = null;
+
+            window.adminConfirmAction = function (message, onConfirm) {
+                if (!confirmModalEl || !window.bootstrap || !window.bootstrap.Modal) {
+                    if (window.confirm(message || 'Are you sure?')) {
+                        onConfirm();
+                    }
+                    return;
+                }
+                if (confirmMessageEl) {
+                    confirmMessageEl.textContent = message || 'Are you sure you want to delete this item? This action cannot be undone.';
+                }
+                pendingConfirmCallback = onConfirm;
+                window.bootstrap.Modal.getOrCreateInstance(confirmModalEl).show();
+            };
+
+            if (confirmBtnEl && confirmModalEl) {
+                confirmBtnEl.addEventListener('click', function () {
+                    const callback = pendingConfirmCallback;
+                    pendingConfirmCallback = null;
+                    window.bootstrap.Modal.getOrCreateInstance(confirmModalEl).hide();
+                    if (typeof callback === 'function') {
+                        callback();
+                    }
+                });
+
+                confirmModalEl.addEventListener('hidden.bs.modal', function () {
+                    pendingConfirmCallback = null;
+                });
+            }
+
+            document.addEventListener('submit', function (e) {
+                const form = e.target;
+                if (!(form instanceof HTMLFormElement) || !form.hasAttribute('data-confirm')) {
+                    return;
+                }
+                if (form.dataset.confirmed === '1') {
+                    return;
+                }
+                e.preventDefault();
+                window.adminConfirmAction(form.getAttribute('data-confirm'), function () {
+                    form.dataset.confirmed = '1';
+                    form.submit();
+                });
+            });
 
             // Re-open the submitted modal after server-side validation failures
             @if($errors->any() && old('_modal_target'))

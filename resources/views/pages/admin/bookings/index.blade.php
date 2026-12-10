@@ -131,7 +131,7 @@
                             <a href="{{ route('bookings.voucher', $b->booking_reference) }}" target="_blank" class="btn btn-sm btn-outline-primary rounded-pill me-1" title="View Voucher">
                                 <i class="fas fa-file-invoice"></i>
                             </a>
-                            <form action="{{ route('admin.bookings.destroy', $b->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this inquiry?');">
+                            <form action="{{ route('admin.bookings.destroy', $b->id) }}" method="POST" class="d-inline" data-confirm="Delete this inquiry?">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill" title="Delete Inquiry">
@@ -234,7 +234,7 @@
                 <a href="{{ route('bookings.voucher', $b->booking_reference) }}" target="_blank" class="btn btn-sm btn-outline-primary rounded-pill px-3 btn-touch" title="Voucher">
                     <i class="fas fa-file-invoice"></i>
                 </a>
-                <form action="{{ route('admin.bookings.destroy', $b->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this inquiry?');">
+                <form action="{{ route('admin.bookings.destroy', $b->id) }}" method="POST" class="d-inline" data-confirm="Delete this inquiry?">
                     @csrf
                     @method('DELETE')
                     <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3 btn-touch" title="Delete">

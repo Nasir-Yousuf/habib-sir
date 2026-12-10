@@ -82,7 +82,7 @@
                                 data-active="{{ $svc->is_active ? '1' : '0' }}">
                                 <i class="fas fa-edit"></i>
                             </button>
-                            <form action="{{ route('admin.services.destroy', $svc->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this service?');">
+                            <form action="{{ route('admin.services.destroy', $svc->id) }}" method="POST" class="d-inline" data-confirm="Delete this service?">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill"><i class="fas fa-trash-alt"></i></button>
@@ -132,7 +132,7 @@
                     data-active="{{ $svc->is_active ? '1' : '0' }}">
                     <i class="fas fa-edit me-1"></i> Edit
                 </button>
-                <form action="{{ route('admin.services.destroy', $svc->id) }}" method="POST" onsubmit="return confirm('Delete this service?');">
+                <form action="{{ route('admin.services.destroy', $svc->id) }}" method="POST" data-confirm="Delete this service?">
                     @csrf
                     @method('DELETE')
                     <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3 btn-touch"><i class="fas fa-trash-alt"></i></button>

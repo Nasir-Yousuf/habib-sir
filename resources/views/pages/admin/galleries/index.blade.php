@@ -67,7 +67,7 @@
                                 title="Edit folder">
                             <i class="fas fa-edit" style="font-size: 11px;"></i>
                         </button>
-                        <form action="{{ route('admin.gallery-folders.destroy', $folder->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this folder? Photos inside will remain in main gallery.');">
+                        <form action="{{ route('admin.gallery-folders.destroy', $folder->id) }}" method="POST" class="d-inline" data-confirm="Delete this folder? Photos inside will remain in main gallery.">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="btn btn-link text-danger p-0 border-0 lh-1" title="Delete folder">&times;</button>
@@ -104,7 +104,7 @@
                                 data-path="{{ $item->image_path }}">
                             <i class="fas fa-edit me-1"></i> Edit
                         </button>
-                        <form action="{{ route('admin.galleries.destroy', $item->id) }}" method="POST" onsubmit="return confirm('Delete this photo from gallery?');">
+                        <form action="{{ route('admin.galleries.destroy', $item->id) }}" method="POST" data-confirm="Delete this photo from gallery?">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3" title="Delete">

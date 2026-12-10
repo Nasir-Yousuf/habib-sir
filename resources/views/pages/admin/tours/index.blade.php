@@ -109,7 +109,7 @@
                             <a href="{{ route('admin.tours.edit', $tour->id) }}" class="btn btn-sm btn-outline-primary rounded-pill me-1" title="Edit Tour">
                                 <i class="fas fa-edit"></i>
                             </a>
-                            <form action="{{ route('admin.tours.destroy', $tour->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this tour package?');">
+                            <form action="{{ route('admin.tours.destroy', $tour->id) }}" method="POST" class="d-inline" data-confirm="Are you sure you want to delete this tour package?">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill" title="Delete Tour">
@@ -172,7 +172,7 @@
                 <a href="{{ route('tours.show', $tour->slug) }}" target="_blank" class="btn btn-sm btn-outline-info rounded-pill px-3 btn-touch" title="Preview">
                     <i class="fas fa-eye"></i>
                 </a>
-                <form action="{{ route('admin.tours.destroy', $tour->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this tour package?');">
+                <form action="{{ route('admin.tours.destroy', $tour->id) }}" method="POST" class="d-inline" data-confirm="Are you sure you want to delete this tour package?">
                     @csrf
                     @method('DELETE')
                     <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3 btn-touch" title="Delete">

@@ -87,7 +87,7 @@
                                 title="Edit Destination">
                                 <i class="fas fa-edit"></i>
                             </button>
-                            <form action="{{ route('admin.destinations.destroy', $dest->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this destination?');">
+                            <form action="{{ route('admin.destinations.destroy', $dest->id) }}" method="POST" class="d-inline" data-confirm="Delete this destination?">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill" title="Delete">
@@ -146,7 +146,7 @@
                     data-featured="{{ $dest->is_featured ? '1' : '0' }}">
                     <i class="fas fa-edit me-1"></i> Edit
                 </button>
-                <form action="{{ route('admin.destinations.destroy', $dest->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this destination?');">
+                <form action="{{ route('admin.destinations.destroy', $dest->id) }}" method="POST" class="d-inline" data-confirm="Delete this destination?">
                     @csrf
                     @method('DELETE')
                     <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3 btn-touch" title="Delete">

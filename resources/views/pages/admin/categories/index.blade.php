@@ -146,7 +146,7 @@
                                 title="Edit Category">
                                 <i class="fas fa-edit"></i>
                             </button>
-                            <form action="{{ route('admin.categories.destroy', $cat->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this category?');">
+                            <form action="{{ route('admin.categories.destroy', $cat->id) }}" method="POST" class="d-inline" data-confirm="Delete this category?">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill" title="Delete">
@@ -210,7 +210,7 @@
                     data-active="{{ $cat->is_active ? '1' : '0' }}">
                     <i class="fas fa-edit me-1"></i> Edit
                 </button>
-                <form action="{{ route('admin.categories.destroy', $cat->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this category?');">
+                <form action="{{ route('admin.categories.destroy', $cat->id) }}" method="POST" class="d-inline" data-confirm="Delete this category?">
                     @csrf
                     @method('DELETE')
                     <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3 btn-touch" title="Delete">

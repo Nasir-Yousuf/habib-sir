@@ -79,7 +79,7 @@
                             <a href="{{ route('admin.blogs.edit', $blog->id) }}" class="btn btn-sm btn-outline-primary rounded-pill me-1" title="Edit">
                                 <i class="fas fa-edit"></i>
                             </a>
-                            <form action="{{ route('admin.blogs.destroy', $blog->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this blog article?');">
+                            <form action="{{ route('admin.blogs.destroy', $blog->id) }}" method="POST" class="d-inline" data-confirm="Delete this blog article?">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill" title="Delete">
@@ -121,7 +121,7 @@
                 <a href="{{ route('admin.blogs.edit', $blog->id) }}" class="btn btn-sm btn-outline-primary rounded-pill flex-grow-1 btn-touch">
                     <i class="fas fa-edit me-1"></i> Edit
                 </a>
-                <form action="{{ route('admin.blogs.destroy', $blog->id) }}" method="POST" onsubmit="return confirm('Delete this article?');">
+                <form action="{{ route('admin.blogs.destroy', $blog->id) }}" method="POST" data-confirm="Delete this article?">
                     @csrf
                     @method('DELETE')
                     <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3 btn-touch">

@@ -84,7 +84,7 @@
     <div class="mt-4 pt-3 border-top">
         <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
             <span class="text-muted fs-7 fw-semibold"><i class="fas fa-globe me-1 text-success"></i> Language</span>
-            <div class="d-flex gap-1">
+            <div class="d-flex gap-1 notranslate" translate="no">
                 <a href="#" class="btn btn-sm btn-outline-secondary rounded-pill px-2 py-0 fs-8 lang-option" data-lang="en">EN</a>
                 <a href="#" class="btn btn-sm btn-outline-secondary rounded-pill px-2 py-0 fs-8 lang-option" data-lang="bn">বাংলা</a>
                 <a href="#" class="btn btn-sm btn-outline-secondary rounded-pill px-2 py-0 fs-8 lang-option" data-lang="ja">日本語</a>

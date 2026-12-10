@@ -27,7 +27,7 @@
 
                 <!-- Right Info: Social Links & Language Switcher -->
                 <div class="header-top-right d-flex align-items-center gap-3">
-                    <div class="dropdown language-dropdown">
+                    <div class="dropdown language-dropdown notranslate" translate="no">
                         <a class="dropdown-toggle d-inline-flex align-items-center gap-1" href="#" role="button" id="langDropdownBtn" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Select Language">
                             <i class="fas fa-globe" aria-hidden="true"></i>
                             <span id="currentLangLabel">EN</span>
@@ -38,7 +38,7 @@
                             <li><a class="dropdown-item lang-option" href="#" data-lang="ja">日本語 (JA)</a></li>
                         </ul>
                     </div>
-                    <div id="google_translate_element" class="d-none" aria-hidden="true"></div>
+                    <div id="google_translate_element" class="gt-offscreen-host notranslate" translate="no" aria-hidden="true"></div>
                     <div class="social-icon d-flex align-items-center gap-2">
                         <a href="{{ $fbUrl }}" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
                         <a href="{{ $igUrl }}" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fab fa-instagram"></i></a>

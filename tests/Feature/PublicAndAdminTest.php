@@ -1571,4 +1571,27 @@ class PublicAndAdminTest extends TestCase
         $this->assertStringContainsString('flex-wrap: nowrap;', $css);
         $this->assertStringContainsString('.destination-tagline', $css);
     }
+
+    public function test_language_switcher_hides_google_translate_chrome_and_preserves_switcher_labels(): void
+    {
+        $homeRes = $this->get('/');
+        $homeRes->assertStatus(200)
+            ->assertSee('class="dropdown language-dropdown notranslate" translate="no"', false)
+            ->assertSee('id="google_translate_element" class="gt-offscreen-host notranslate" translate="no"', false)
+            ->assertSee('class="d-flex gap-1 notranslate" translate="no"', false);
+
+        $csp = $homeRes->headers->get('Content-Security-Policy');
+        $this->assertNotNull($csp);
+        $this->assertMatchesRegularExpression('/connect-src[^;]*https:\/\/translate\.google\.com/', $csp);
+
+        $css = file_get_contents(public_path('css/style.css'));
+        $this->assertStringContainsString('iframe.VIpgJd-ZVi9od-ORHb-OEVmcd', $css);
+        $this->assertStringContainsString('#goog-gt-tt', $css);
+        $this->assertStringContainsString('body > .skiptranslate', $css);
+        $this->assertStringContainsString('.gt-offscreen-host', $css);
+
+        $mainJs = file_get_contents(public_path('js/main.js'));
+        $this->assertStringContainsString('setGoogleTranslateCookie', $mainJs);
+        $this->assertStringContainsString('syncActiveLangUi', $mainJs);
+    }
 }

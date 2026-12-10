@@ -3250,13 +3250,35 @@ ul {
   transition: all 0.3s ease;
 }
 
-/* Hide Google Translate floating top bar when active */
+/* Hide Google Translate floating top bar, tooltips, spinners & highlights */
 .goog-te-banner-frame.skiptranslate,
-iframe.goog-te-banner-frame {
+iframe.goog-te-banner-frame,
+iframe.VIpgJd-ZVi9od-ORHb-OEVmcd,
+body > .skiptranslate,
+#goog-gt-tt,
+.goog-te-balloon-frame,
+.VIpgJd-yAWNEb-L7lbkb,
+.VIpgJd-ZVi9od-aZ2wEe-wOHMyf {
   display: none !important;
+  visibility: hidden !important;
+}
+.goog-text-highlight,
+.VIpgJd-yAWNEb-VIpgJd-fmcmS-sn54Q {
+  background-color: transparent !important;
+  box-shadow: none !important;
 }
 body {
   top: 0 !important;
+  margin-top: 0 !important;
+}
+.gt-offscreen-host {
+  position: fixed !important;
+  left: -9999px !important;
+  top: -9999px !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  pointer-events: none !important;
 }
 
 .cursor-toggle-wrapper:hover {

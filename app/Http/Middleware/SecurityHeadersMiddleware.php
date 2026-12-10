@@ -40,7 +40,7 @@ class SecurityHeadersMiddleware
             "font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com",
             "img-src 'self' data: blob: https:",
             "frame-src 'self' https://www.google.com https://maps.google.com https://translate.google.com",
-            "connect-src 'self' https://translate.googleapis.com https://translate-pa.googleapis.com",
+            "connect-src 'self' https://translate.google.com https://translate.googleapis.com https://translate-pa.googleapis.com",
             "object-src 'none'",
             "base-uri 'self'",
             "form-action 'self'",

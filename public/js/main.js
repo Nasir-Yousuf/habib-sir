@@ -762,7 +762,7 @@ document.addEventListener("DOMContentLoaded", function () {
       let safe = escapeHtml(rawText);
       safe = safe.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
       safe = safe.replace(
-        /\[([^\]]+)\]\((https?:\/\/[^\s)]+|\/[a-zA-Z0-9\-_\/]+)\)/g,
+        /\[([^\]]+)\]\((https?:\/\/[^\s)]+|\/[a-zA-Z0-9\-_\/?=&%+]+)\)/g,
         (_, label, url) => {
           const token = `__AI_LINK_${anchors.length}__`;
           anchors.push(buildChatAnchor(url, label));
@@ -770,7 +770,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
       );
       safe = safe.replace(
-        /(^|[\s(>])((?:https?:\/\/[^\s<)]+|\/(?:tours|destinations|blog|archive|services|about|about-bangladesh|about-japan|about-partners|tailor-made-package|tourist-attractions|gallery|contact|faq|my-bookings)(?:\/[a-zA-Z0-9\-_]+)*))/g,
+        /(^|[\s(>])((?:https?:\/\/[^\s<)]+|\/(?:tours|destinations|blog|archive|services|about|about-bangladesh|about-japan|about-partners|tailor-made-package|tourist-attractions|gallery|contact|faq|my-bookings)(?:\/[a-zA-Z0-9\-_]+)*(?:\?[a-zA-Z0-9\-_=&%+]+)?))/g,
         (_, prefix, url) => `${prefix}${buildChatAnchor(url, url)}`
       );
       anchors.forEach((html, idx) => {

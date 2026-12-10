@@ -782,8 +782,69 @@ class PublicAndAdminTest extends TestCase
 
             return $request->hasHeader('x-goog-api-key', 'test-gemini-key')
                 && str_contains($systemText, 'Bongo Tanbo Travels')
+                && str_contains($systemText, "Cox's Bazar")
+                && str_contains($systemText, 'Itinerary:')
                 && str_contains($systemText, '/tours');
         });
+    }
+
+    public function test_travel_ai_fallback_matches_destination_itineraries_and_retries_valid_models(): void
+    {
+        \Illuminate\Support\Facades\Cache::forget(\App\Services\SiteCacheService::TRAVEL_AI_SITE_CONTEXT);
+        config(['services.gemini.api_key' => '']);
+
+        // Fallback search for Cox's Bazar should match Cox's Bazar tours & destination, not unrelated tours
+        $coxsResponse = $this->postJson('/travel-ai/ask', [
+            'message' => "Do you guys have any tour to Cox's Bazar?",
+        ])->assertStatus(200)
+            ->assertJsonPath('configured', false)
+            ->assertJsonPath('source', 'fallback');
+
+        $coxsReply = (string) $coxsResponse->json('reply');
+        $this->assertStringContainsString("10 Days Bangladesh Standard Tour", $coxsReply);
+        $this->assertStringContainsString('/destinations/coxs-bazar', $coxsReply);
+        $this->assertStringNotContainsString('Japan Standard Tour Itinerary', $coxsReply);
+
+        // Fallback search for unavailable destination should be honest and point to tailor-made
+        $unknownResponse = $this->postJson('/travel-ai/ask', [
+            'message' => 'Do you have any tour to Antarctica?',
+        ])->assertStatus(200)
+            ->assertJsonPath('source', 'fallback');
+
+        $this->assertStringContainsString("don't have an exact pre-built package", (string) $unknownResponse->json('reply'));
+        $this->assertStringContainsString('/tailor-made-package', (string) $unknownResponse->json('reply'));
+
+        // Primary model 503 should automatically retry valid fallback Gemini model and succeed
+        config([
+            'services.gemini.api_key' => 'test-gemini-key',
+            'services.gemini.model' => 'gemini-flash-latest',
+        ]);
+
+        \Illuminate\Support\Facades\Http::fake([
+            'generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest*' => \Illuminate\Support\Facades\Http::response([
+                'error' => ['code' => 503, 'message' => 'High demand'],
+            ], 503),
+            'generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview*' => \Illuminate\Support\Facades\Http::response([
+                'candidates' => [
+                    [
+                        'content' => [
+                            'parts' => [
+                                ['text' => "Yes! Our **10 Days Bangladesh Standard Tour** visits Cox's Bazar (/tours/10-days-bangladesh-standard-tour)."],
+                            ],
+                        ],
+                    ],
+                ],
+            ], 200),
+        ]);
+
+        $this->postJson('/travel-ai/ask', [
+            'message' => "Do you guys have any tour to Cox's Bazar?",
+        ])->assertStatus(200)
+            ->assertJsonPath('configured', true)
+            ->assertJsonPath('source', 'gemini')
+            ->assertJsonFragment([
+                'reply' => "Yes! Our **10 Days Bangladesh Standard Tour** visits Cox's Bazar (/tours/10-days-bangladesh-standard-tour).",
+            ]);
     }
 
     public function test_signed_in_user_travel_ai_chat_is_persisted_and_retrievable(): void

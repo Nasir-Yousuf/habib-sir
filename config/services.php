@@ -39,7 +39,7 @@ return [
         'api_key' => env('GEMINI_API_KEY'),
         'project_id' => env('GEMINI_PROJECT_ID'),
         'project_number' => env('GEMINI_PROJECT_NUMBER'),
-        'model' => env('GEMINI_MODEL', 'gemini-flash-latest'),
+        'model' => env('GEMINI_MODEL', 'gemini-3-flash-preview'),
     ],
 
 ];

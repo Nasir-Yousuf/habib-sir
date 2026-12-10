@@ -90,10 +90,10 @@ services:
         sync: false
       - key: MAIL_FROM_NAME
         value: "Bongo Tanbo Travels"
-      # Travel AI Assistant (Gemini API)
+      # Travel AI Assistant (Gemini API — set GEMINI_API_KEY in Render Dashboard)
       - key: GEMINI_API_KEY
         sync: false
       - key: GEMINI_MODEL
-        value: gemini-flash-latest
+        value: gemini-3-flash-preview
       - key: TRUSTED_PROXIES
         value: "*"

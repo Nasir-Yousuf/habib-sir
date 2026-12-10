@@ -27,7 +27,7 @@ class TravelAiService
     public function ask(string $message, array $history = [], ?string $currentPage = null): array
     {
         $apiKey = trim((string) config('services.gemini.api_key', ''));
-        $model = trim((string) config('services.gemini.model', 'gemini-2.5-flash')) ?: 'gemini-2.5-flash';
+        $model = trim((string) config('services.gemini.model', 'gemini-3-flash-preview')) ?: 'gemini-3-flash-preview';
 
         if ($apiKey === '') {
             return [
@@ -39,7 +39,13 @@ class TravelAiService
 
         $systemInstruction = $this->buildSystemContext($currentPage);
         $contents = $this->formatHistory($history, $message);
-        $candidateModels = array_values(array_unique([$model, 'gemini-3.5-flash-lite', 'gemini-2.5-flash-lite']));
+        $candidateModels = array_values(array_unique([
+            $model,
+            'gemini-3-flash-preview',
+            'gemini-flash-lite-latest',
+            'gemini-3.1-flash-lite',
+            'gemini-flash-latest',
+        ]));
 
         foreach ($candidateModels as $candidateModel) {
             try {
@@ -48,7 +54,7 @@ class TravelAiService
                     urlencode($candidateModel)
                 );
 
-                $response = Http::timeout(20)
+                $response = Http::timeout(10)
                     ->withHeaders([
                         'Content-Type' => 'application/json',
                         'x-goog-api-key' => $apiKey,
@@ -60,7 +66,7 @@ class TravelAiService
                         'contents' => $contents,
                         'generationConfig' => [
                             'temperature' => 0.6,
-                            'maxOutputTokens' => 800,
+                            'maxOutputTokens' => 1500,
                         ],
                     ]);
 
@@ -107,7 +113,11 @@ class TravelAiService
         $siteContext = Cache::remember(SiteCacheService::TRAVEL_AI_SITE_CONTEXT, 600, function (): string {
             $settings = SiteSetting::pluck('value', 'key')->toArray();
 
-            $tours = Tour::with(['destination:id,name', 'category:id,name'])
+            $tours = Tour::with([
+                'destination:id,name,slug',
+                'category:id,name',
+                'itineraries:id,tour_id,day_number,title',
+            ])
                 ->where('is_active', true)
                 ->orderByDesc('is_featured')
                 ->orderBy('id')
@@ -133,7 +143,7 @@ class TravelAiService
                 ->limit(6)
                 ->get(['title', 'slug', 'dates', 'duration']);
 
-            $divisions = Division::orderBy('sort_order')->pluck('name')->all();
+            $divisions = Division::orderBy('sort_order')->get(['name', 'districts']);
 
             $blogs = Blog::where('is_published', true)
                 ->orderByDesc('published_at')
@@ -146,9 +156,15 @@ class TravelAiService
                     : 'Contact for pricing';
                 $dest = $tour->destination?->name ?? 'Multiple Destinations';
                 $cat = $tour->category?->name ?? 'General';
+                $places = trim((string) ($tour->map_location ?? '')) ?: $dest;
                 $overview = Str::limit(strip_tags((string) $tour->overview), 160);
+                $stops = $tour->itineraries
+                    ->take(10)
+                    ->map(fn ($day): string => "Day {$day->day_number}: " . Str::limit((string) $day->title, 50))
+                    ->implode('; ');
+                $stopsPart = $stops !== '' ? " | Itinerary: {$stops}" : '';
 
-                return "- **{$tour->title}** ({$tour->duration_days} Days / {$tour->duration_nights} Nights, {$tour->places_count} places, {$price}, Destination: {$dest}, Category: {$cat}, URL: /tours/{$tour->slug}): {$overview}";
+                return "- **{$tour->title}** ({$tour->duration_days} Days / {$tour->duration_nights} Nights, {$tour->places_count} places, {$price}, Places: {$places}, Destination: {$dest}, Category: {$cat}, URL: /tours/{$tour->slug}): {$overview}{$stopsPart}";
             })->implode("\n");
 
             $destLines = $destinations->map(function (Destination $dest): string {
@@ -174,6 +190,12 @@ class TravelAiService
 
                 return "- **{$blog->title}** (URL: /blog/{$blog->slug}): {$excerpt}";
             })->implode("\n");
+
+            $divisionLines = $divisions->map(function (Division $division): string {
+                $districts = is_array($division->districts) ? implode(', ', $division->districts) : '';
+
+                return $districts !== '' ? "{$division->name} ({$districts})" : $division->name;
+            })->all();
 
             $companyName = $settings['company_name'] ?? 'Bongo Tanbo Travels';
             $bdAddress = $settings['bd_office_address'] ?? 'Nipobon (1st Floor), House No. 6, Road No. 8, Sector 11, Uttara, Dhaka 1230, Bangladesh';
@@ -219,7 +241,7 @@ Your role is to help visitors with everything about {$companyName}: tour package
 {$this->nonEmptyOrFallback($destLines, 'Bangladesh, Japan, Singapore.')}
 
 ## Bangladesh Divisions Covered
-{$this->joinOrFallback($divisions, 'Dhaka, Chattogram, Khulna, Sylhet, Rajshahi, Barisal, Rangpur, Mymensingh')}
+{$this->joinOrFallback($divisionLines, 'Dhaka, Chattogram, Khulna, Sylhet, Rajshahi, Barisal, Rangpur, Mymensingh')}
 
 ## Archived Campaigns
 {$this->nonEmptyOrFallback($archiveLines, 'Explore /archive for past delegations.')}
@@ -297,42 +319,168 @@ CONTEXT;
                 . "- Or send us a message anytime at /contact.";
         }
 
-        if (Str::contains($q, ['book', 'custom', 'tailor', 'quote', 'plan', 'itinerary'])) {
-            return "You can book any package directly from its tour page, or request a personalized trip on /tailor-made-package.\n\n"
-                . "Need quick help? Chat with our team on WhatsApp ({$whatsapp}) or browse all packages at /tours.";
+        if (Str::contains($q, ['tailor', 'custom', 'customize', 'bespoke', 'personalize'])) {
+            return "You can request a personalized itinerary on /tailor-made-package, or chat with our team on WhatsApp ({$whatsapp}) for a custom quote.\n\n"
+                . "You can also browse ready-made packages at /tours.";
         }
 
-        $keywords = collect(preg_split('/\s+/', preg_replace('/[^a-z0-9\s]/', ' ', $q)))
-            ->filter(fn (string $w) => strlen($w) >= 3 && ! in_array($w, ['the', 'and', 'for', 'you', 'are', 'with', 'about', 'what', 'show', 'tell', 'please', 'tour', 'tours', 'package', 'packages'], true))
-            ->values();
+        $keywords = $this->extractSearchKeywords($q);
 
-        $toursQuery = Tour::where('is_active', true);
+        $matchedServices = $keywords->isNotEmpty()
+            ? Service::where('is_active', true)->orderBy('sort_order')->get(['title', 'slug', 'tagline'])
+                ->filter(fn (Service $svc) => $this->scoreTextMatch("{$svc->title} {$svc->tagline}", $keywords) > 0)
+                ->take(3)
+                ->values()
+            : collect();
+
+        $matchedDestinations = $keywords->isNotEmpty()
+            ? Destination::orderByDesc('is_featured')->get(['id', 'name', 'slug', 'country', 'tagline', 'description'])
+                ->map(fn (Destination $dest) => [
+                    'model' => $dest,
+                    'score' => $this->scoreTextMatch("{$dest->name} {$dest->country} {$dest->tagline} " . strip_tags((string) $dest->description), $keywords),
+                ])
+                ->filter(fn (array $row) => $row['score'] > 0)
+                ->sortByDesc('score')
+                ->pluck('model')
+                ->take(3)
+                ->values()
+            : collect();
+
+        $activeTours = Tour::with(['destination:id,name,slug', 'category:id,name', 'itineraries:id,tour_id,title,description'])
+            ->where('is_active', true)
+            ->orderByDesc('is_featured')
+            ->get();
+
+        $matchedTours = collect();
         if ($keywords->isNotEmpty()) {
-            $toursQuery->where(function ($sub) use ($keywords): void {
-                foreach ($keywords as $word) {
-                    $sub->orWhere('title', 'like', "%{$word}%")
-                        ->orWhere('overview', 'like', "%{$word}%");
-                }
-            });
+            $scoredTours = $activeTours
+                ->map(function (Tour $tour) use ($keywords): array {
+                    $itineraryText = $tour->itineraries->map(fn ($day) => "{$day->title} {$day->description}")->implode(' ');
+                    $searchable = implode(' ', [
+                        $tour->title,
+                        (string) $tour->map_location,
+                        $tour->destination?->name ?? '',
+                        $tour->category?->name ?? '',
+                        strip_tags((string) $tour->overview),
+                        $itineraryText,
+                    ]);
+
+                    return [
+                        'tour' => $tour,
+                        'score' => $this->scoreTextMatch($searchable, $keywords, (string) $tour->title . ' ' . (string) $tour->map_location . ' ' . ($tour->destination?->name ?? '')),
+                    ];
+                })
+                ->filter(fn (array $row) => $row['score'] > 0)
+                ->sortByDesc('score')
+                ->values();
+
+            $maxTourScore = (int) ($scoredTours->first()['score'] ?? 0);
+            $minTourScore = $maxTourScore >= 4 ? intdiv($maxTourScore, 2) : 1;
+
+            $matchedTours = $scoredTours
+                ->filter(fn (array $row) => $row['score'] >= $minTourScore)
+                ->pluck('tour')
+                ->take(4)
+                ->values();
         }
 
-        $matchedTours = $toursQuery->orderByDesc('is_featured')->limit(3)->get();
-        if ($matchedTours->isEmpty()) {
-            $matchedTours = Tour::where('is_active', true)->orderByDesc('is_featured')->limit(3)->get();
+        if ($matchedTours->isNotEmpty() || $matchedDestinations->isNotEmpty() || $matchedServices->isNotEmpty()) {
+            $sections = [];
+
+            if ($matchedTours->isNotEmpty()) {
+                $tourList = $matchedTours->map(fn (Tour $tour): string => $this->formatFallbackTourLine($tour))->implode("\n");
+                $sections[] = "Matching **{$companyName}** tour packages:\n{$tourList}";
+            }
+
+            if ($matchedDestinations->isNotEmpty()) {
+                $destList = $matchedDestinations->map(fn (Destination $dest): string => "- **{$dest->name}** ({$dest->country}) → /destinations/{$dest->slug}")->implode("\n");
+                $sections[] = "Related destinations:\n{$destList}";
+            }
+
+            if ($matchedServices->isNotEmpty()) {
+                $svcList = $matchedServices->map(fn (Service $svc): string => "- **{$svc->title}** → /services/{$svc->slug}")->implode("\n");
+                $sections[] = "Related travel services:\n{$svcList}";
+            }
+
+            return implode("\n\n", $sections) . "\n\nNeed a custom schedule? Request one at /tailor-made-package or explore all tours at /tours.";
         }
 
-        if ($matchedTours->isNotEmpty()) {
-            $list = $matchedTours->map(function (Tour $tour): string {
-                $price = $tour->starting_price ? " ({$tour->currency} " . number_format((float) $tour->starting_price, 0) . ')' : '';
+        if ($keywords->isNotEmpty()) {
+            $featured = $activeTours->take(3);
+            $featuredLines = $featured->map(fn (Tour $tour): string => $this->formatFallbackTourLine($tour))->implode("\n");
+            $featuredBlock = $featuredLines !== '' ? "\n\nPopular packages you can explore:\n{$featuredLines}" : '';
 
-                return "- **{$tour->title}** — {$tour->duration_days} Days{$price} → /tours/{$tour->slug}";
-            })->implode("\n");
+            return "We don't have an exact pre-built package matching that query right now, but **{$companyName}** can arrange a custom trip for you at /tailor-made-package or via WhatsApp ({$whatsapp}).{$featuredBlock}\n\nBrowse all packages at /tours or destinations at /destinations.";
+        }
 
-            return "Here are recommended **{$companyName}** packages:\n\n{$list}\n\n"
+        $featured = $activeTours->take(3);
+        if ($featured->isNotEmpty()) {
+            $list = $featured->map(fn (Tour $tour): string => $this->formatFallbackTourLine($tour))->implode("\n");
+
+            return "Here are popular **{$companyName}** tour packages:\n\n{$list}\n\n"
                 . "Explore all packages at /tours, browse /destinations, or design a custom trip at /tailor-made-package.";
         }
 
         return "Welcome to **{$companyName}** (Bangladesh–Japan Joint Venture)! You can explore our packages at /tours, destinations at /destinations, or request a custom itinerary at /tailor-made-package.";
+    }
+
+    /**
+     * Extract meaningful search tokens while preserving apostrophe variants (e.g., "Cox's" -> "cox", "coxs").
+     *
+     * @return \Illuminate\Support\Collection<int, string>
+     */
+    private function extractSearchKeywords(string $query): \Illuminate\Support\Collection
+    {
+        $normalized = str_replace(["'", "\u{2019}"], '', $query);
+        $spaced = preg_replace('/[^a-z0-9\s]/', ' ', $query);
+        $compact = preg_replace('/[^a-z0-9\s]/', ' ', $normalized);
+
+        $stopwords = [
+            'the', 'and', 'for', 'you', 'your', 'are', 'with', 'about', 'what', 'which', 'where',
+            'when', 'how', 'who', 'why', 'show', 'tell', 'please', 'tour', 'tours', 'package',
+            'packages', 'guys', 'have', 'has', 'had', 'any', 'some', 'does', 'did', 'can', 'could',
+            'would', 'should', 'will', 'there', 'here', 'this', 'that', 'these', 'those', 'from',
+            'into', 'trip', 'trips', 'travel', 'visit', 'going', 'want', 'need', 'looking', 'find',
+            'best', 'good', 'offer', 'offers', 'available', 'provide', 'give', 'more', 'info',
+            'details', 'price', 'cost', 'plan', 'booking', 'book',
+        ];
+
+        return collect(preg_split('/\s+/', trim("{$spaced} {$compact}")))
+            ->filter(fn (string $w) => strlen($w) >= 3 && ! in_array($w, $stopwords, true))
+            ->unique()
+            ->values();
+    }
+
+    /**
+     * Score how well text matches extracted keywords (higher weight for title/location matches).
+     *
+     * @param  \Illuminate\Support\Collection<int, string>  $keywords
+     */
+    private function scoreTextMatch(string $text, \Illuminate\Support\Collection $keywords, string $priorityText = ''): int
+    {
+        $haystack = Str::lower(str_replace(["'", "\u{2019}"], '', $text));
+        $priority = Str::lower(str_replace(["'", "\u{2019}"], '', $priorityText));
+        $score = 0;
+
+        foreach ($keywords as $word) {
+            if (str_contains($haystack, $word)) {
+                $score += 1;
+            }
+            if ($priority !== '' && str_contains($priority, $word)) {
+                $score += 3;
+            }
+        }
+
+        return $score;
+    }
+
+    private function formatFallbackTourLine(Tour $tour): string
+    {
+        $price = $tour->starting_price
+            ? " ({$tour->currency} " . number_format((float) $tour->starting_price, 0) . ')'
+            : '';
+
+        return "- **{$tour->title}** — {$tour->duration_days} Days{$price} → /tours/{$tour->slug}";
     }
 
     private function joinOrFallback(array $items, string $fallback): string

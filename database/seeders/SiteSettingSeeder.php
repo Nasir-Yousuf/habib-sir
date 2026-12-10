@@ -47,6 +47,7 @@ class SiteSettingSeeder extends Seeder
             'about_bangladesh_banner' => 'assets/images/sundorbon.webp',
             'about_japan_banner' => 'assets/images/japan-banner-collage.jpg',
             'about_partners_banner' => 'assets/images/about-img.webp',
+            'tailor_made_nav_sort_order' => '12',
         ];
 
         foreach ($defaults as $key => $value) {

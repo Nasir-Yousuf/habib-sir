@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Models\SiteSetting;
 use App\Services\SiteCacheService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class CategoryController extends Controller
 {
@@ -21,8 +23,35 @@ class CategoryController extends Controller
             $query->where('is_active', $request->boolean('is_active'));
         }
 
-        $categories = $query->orderBy('sort_order')->paginate(20)->withQueryString();
-        return view('pages.admin.categories.index', compact('categories'));
+        $categories = $query->orderBy('sort_order')->orderBy('id')->paginate(20)->withQueryString();
+
+        $tailorMadeSort = (int) (SiteSetting::get('tailor_made_nav_sort_order') ?? 12);
+        $navOrderItems = Category::where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get()
+            ->map(fn (Category $cat) => [
+                'token' => 'cat:' . $cat->id,
+                'type' => 'category',
+                'name' => $cat->name,
+                'slug' => $cat->slug,
+                'sort_order' => (int) $cat->sort_order,
+                'id' => (int) $cat->id,
+            ])
+            ->push([
+                'token' => 'tailor-made',
+                'type' => 'tailor-made',
+                'name' => 'Tailor-Made Packages',
+                'slug' => 'tailor-made-package',
+                'sort_order' => $tailorMadeSort,
+                'id' => PHP_INT_MAX,
+            ])
+            ->sort(fn ($a, $b) => [$a['sort_order'], $a['id']] <=> [$b['sort_order'], $b['id']])
+            ->values();
+
+        $nextSortOrder = ((int) (Category::max('sort_order') ?? 0)) + 1;
+
+        return view('pages.admin.categories.index', compact('categories', 'navOrderItems', 'nextSortOrder'));
     }
 
     public function store(Request $request)
@@ -45,13 +74,47 @@ class CategoryController extends Controller
         $validated['slug'] = !empty($validated['slug'])
             ? SiteCacheService::uniqueSlug(Category::class, $validated['slug'])
             : SiteCacheService::uniqueSlug(Category::class, $validated['name']);
-        $validated['sort_order'] = $validated['sort_order'] ?? 0;
+        $validated['sort_order'] = $request->filled('sort_order')
+            ? (int) $validated['sort_order']
+            : (((int) (Category::max('sort_order') ?? 0)) + 1);
         $validated['is_active'] = $request->boolean('is_active');
 
         $category = Category::create($validated);
         SiteCacheService::forgetCategories($category->id);
 
         return redirect()->back()->with('success', 'Category created successfully!');
+    }
+
+    public function reorder(Request $request)
+    {
+        $validated = $request->validate([
+            'items' => 'required|array|min:1',
+            'items.*' => ['required', 'string', 'regex:/^(?:cat:\d+|tailor-made)$/'],
+        ]);
+
+        DB::transaction(function () use ($validated): void {
+            foreach (array_values($validated['items']) as $index => $token) {
+                $position = $index + 1;
+                if ($token === 'tailor-made') {
+                    SiteSetting::set('tailor_made_nav_sort_order', (string) $position);
+                } elseif (str_starts_with($token, 'cat:')) {
+                    $catId = (int) substr($token, 4);
+                    Category::whereKey($catId)->update(['sort_order' => $position]);
+                }
+            }
+        });
+
+        SiteCacheService::forgetCategories();
+        SiteCacheService::forgetSettings();
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'ok' => true,
+                'message' => 'Navigation order saved and synced to the live website.',
+            ]);
+        }
+
+        return redirect()->back()->with('success', 'Navigation order updated successfully!');
     }
 
     public function update(Request $request, $id)

@@ -106,7 +106,7 @@ class TourSeeder extends Seeder
                 'inclusions' => ['Private AC Minibus with Driver', 'Expert Government Licensed Guide', 'All Entry Permits & Heritage Fees', 'Standard Boutique Eco-Resort Stays', 'Authentic Local Bengali & Tribal Meals'],
                 'exclusions' => ['Personal Laundry & Beverages', 'Gratuities for Guide & Driver'],
                 'difficulty' => 'Easy',
-                'featured_image' => 'assets/images/package-3.jpg',
+                'featured_image' => 'assets/images/tours/bangladesh-cultural-discovery.webp',
                 'is_featured' => true,
                 'itinerary' => [
                     ['day' => 1, 'title' => 'Welcome to Dhaka - The City of Mosques', 'desc' => 'Lalbagh Fort, Ahsan Manzil Pink Palace, and rickshaw ride through Shankharia Bazar.', 'hotel' => 'Pan Pacific Sonargaon', 'meals' => 'Lunch, Dinner'],
@@ -159,7 +159,7 @@ class TourSeeder extends Seeder
                 'inclusions' => ['3-Day Sundarbans Charter Boat Stay with Private Cabin', 'Forest Department Armed Guard & Permits', 'All Meals Onboard Boat', 'AC Transport for Highway transfers', 'Experienced Naturalist'],
                 'exclusions' => ['Camera Drone Fees', 'Soft Drinks & Personal Items'],
                 'difficulty' => 'Easy',
-                'featured_image' => 'assets/images/package-5.jpg',
+                'featured_image' => 'assets/images/tours/7-days-bangladesh-standard.webp',
                 'is_featured' => true,
                 'itinerary' => [
                     ['day' => 1, 'title' => 'Dhaka Heritage & River Life', 'desc' => 'Old Dhaka walking tour and evening overnight luxury paddle steamer (Rocket) cruise.', 'hotel' => 'Historic Rocket Steamer Cabin', 'meals' => 'Dinner'],
@@ -185,7 +185,7 @@ class TourSeeder extends Seeder
                 'inclusions' => ['Domestic Flights (Dhaka-Sylhet, Coxs-Dhaka)', 'All 3 & 4 Star Resort Accommodations', 'Private Lake Cruise Boat', 'Daily Breakfast & All Guided Tours'],
                 'exclusions' => ['Water Sports at Beach', 'Personal Expenses'],
                 'difficulty' => 'Easy',
-                'featured_image' => 'assets/images/package-6.jpg',
+                'featured_image' => 'assets/images/tours/10-days-bangladesh-standard.webp',
                 'is_featured' => true,
                 'itinerary' => [
                     ['day' => 1, 'title' => 'Arrival in Dhaka', 'desc' => 'Hotel check-in and evening welcome banquet.', 'hotel' => 'Westin Dhaka', 'meals' => 'Dinner'],
@@ -300,7 +300,7 @@ class TourSeeder extends Seeder
                 'inclusions' => ['Airport Pick-up & Drop-off', 'All Transportation as per Itinerary', 'Single-Occupancy Hotel Accommodation', 'All Meals & Sightseeing', 'Cultural & Folk Performance Sessions', 'One Litre of Mineral Water Daily'],
                 'exclusions' => ['International Airfare', 'Personal Expenses & Souvenirs'],
                 'difficulty' => 'Easy',
-                'featured_image' => 'assets/images/cat-festival.webp',
+                'featured_image' => 'assets/images/tours/10-days-cultural-festival.webp',
                 'is_featured' => false,
                 'itinerary' => [
                     ['day' => 1, 'title' => 'Arrival in Dhaka', 'desc' => 'Welcome at Hazrat Shahjalal International Airport, tour briefing, and evening rickshaw ride through Old Dhaka for street food and culture.', 'hotel' => 'Hotel 71 Dhaka', 'meals' => 'Dinner'],
@@ -352,7 +352,7 @@ class TourSeeder extends Seeder
                 'inclusions' => ['Airport Pick-up & Drop-off', 'All AC Transportation as per Itinerary', '3 Nights Hotel Accommodation', 'All Meals & Guided Artisan Visits', 'One Litre of Mineral Water Daily'],
                 'exclusions' => ['International Airfare', 'Personal Shopping & Gratuities'],
                 'difficulty' => 'Easy',
-                'featured_image' => 'assets/images/cat-family.webp',
+                'featured_image' => 'assets/images/tours/4-days-village-heritage.webp',
                 'is_featured' => false,
                 'itinerary' => [
                     ['day' => 1, 'title' => 'Arrival in Dhaka', 'desc' => 'Meet and greet at Hazrat Shahjalal International Airport, hotel check-in, local lunch, and evening Dhaka city sightseeing or shopping.', 'hotel' => 'Hotel Bengal Inn Gulshan', 'meals' => 'Lunch, Dinner'],
@@ -404,7 +404,7 @@ class TourSeeder extends Seeder
                 'inclusions' => ['Airport Pick-up & Drop-off', 'All Transportation & Sundarbans Cruise Vessel', 'Single-Occupancy Hotel & Boat Cabins', 'All Meals & Forest/Heritage Permits', 'One Litre of Mineral Water Daily'],
                 'exclusions' => ['International Airfare', 'Personal Expenses & Tips'],
                 'difficulty' => 'Easy',
-                'featured_image' => 'assets/images/gov-green.webp',
+                'featured_image' => 'assets/images/tours/7-days-bangladesh-highlights.webp',
                 'is_featured' => true,
                 'itinerary' => [
                     ['day' => 1, 'title' => 'Arrival in Dhaka', 'desc' => 'Warm welcome at Hazrat Shahjalal International Airport, hotel transfer, orientation briefing, and welcome dinner.', 'hotel' => 'Hotel 71 Dhaka', 'meals' => 'Dinner'],

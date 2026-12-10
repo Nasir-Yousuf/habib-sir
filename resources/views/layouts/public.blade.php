@@ -134,10 +134,7 @@
     <!-- Mobile Drawer -->
     @include('components.mobile-drawer')
 
-    <!-- WhatsApp Floating Action Pill -->
-    @include('components.whatsapp-pill')
-
-    <!-- Travel AI Assistant -->
+    <!-- Floating Social & Travel AI Assistant Stack -->
     @include('components.travel-ai')
 
     <!-- Plane Cursor Effect Toggle -->

@@ -1,5 +1,36 @@
-<!-- Floating Travel AI Assistant Trigger -->
-<div id="ai-chatbot" class="ai-chatbot">
+@php
+    $companyName = $siteSettings['company_name'] ?? 'Bongo Tanbo Travels';
+    $fbUrl = $siteSettings['facebook_url'] ?? 'https://www.facebook.com/profile.php?id=61590056545286';
+    $whatsappNumber = $siteSettings['bd_whatsapp_number'] ?? '+8801577509112';
+    $defaultMessage = isset($tour) && $tour
+        ? "Hello {$companyName}! I have an inquiry about the {$tour->title} tour package."
+        : "Hello {$companyName}! I would like to inquire about booking a tour package.";
+    $whatsappLink = "https://wa.me/" . \App\Services\SiteCacheService::formatWhatsAppNumber($whatsappNumber) . "?text=" . urlencode($defaultMessage);
+@endphp
+
+<!-- Floating Action Stack (Facebook, WhatsApp, Travel AI) -->
+<aside id="ai-chatbot" class="ai-chatbot" aria-label="Quick Social & AI Support">
+    <a href="{{ $fbUrl }}"
+       target="_blank"
+       rel="noopener noreferrer"
+       class="floating-action-btn floating-fb-btn"
+       aria-label="Visit us on Facebook"
+       title="Follow {{ $companyName }} on Facebook">
+        <i class="fab fa-facebook-f" aria-hidden="true"></i>
+        <span class="fab-tooltip">Facebook</span>
+    </a>
+
+    <a href="{{ $whatsappLink }}"
+       target="_blank"
+       rel="noopener noreferrer"
+       class="floating-action-btn floating-whatsapp-btn"
+       id="whatsappPill"
+       aria-label="Chat with us on WhatsApp"
+       title="Chat with us on WhatsApp ({{ $whatsappNumber }})">
+        <i class="fab fa-whatsapp" aria-hidden="true"></i>
+        <span class="fab-tooltip">WhatsApp</span>
+    </a>
+
     <button type="button"
             id="chat-icon"
             class="floating-action-btn floating-chat-btn"
@@ -11,7 +42,7 @@
         <i class="fab fa-rocketchat" aria-hidden="true"></i>
         <span class="fab-tooltip">Ask Travel AI</span>
     </button>
-</div>
+</aside>
 
 <!-- Travel AI Chat Window -->
 <section id="chat-window"

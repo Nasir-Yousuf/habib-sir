@@ -29,17 +29,24 @@
             </span>
         @endif
     </div>
-    <div class="content p-3">
+    <div class="content p-2 p-sm-3">
         <h4 class="fs-6 mb-2">
             <a href="{{ route('tours.show', $tourParams) }}" class="text-dark fw-bold text-decoration-none stretched-link">
                 {{ $tour->title }}
             </a>
         </h4>
         <ul class="list d-flex justify-content-between align-items-center ps-0 mb-0 text-muted fs-7">
-            <li><i class="far fa-calendar text-success me-1"></i> {{ $tour->duration_days }} Days @if($tour->duration_nights)/ {{ $tour->duration_nights }}N @endif</li>
-            <li><i class="far fa-flag text-danger me-1"></i> {{ $tour->places_count }} places</li>
+            <li>
+                <i class="far fa-calendar text-success" aria-hidden="true"></i>
+                <span class="d-none d-sm-inline">{{ $tour->duration_days }} Days{{ $tour->duration_nights ? ' / ' . $tour->duration_nights . 'N' : '' }}</span>
+                <span class="d-sm-none">{{ $tour->duration_days }}D{{ $tour->duration_nights ? '/' . $tour->duration_nights . 'N' : '' }}</span>
+            </li>
+            <li>
+                <i class="far fa-flag text-danger" aria-hidden="true"></i>
+                <span>{{ $tour->places_count }} {{ Str::plural('place', (int) $tour->places_count) }}</span>
+            </li>
         </ul>
-        <div class="mt-3 pt-1">
+        <div class="mt-2 mt-sm-3 pt-1">
             <a href="{{ route('tours.show', $tourParams) }}#book-tour"
                class="theme-btn tour-card-book-btn w-100 justify-content-center position-relative z-2">
                 <i class="far fa-calendar-check" aria-hidden="true"></i>

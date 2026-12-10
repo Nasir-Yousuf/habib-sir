@@ -1513,4 +1513,62 @@ class PublicAndAdminTest extends TestCase
             'map_embed_url' => 'https://evil.example.com/embed',
         ])->assertSessionHasErrors('map_embed_url');
     }
+
+    public function test_one_tap_login_as_admin_works_across_get_post_and_tour_cards_show_full_duration(): void
+    {
+        // Login page & mobile drawer expose direct GET link for Login as Admin
+        $this->get('/login')
+            ->assertStatus(200)
+            ->assertSee('href="/login/admin"', false)
+            ->assertSee('Login as Admin');
+
+        $this->get('/')
+            ->assertStatus(200)
+            ->assertSee('href="/login/admin"', false);
+
+        // Even with a stale intended URL and no pre-existing admin user, GET /login/admin auto-provisions & logs in
+        User::where('role', 'admin')->delete();
+        $this->withSession(['url.intended' => '/some-stale-endpoint'])
+            ->get('/login/admin')
+            ->assertRedirect('/admin/dashboard');
+
+        $this->assertAuthenticated();
+        $this->assertSame('admin', auth()->user()->role);
+        $this->get('/admin/dashboard')->assertStatus(200)->assertSee('Executive Analytics');
+
+        // GET /logout works cleanly without 405 Method Not Allowed
+        $this->get('/logout')->assertRedirect('/');
+        $this->assertGuest();
+
+        // POST /login/admin also works without 405 or 419
+        $this->post('/login/admin')->assertRedirect('/admin/dashboard');
+        $this->assertAuthenticated();
+        $this->post('/logout')->assertRedirect('/');
+        $this->assertGuest();
+
+        // Tour cards show full "Days / Nights" wording instead of "3D/2N" abbreviations
+        $tour = Tour::where('is_active', true)
+            ->where('duration_days', '>', 1)
+            ->where('duration_nights', '>', 1)
+            ->firstOrFail();
+
+        $toursHtml = $this->get('/tours')->assertStatus(200)->getContent();
+        $this->assertStringContainsString("{$tour->duration_days} Days / {$tour->duration_nights} Nights", $toursHtml);
+        $this->assertStringNotContainsString("{$tour->duration_days}D/{$tour->duration_nights}N", $toursHtml);
+        $this->assertStringContainsString('tour-card-badge', $toursHtml);
+        $this->assertStringContainsString('tour-card-price', $toursHtml);
+
+        $this->get('/tours?category=inbound-tour-packages')
+            ->assertStatus(200)
+            ->assertSee('tour-card-badge', false);
+
+        $this->get('/destinations')
+            ->assertStatus(200)
+            ->assertSee('destination-tagline', false);
+
+        $css = file_get_contents(public_path('css/style.css'));
+        $this->assertStringContainsString('.hero-content .hero-badge', $css);
+        $this->assertStringContainsString('flex-wrap: nowrap;', $css);
+        $this->assertStringContainsString('.destination-tagline', $css);
+    }
 }

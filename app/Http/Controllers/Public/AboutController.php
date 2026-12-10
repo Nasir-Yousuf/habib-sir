@@ -4,7 +4,11 @@ namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
 use App\Models\Destination;
+use App\Models\Faq;
+use App\Models\Partner;
 use App\Models\Tour;
+use App\Services\SiteCacheService;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 
 class AboutController extends Controller
@@ -37,12 +41,20 @@ class AboutController extends Controller
 
     public function partners(): View
     {
-        return view('pages.public.about-partners');
+        $partners = Cache::remember(SiteCacheService::PUBLIC_PARTNERS, 3600, function () {
+            return Partner::where('is_active', true)->orderBy('sort_order')->get();
+        });
+
+        return view('pages.public.about-partners', compact('partners'));
     }
 
     public function faq(): View
     {
-        return view('pages.public.faq');
+        $faqs = Cache::remember(SiteCacheService::PUBLIC_FAQS, 3600, function () {
+            return Faq::where('is_active', true)->orderBy('sort_order')->get();
+        });
+
+        return view('pages.public.faq', compact('faqs'));
     }
 
     public function privacy(): View

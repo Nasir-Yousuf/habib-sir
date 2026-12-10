@@ -11,6 +11,7 @@ class Gallery extends Model
 
     protected $fillable = [
         'destination_id',
+        'folder_id',
         'title',
         'image_path',
         'tag',
@@ -20,5 +21,10 @@ class Gallery extends Model
     public function destination()
     {
         return $this->belongsTo(Destination::class);
+    }
+
+    public function folder()
+    {
+        return $this->belongsTo(GalleryFolder::class, 'folder_id');
     }
 }

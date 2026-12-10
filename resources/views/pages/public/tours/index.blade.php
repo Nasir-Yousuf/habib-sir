@@ -5,7 +5,7 @@
 
 @section('content')
 <!-- Page Banner -->
-<div class="page-banner bg-dark text-white py-5 position-relative" style="background: linear-gradient(rgba(14,27,39,0.85), rgba(14,27,39,0.85)), url('{{ asset('assets/images/tea-garden.webp') }}') center/cover;">
+<div class="page-banner bg-dark text-white py-5 position-relative" style="background: linear-gradient(rgba(14,27,39,0.85), rgba(14,27,39,0.85)), url('{{ asset($siteSettings['tours_banner'] ?? 'assets/images/tea-garden.webp') }}') center/cover;">
     <div class="container py-4 text-center">
         <h1 class="display-5 fw-bold text-white mb-2">Our Tour Packages</h1>
         <p class="lead text-white-50 mb-0">Discover Handcrafted Itineraries Tailored to Your Dreams</p>

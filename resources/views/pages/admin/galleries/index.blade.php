@@ -10,10 +10,33 @@
             <h5 class="fw-bold mb-1">Travel Photo Archive</h5>
             <p class="text-muted small mb-0">Upload and organize photos displayed on the public Gallery page.</p>
         </div>
-        <button type="button" class="btn btn-success rounded-pill px-4 w-100 w-sm-auto btn-touch" data-bs-toggle="modal" data-bs-target="#addGalleryModal">
-            <i class="fas fa-plus me-1"></i> Add Photo
-        </button>
+        <div class="d-flex flex-wrap gap-2 w-100 w-sm-auto">
+            <button type="button" class="btn btn-outline-success rounded-pill px-4 btn-touch" data-bs-toggle="modal" data-bs-target="#addFolderModal">
+                <i class="fas fa-folder-plus me-1"></i> Add Folder
+            </button>
+            <button type="button" class="btn btn-success rounded-pill px-4 btn-touch" data-bs-toggle="modal" data-bs-target="#addGalleryModal">
+                <i class="fas fa-plus me-1"></i> Add Photo
+            </button>
+        </div>
     </div>
+
+    @if(($folders ?? collect())->isNotEmpty())
+        <div class="mt-3 pt-3 border-top">
+            <div class="small fw-bold text-muted mb-2"><i class="far fa-folder-open text-success me-1"></i> Gallery Folder Collections:</div>
+            <div class="d-flex flex-wrap gap-2">
+                @foreach($folders as $folder)
+                    <div class="d-inline-flex align-items-center gap-2 bg-light border rounded-pill px-3 py-1 small">
+                        <span class="fw-semibold text-dark">{{ $folder->title }}</span>
+                        <form action="{{ route('admin.gallery-folders.destroy', $folder->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this folder? Photos inside will remain in main gallery.');">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn btn-link text-danger p-0 border-0 lh-1" title="Delete folder">&times;</button>
+                        </form>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    @endif
 </div>
 
 <div class="row g-3">
@@ -36,6 +59,7 @@
                                 data-title="{{ $item->title }}"
                                 data-tag="{{ $item->tag }}"
                                 data-destination="{{ $item->destination_id }}"
+                                data-folder="{{ $item->folder_id }}"
                                 data-sort="{{ $item->sort_order }}"
                                 data-path="{{ $item->image_path }}">
                             <i class="fas fa-edit me-1"></i> Edit
@@ -99,12 +123,21 @@
                             <input type="number" name="sort_order" class="form-control rounded-3" value="0" min="0">
                         </div>
                     </div>
-                    <div class="mb-0">
+                    <div class="mb-3">
                         <label class="form-label small fw-bold text-muted">Destination</label>
                         <select name="destination_id" class="form-select rounded-3">
                             <option value="">General</option>
                             @foreach($destinations as $dest)
                                 <option value="{{ $dest->id }}">{{ $dest->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="mb-0">
+                        <label class="form-label small fw-bold text-muted">Folder Collection (Optional)</label>
+                        <select name="folder_id" class="form-select rounded-3">
+                            <option value="">None</option>
+                            @foreach(($folders ?? collect()) as $folder)
+                                <option value="{{ $folder->id }}">{{ $folder->title }}</option>
                             @endforeach
                         </select>
                     </div>
@@ -152,7 +185,7 @@
                             <input type="number" name="sort_order" id="editGalSort" class="form-control rounded-3" min="0">
                         </div>
                     </div>
-                    <div class="mb-0">
+                    <div class="mb-3">
                         <label class="form-label small fw-bold text-muted">Destination</label>
                         <select name="destination_id" id="editGalDest" class="form-select rounded-3">
                             <option value="">General</option>
@@ -161,10 +194,60 @@
                             @endforeach
                         </select>
                     </div>
+                    <div class="mb-0">
+                        <label class="form-label small fw-bold text-muted">Folder Collection (Optional)</label>
+                        <select name="folder_id" id="editGalFolder" class="form-select rounded-3">
+                            <option value="">None</option>
+                            @foreach(($folders ?? collect()) as $folder)
+                                <option value="{{ $folder->id }}">{{ $folder->title }}</option>
+                            @endforeach
+                        </select>
+                    </div>
                 </div>
                 <div class="modal-footer border-top p-3">
                     <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
                     <button type="submit" class="btn btn-primary rounded-pill px-4">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Add Folder Modal -->
+<div class="modal fade" id="addFolderModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <form action="{{ route('admin.gallery-folders.store') }}" method="POST" enctype="multipart/form-data">
+                @csrf
+                <div class="modal-header border-bottom p-4">
+                    <h5 class="modal-title fw-bold">Create Gallery Folder</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-muted">Folder Title *</label>
+                        <input type="text" name="title" class="form-control rounded-3" required placeholder="e.g. Autumn Delegation 2026">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-muted">Subtitle</label>
+                        <input type="text" name="subtitle" class="form-control rounded-3">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-muted">Upload Banner Image</label>
+                        <input type="file" name="banner_image_file" class="form-control rounded-3" accept="image/*">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-muted">Or Banner Path</label>
+                        <input type="text" name="banner_image" class="form-control rounded-3" value="assets/images/gov-bg.webp">
+                    </div>
+                    <div class="mb-0">
+                        <label class="form-label small fw-bold text-muted">Sort Order</label>
+                        <input type="number" name="sort_order" class="form-control rounded-3" value="0" min="0">
+                    </div>
+                </div>
+                <div class="modal-footer border-top p-3">
+                    <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-success rounded-pill px-4">Create Folder</button>
                 </div>
             </form>
         </div>
@@ -183,6 +266,7 @@ document.addEventListener('DOMContentLoaded', function () {
             document.getElementById('editGalSort').value = this.dataset.sort || 0;
             document.getElementById('editGalPath').value = this.dataset.path || '';
             document.getElementById('editGalDest').value = this.dataset.destination || '';
+            document.getElementById('editGalFolder').value = this.dataset.folder || '';
         });
     });
 });

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\SiteSetting;
+use App\Services\SiteCacheService;
 use Illuminate\Http\Request;
 
 class SettingController extends Controller
@@ -36,7 +37,36 @@ class SettingController extends Controller
             'bd_area' => 'nullable|string|max:50',
             'bd_population' => 'nullable|string|max:50',
             'bd_capital' => 'nullable|string|max:50',
+            'site_logo' => ['nullable', 'string', 'max:255', SiteCacheService::safeAssetPathRule()],
+            'footer_bg' => ['nullable', 'string', 'max:255', SiteCacheService::safeAssetPathRule()],
+            'tours_banner' => ['nullable', 'string', 'max:255', SiteCacheService::safeAssetPathRule()],
+            'destinations_banner' => ['nullable', 'string', 'max:255', SiteCacheService::safeAssetPathRule()],
+            'blog_banner' => ['nullable', 'string', 'max:255', SiteCacheService::safeAssetPathRule()],
+            'gallery_banner' => ['nullable', 'string', 'max:255', SiteCacheService::safeAssetPathRule()],
+            'contact_banner' => ['nullable', 'string', 'max:255', SiteCacheService::safeAssetPathRule()],
+            'about_banner' => ['nullable', 'string', 'max:255', SiteCacheService::safeAssetPathRule()],
         ]);
+
+        $mediaFields = [
+            'site_logo' => 'site_logo_file',
+            'footer_bg' => 'footer_bg_file',
+            'tours_banner' => 'tours_banner_file',
+            'destinations_banner' => 'destinations_banner_file',
+            'blog_banner' => 'blog_banner_file',
+            'gallery_banner' => 'gallery_banner_file',
+            'contact_banner' => 'contact_banner_file',
+            'about_banner' => 'about_banner_file',
+        ];
+
+        foreach ($mediaFields as $key => $fileInput) {
+            if ($request->hasFile($fileInput)) {
+                $request->validate([$fileInput => 'image|mimes:jpeg,png,jpg,webp|max:4096']);
+                SiteCacheService::deletePublicStorageFile(SiteSetting::get($key));
+                $validated[$key] = SiteCacheService::storeMediaFile($request->file($fileInput), 'branding', $key);
+            } elseif (empty($validated[$key])) {
+                unset($validated[$key]);
+            }
+        }
 
         SiteSetting::setMany($validated);
 

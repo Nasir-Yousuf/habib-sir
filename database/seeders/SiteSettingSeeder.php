@@ -29,6 +29,14 @@ class SiteSettingSeeder extends Seeder
             'bd_area' => '147,570 km²',
             'bd_population' => '170 Million+',
             'bd_capital' => 'Dhaka',
+            'site_logo' => 'assets/images/logo.webp',
+            'footer_bg' => 'assets/images/footer-bg.webp',
+            'tours_banner' => 'assets/images/tea-garden.webp',
+            'destinations_banner' => 'assets/images/kaptai-lake.webp',
+            'blog_banner' => 'assets/images/blog-bg.webp',
+            'gallery_banner' => 'assets/images/gov-bg.webp',
+            'contact_banner' => 'assets/images/hero-coxs-bazar.jpg',
+            'about_banner' => 'assets/images/sundorbon.webp',
         ];
 
         foreach ($defaults as $key => $value) {

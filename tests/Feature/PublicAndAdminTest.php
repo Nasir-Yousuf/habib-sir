@@ -852,4 +852,263 @@ class PublicAndAdminTest extends TestCase
 
         $this->assertDatabaseCount('travel_ai_messages', 0);
     }
+
+    public function test_admin_changes_reflect_immediately_on_public_pages(): void
+    {
+        $admin = User::where('email', 'admin@bongotanbo.com')->firstOrFail();
+
+        // Warm public caches first
+        $this->get('/')->assertStatus(200);
+        $this->get('/destinations')->assertStatus(200);
+        $this->get('/tours')->assertStatus(200);
+        $this->get('/blog')->assertStatus(200);
+        $this->get('/gallery')->assertStatus(200);
+
+        // 1. Category create + update reflects on homepage and /tours
+        $this->actingAs($admin)->post('/admin/categories', [
+            'name' => 'River Cruise Sync',
+            'icon' => 'assets/images/cat-specialized.webp',
+            'sort_order' => 1,
+            'is_active' => '1',
+        ])->assertRedirect();
+
+        $cat = Category::where('name', 'River Cruise Sync')->firstOrFail();
+        $this->get('/')->assertSee('River Cruise Sync');
+
+        $this->actingAs($admin)->put('/admin/categories/' . $cat->id, [
+            'name' => 'River Cruise Updated',
+            'icon' => 'assets/images/cat-ancestral.webp',
+            'sort_order' => 1,
+            'is_active' => '1',
+        ])->assertRedirect();
+
+        $this->get('/')->assertSee('River Cruise Updated')->assertSee('assets/images/cat-ancestral.webp');
+
+        // 2. Destination create + update reflects on /destinations and homepage hero
+        $this->actingAs($admin)->post('/admin/destinations', [
+            'name' => 'Kuakata Sync',
+            'country' => 'Bangladesh',
+            'tagline' => 'Daughter of the Sea',
+            'description' => 'Panoramic sunrise and sunset beach.',
+            'banner_image' => 'assets/images/hero-coxs-bazar.jpg',
+            'is_featured' => '1',
+        ])->assertRedirect();
+
+        $dest = Destination::where('name', 'Kuakata Sync')->firstOrFail();
+        $this->get('/destinations')->assertSee('Kuakata Sync');
+
+        $this->actingAs($admin)->put('/admin/destinations/' . $dest->id, [
+            'name' => 'Kuakata Updated',
+            'country' => 'Bangladesh',
+            'tagline' => 'Golden Horizon',
+            'description' => 'Updated panoramic beach description.',
+            'banner_image' => 'assets/images/kaptai-lake.webp',
+            'is_featured' => '1',
+        ])->assertRedirect();
+
+        $dest->refresh();
+        $this->get('/destinations')->assertSee('Kuakata Updated')->assertSee('assets/images/kaptai-lake.webp');
+        $this->get('/destinations/' . $dest->slug)->assertSee('Kuakata Updated')->assertSee('Updated panoramic beach description.');
+
+        // 3. Tour create + update reflects on homepage, /tours, and /tours/{slug}
+        $this->actingAs($admin)->post('/admin/tours', [
+            'title' => 'Sync Tour Package',
+            'category_id' => $cat->id,
+            'destination_id' => $dest->id,
+            'duration_days' => 4,
+            'duration_nights' => 3,
+            'places_count' => 5,
+            'starting_price' => 18500,
+            'difficulty' => 'Easy',
+            'featured_image' => 'assets/images/package-1.webp',
+            'is_featured' => '1',
+            'is_active' => '1',
+            'overview' => 'Initial tour overview.',
+        ])->assertRedirect('/admin/tours');
+
+        $tour = Tour::where('title', 'Sync Tour Package')->firstOrFail();
+        $this->get('/tours/' . $tour->slug)->assertSee('Sync Tour Package')->assertSee('18,500');
+
+        $this->actingAs($admin)->put('/admin/tours/' . $tour->id, [
+            'title' => 'Sync Tour Updated',
+            'category_id' => $cat->id,
+            'destination_id' => $dest->id,
+            'duration_days' => 5,
+            'duration_nights' => 4,
+            'places_count' => 6,
+            'starting_price' => 22500,
+            'difficulty' => 'Moderate',
+            'featured_image' => 'assets/images/package-2.jpg',
+            'is_featured' => '1',
+            'is_active' => '1',
+            'overview' => 'Updated tour overview.',
+        ])->assertRedirect('/admin/tours');
+
+        $tour->refresh();
+        $this->get('/')->assertSee('Sync Tour Updated');
+        $this->get('/tours')->assertSee('Sync Tour Updated')->assertSee('assets/images/package-2.jpg');
+        $this->get('/tours/' . $tour->slug)->assertSee('Sync Tour Updated')->assertSee('22,500');
+
+        // 4. Gallery photo tagged for folder reflects on /gallery and /gallery/folder/3
+        $this->actingAs($admin)->post('/admin/galleries', [
+            'title' => 'Dynamic Folder Guest Photo',
+            'image_path' => 'assets/images/tea-garden.webp',
+            'tag' => 'Japanese Guest',
+            'destination_id' => $dest->id,
+            'sort_order' => 1,
+        ])->assertRedirect();
+
+        $this->get('/gallery')->assertSee('Dynamic Folder Guest Photo');
+        $this->get('/gallery/folder/3')->assertSee('Dynamic Folder Guest Photo');
+
+        // 5. Blog create + update reflects on homepage, /blog, and /blog/{slug}
+        $this->actingAs($admin)->post('/admin/blogs', [
+            'title' => 'Sync Blog Story',
+            'category' => 'Travel Tips',
+            'excerpt' => 'Short sync excerpt.',
+            'content' => 'Detailed sync blog content.',
+            'featured_image' => 'assets/images/blog-1.webp',
+            'is_published' => '1',
+        ])->assertRedirect('/admin/blogs');
+
+        $blog = Blog::where('title', 'Sync Blog Story')->firstOrFail();
+        $this->get('/')->assertSee('Sync Blog Story');
+        $this->get('/blog/' . $blog->slug)->assertSee('Sync Blog Story');
+
+        // 6. Site settings update reflects in Riverine intro text as well as stat cards
+        $this->actingAs($admin)->put('/admin/settings', [
+            'company_name' => 'Bongo Tanbo Travels',
+            'bd_office_address' => 'Uttara, Dhaka',
+            'bd_phone' => '+88028991482',
+            'bd_whatsapp_number' => '+8801577509112',
+            'bd_email' => 'bongotanbo@gmail.com',
+            'jp_office_address' => 'Fukuoka, Japan',
+            'bd_area' => '148,460 km²',
+            'bd_population' => '173 Million+',
+            'bd_capital' => 'Dhaka City',
+        ])->assertRedirect();
+
+        $this->get('/')->assertSee('148,460 km²')->assertSee('173 Million+')->assertSee('Dhaka City');
+    }
+
+    public function test_new_dynamic_modules_services_archive_faq_partner_division_and_cms_sync_publicly(): void
+    {
+        $admin = User::where('email', 'admin@bongotanbo.com')->firstOrFail();
+
+        // Warm caches
+        $this->get('/services')->assertStatus(200);
+        $this->get('/archive')->assertStatus(200);
+        $this->get('/faq')->assertStatus(200);
+        $this->get('/about-partners')->assertStatus(200);
+        $this->get('/tourist-attractions')->assertStatus(200);
+
+        // 1. Services CRUD reflects in navbar and /services
+        $this->actingAs($admin)->post('/admin/services', [
+            'title' => 'VIP Airport Lounge',
+            'icon' => 'fas fa-plane',
+            'tagline' => 'Fast-track lounge access',
+            'description' => 'Priority lounge and meet-and-greet.',
+            'highlights_text' => "Fast track\nLounge dining",
+            'sort_order' => 10,
+            'is_active' => '1',
+        ])->assertRedirect();
+        $this->get('/services')->assertSee('VIP Airport Lounge');
+        $this->get('/')->assertSee('VIP Airport Lounge');
+
+        // 2. Archive CRUD reflects on /archive
+        $this->actingAs($admin)->post('/admin/archives', [
+            'title' => 'Autumn Japan Delegation 2026',
+            'badge' => 'Delegation',
+            'dates' => 'Oct 2026',
+            'duration' => '6 Days',
+            'image' => 'assets/images/package-1.webp',
+            'excerpt' => 'Autumn foliage cultural exchange.',
+            'overview' => 'Full overview of autumn delegation.',
+            'is_active' => '1',
+        ])->assertRedirect();
+        $this->get('/archive')->assertSee('Autumn Japan Delegation 2026');
+
+        // 3. FAQ CRUD reflects on /faq
+        $this->actingAs($admin)->post('/admin/faqs', [
+            'question' => 'Do you offer corporate group discounts?',
+            'answer' => 'Yes, we provide tailored group rates for 10+ travelers.',
+            'sort_order' => 20,
+            'is_active' => '1',
+        ])->assertRedirect();
+        $this->get('/faq')->assertSee('Do you offer corporate group discounts?');
+
+        // 4. Partner CRUD reflects on /about-partners
+        $this->actingAs($admin)->post('/admin/partners', [
+            'name' => 'Dr. Test Partner',
+            'role' => 'Advisory Director',
+            'experience' => '20+ Years',
+            'photo' => 'assets/images/about-img.webp',
+            'tags_text' => 'Eco Tourism, Heritage',
+            'bios_text' => 'Dedicated to regenerative travel.',
+            'roles_text' => 'Director | Eco Board',
+            'is_active' => '1',
+        ])->assertRedirect();
+        $this->get('/about-partners')->assertSee('Dr. Test Partner');
+
+        // 5. Division update reflects on /tourist-attractions
+        $dhaka = \App\Models\Division::where('slug', 'dhaka')->firstOrFail();
+        $this->actingAs($admin)->put('/admin/divisions/' . $dhaka->id, [
+            'name' => 'Dhaka',
+            'tagline' => 'Updated Capital Heritage Tagline',
+            'icon' => 'fas fa-landmark',
+            'image' => 'assets/images/divisions/dhaka.webp',
+            'description' => 'Updated Dhaka division description.',
+            'districts_text' => 'Dhaka, Narayanganj',
+            'highlights_text' => 'Lalbagh Fort | Old Dhaka | Mughal fort',
+        ])->assertRedirect();
+        $this->get('/tourist-attractions/dhaka')->assertSee('Updated Capital Heritage Tagline');
+
+        // 6. Homepage CMS & Admin pages load and update homepage
+        $this->actingAs($admin)->get('/admin/cms')->assertStatus(200);
+        $this->actingAs($admin)->get('/admin/divisions')->assertStatus(200);
+        $this->actingAs($admin)->get('/admin/services')->assertStatus(200);
+        $this->actingAs($admin)->get('/admin/archives')->assertStatus(200);
+        $this->actingAs($admin)->get('/admin/faqs')->assertStatus(200);
+        $this->actingAs($admin)->get('/admin/partners')->assertStatus(200);
+
+        $this->actingAs($admin)->put('/admin/cms', [
+            'riverine_badge' => 'Bangladesh',
+            'riverine_title' => 'A Riverine',
+            'riverine_subtitle' => 'Country',
+            'riverine_description' => 'Dynamic riverine intro {bd_area}.',
+            'riverine_tags' => 'Green Landscape, Rivers',
+            'home_about_subtitle' => 'About Us',
+            'home_about_title' => 'Dynamic About Heading',
+            'home_about_description' => 'Dynamic about body.',
+            'home_about_quote' => 'Dynamic quote.',
+            'home_about_features' => "Feature One\nFeature Two",
+            'why_subtitle' => 'Bongo Tanbo Travels',
+            'why_title' => 'Why Choose Us?',
+            'why_intro' => 'Dynamic why intro.',
+            'cta_subtitle' => 'Travel Highlight',
+            'cta_title' => 'Dynamic CTA Headline',
+            'cta_button_text' => 'Book Now',
+            'cta_button_url' => '#heroBookingForm',
+            'about_page_title' => 'About Dynamic Title',
+            'about_page_subtitle' => 'OUR HERITAGE',
+            'about_page_p1' => 'Dynamic about p1.',
+            'about_page_quote' => 'Dynamic about quote.',
+            'about_page_p2' => 'Dynamic about p2.',
+            'privacy_title' => 'Privacy Policy Dynamic',
+            'privacy_subtitle' => 'Data Trust',
+            'privacy_intro' => 'Dynamic privacy intro.',
+            'privacy_collect' => 'Name and Email',
+            'privacy_use' => 'Process bookings',
+            'privacy_protection' => 'Protected always.',
+            'terms_title' => 'Terms Dynamic',
+            'terms_subtitle' => 'Booking Rules',
+            'terms_notice' => 'Read carefully.',
+            'terms_list' => 'Rule 1',
+        ])->assertRedirect();
+
+        $this->get('/')->assertSee('Dynamic About Heading')->assertSee('Dynamic CTA Headline');
+        $this->get('/about')->assertSee('About Dynamic Title');
+        $this->get('/privacy-policies')->assertSee('Privacy Policy Dynamic');
+        $this->get('/terms-and-conditions')->assertSee('Terms Dynamic');
+    }
 }

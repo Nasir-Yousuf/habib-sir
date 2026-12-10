@@ -448,98 +448,10 @@
 @endsection
 
 @section('content')
-@php
-    $partners = [
-        [
-            'num' => '01',
-            'name' => 'Kamrul Hasan, PhD',
-            'role' => 'Managing Partner, Bongo Tanbo Travels',
-            'experience' => '15+ Years Experience',
-            'photo' => 'assets/images/partners/kamrul-hasan.webp',
-            'tags' => [
-                ['label' => 'Explorer', 'hl' => true],
-                ['label' => 'Regenerative Tourism Advocacy', 'hl' => true],
-                ['label' => 'Professor of Language, Literature & Culture', 'hl' => false],
-                ['label' => 'Inbound Tourism Research', 'hl' => false],
-            ],
-            'bios' => [
-                'Dr. Kamrul Hasan — Regenerative Tourism Advocate, Professor of Language and Literature, Critical Discourse Analysis Specialist, Travelogue Writer, Fiction Writer, Poet, Researcher, Inbound Tourism Enthusiast, and Outbound Tourism Promoter. His interdisciplinary work bridges language, literature, culture, and tourism, emphasizing sustainable practices, human experiences, and meaningful cultural engagement across local and global contexts.',
-            ],
-            'roles' => [
-                ['icon' => 'fas fa-layer-group', 'title' => 'Visiting Professor', 'org' => 'Asian University of Bangladesh'],
-                ['icon' => 'fas fa-globe', 'title' => 'Visiting Professor', 'org' => 'Northern University Bangladesh'],
-                ['icon' => 'fas fa-landmark', 'title' => 'Managing Director', 'org' => 'Jovial Pharmaceuticals Ltd'],
-                ['icon' => 'fas fa-briefcase', 'title' => 'Proprietor', 'org' => 'Notun Prokash'],
-                ['icon' => 'fas fa-briefcase', 'title' => 'Executive Director', 'org' => 'The Tamim Group'],
-                ['icon' => 'fas fa-briefcase', 'title' => 'Director (Media & Publication)', 'org' => 'World Travellers Club Ltd. (WTC)'],
-                ['icon' => 'fas fa-briefcase', 'title' => 'Director (Finance)', 'org' => 'United Tourism Stakeholders Association of Bangladesh (UtsHob)'],
-            ],
-            'edu_title' => 'PhD (Applied Linguistics & ELT)',
-            'edu_desc' => '',
-        ],
-        [
-            'num' => '02',
-            'name' => 'Mr. Rezaul Ekram',
-            'role' => 'Partner, Bongo Tanbo Travels',
-            'experience' => '25+ Years Experience',
-            'photo' => 'assets/images/partners/rezaul-ekram.webp',
-            'tags' => [
-                ['label' => 'Inbound Tourism', 'hl' => true],
-                ['label' => 'Outbound Tourism', 'hl' => true],
-                ['label' => 'Corporate Travel', 'hl' => false],
-                ['label' => 'Incentive Tourism', 'hl' => false],
-                ['label' => 'Destination Planning', 'hl' => false],
-                ['label' => 'Policy Advocacy', 'hl' => false],
-            ],
-            'bios' => [
-                'Mr. Rezaul Ekram is a highly respected and accomplished tourism professional with more than <strong>25 years of comprehensive experience</strong> in the travel and tourism industry. His expertise spans inbound, outbound, domestic, corporate, and incentive tourism, making him a versatile leader with a deep understanding of both local and international travel markets. Over the years, he has built a reputation for excellence in tourism development, destination promotion, and institutional leadership.',
-                "A visionary in the sector, Mr. Ekram has played a significant role in advancing Bangladesh's tourism industry on the global stage. He is widely recognized for his contributions to policy advocacy, destination planning, and the development of tourism products that highlight the country's rich cultural and natural heritage. His leadership has been instrumental in strengthening industry collaboration and creating platforms that connect Bangladesh with international tourism stakeholders.",
-                'His distinguished career includes several prominent leadership roles. He served as Founder President of the <strong>Bangladesh Inbound Tour Operators Association (BDINBOUND)</strong>, Founder President of the <strong>World Travellers Club (WTC)</strong>, and President of the <strong>South Asian Tourism Federation (Bangladesh Chapter)</strong>. He also served as Executive Director of the Bangladesh Foundation for Tourism Development and COO of the Bangladesh International Tourism Fair (BITF), and as Adviser &amp; Former Director of TOAB and Bangladesh Partner for SATTE.',
-                'Beyond business, he is a well-known cultural figure with over <strong>40 years of involvement</strong> as a television and stage actor and a theatre leader — giving him a distinctive perspective on tourism as both an economic driver and a cultural bridge. As a Partner of Bongo Tanbo Travels, he brings strategic leadership, extensive global exposure, and a strong international network spanning continents from Australia to the United States.',
-            ],
-            'roles' => [
-                ['icon' => 'fas fa-layer-group', 'title' => 'Founder President', 'org' => 'Bangladesh Inbound Tour Operators Association (BDINBOUND)'],
-                ['icon' => 'fas fa-globe', 'title' => 'Founder President', 'org' => 'World Travellers Club (WTC)'],
-                ['icon' => 'fas fa-landmark', 'title' => 'President', 'org' => 'South Asian Tourism Federation (Bangladesh Chapter)'],
-                ['icon' => 'fas fa-calendar-check', 'title' => 'Chief Operating Officer', 'org' => 'Bangladesh International Tourism Fair (BITF)'],
-                ['icon' => 'fas fa-building', 'title' => 'Executive Director', 'org' => 'Bangladesh Foundation for Tourism Development'],
-                ['icon' => 'fas fa-handshake', 'title' => 'Adviser & Former Director', 'org' => 'TOAB & SATTE Bangladesh Partner'],
-            ],
-            'edu_title' => 'University of Dhaka',
-            'edu_desc' => " — Master's & Bachelor's in Economics · Professional trainings in Leadership, Crisis Management, Project Management & Entrepreneurship",
-        ],
-        [
-            'num' => '03',
-            'name' => 'Mr. Hyder Lemon',
-            'role' => 'Partner & Japan Operations Director, Bongo Tanbo Travels',
-            'experience' => '10+ Years Experience',
-            'photo' => 'assets/images/partners/lemon.webp',
-            'tags' => [
-                ['label' => 'Japan Operations', 'hl' => true],
-                ['label' => 'Cross-Border Hospitality', 'hl' => true],
-                ['label' => 'Inbound & Outbound Logistics', 'hl' => false],
-                ['label' => 'Cultural Exchange', 'hl' => false],
-            ],
-            'bios' => [
-                'Based in Fukuoka, Japan, Mr. Hyder Lemon leads Bongo Tanbo Travels’ Japanese headquarters and cross-border hospitality operations. He ensures seamless coordination for Japanese guests discovering Bangladesh as well as Bangladeshi travelers exploring Tokyo, Kyoto, Mount Fuji, and Kyushu.',
-                'Combining deep familiarity with Japanese service benchmarks, logistics precision, and Bangladeshi cultural warmth, he oversees direct partner networks with Japanese hotels, transport providers, and academic and cultural delegations.',
-            ],
-            'roles' => [
-                ['icon' => 'fas fa-building', 'title' => 'Japan Office Director', 'org' => 'Bongo Tanbo Travels — Fukuoka, Japan'],
-                ['icon' => 'fas fa-globe', 'title' => 'Bilateral Tour Coordinator', 'org' => 'Bangladesh–Japan Cultural & Heritage Delegations'],
-                ['icon' => 'fas fa-layer-group', 'title' => 'Logistics & Hospitality Lead', 'org' => 'Inbound & Outbound Ground Operations'],
-                ['icon' => 'fas fa-handshake', 'title' => 'Client Relations Liaison', 'org' => 'Bilingual Traveler Support Desk'],
-            ],
-            'edu_title' => 'Japan–Bangladesh Cross-Border Hospitality',
-            'edu_desc' => ' · International Travel & Logistics Management',
-        ],
-    ];
-@endphp
-
 <div class="btt-partners">
     <!-- HERO -->
     <section class="btt-partners__hero">
-        <div class="btt-partners__hero-badge">✦ Bongo Tanbo Travels ✦</div>
+        <div class="btt-partners__hero-badge">✦ {{ $siteSettings['company_name'] ?? 'Bongo Tanbo Travels' }} ✦</div>
         <h1>About Our <span>Partners</span></h1>
         <p>Trusted partnerships built on years of experience, delivering exceptional travel experiences across Bangladesh and beyond.</p>
         <div class="btt-partners__divider">
@@ -549,65 +461,75 @@
 
     <!-- CONTENT -->
     <div class="btt-partners__section">
-        @foreach($partners as $p)
+        @foreach($partners as $idx => $p)
             <article class="btt-partners__card">
                 <div class="btt-partners__card-header">
                     <div class="btt-partners__avatar">
-                        <img src="{{ asset($p['photo']) }}" alt="{{ $p['name'] }}" width="160" height="160" loading="lazy" decoding="async">
+                        <img src="{{ asset($p->photo ?? 'assets/images/about-img.webp') }}" alt="{{ $p->name }}" width="160" height="160" loading="lazy" decoding="async">
                     </div>
 
                     <div class="btt-partners__header-info">
-                        <h2>{{ $p['name'] }}</h2>
+                        <h2>{{ $p->name }}</h2>
                         <div class="btt-partners__role">
-                            <i class="fas fa-handshake me-1"></i> {{ $p['role'] }}
+                            <i class="fas fa-handshake me-1"></i> {{ $p->role }}
                         </div>
-                        <span class="btt-partners__exp-badge">
-                            <i class="fas fa-star me-1"></i> {{ $p['experience'] }}
-                        </span>
-                        <div class="btt-partners__tags">
-                            @foreach($p['tags'] as $tag)
-                                <span class="btt-partners__tag {{ $tag['hl'] ? 'btt-partners__tag--hl' : '' }}">{{ $tag['label'] }}</span>
-                            @endforeach
-                        </div>
+                        @if($p->experience)
+                            <span class="btt-partners__exp-badge">
+                                <i class="fas fa-star me-1"></i> {{ $p->experience }}
+                            </span>
+                        @endif
+                        @if(!empty($p->tags))
+                            <div class="btt-partners__tags">
+                                @foreach($p->tags as $tag)
+                                    <span class="btt-partners__tag {{ !empty($tag['hl']) ? 'btt-partners__tag--hl' : '' }}">{{ $tag['label'] ?? '' }}</span>
+                                @endforeach
+                            </div>
+                        @endif
                     </div>
 
-                    <div class="btt-partners__card-number">{{ $p['num'] }}</div>
+                    <div class="btt-partners__card-number">{{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }}</div>
                 </div>
 
                 <div class="btt-partners__card-body">
-                    <div class="btt-partners__bio">
-                        @foreach($p['bios'] as $paragraph)
-                            <p>{!! $paragraph !!}</p>
-                        @endforeach
-                    </div>
-
-                    <div class="btt-partners__highlights">
-                        <div class="btt-partners__highlights-title">
-                            <i class="fas fa-trophy me-2" style="color: var(--bp-gold);"></i>Key Leadership Roles
-                        </div>
-                        <div class="btt-partners__highlights-grid">
-                            @foreach($p['roles'] as $role)
-                                <div class="btt-partners__highlight-item">
-                                    <div class="btt-partners__h-icon">
-                                        <i class="{{ $role['icon'] }}"></i>
-                                    </div>
-                                    <div class="btt-partners__h-text">
-                                        <strong>{{ $role['title'] }}</strong>
-                                        {{ $role['org'] }}
-                                    </div>
-                                </div>
+                    @if(!empty($p->bios))
+                        <div class="btt-partners__bio">
+                            @foreach($p->bios as $paragraph)
+                                <p>{{ $paragraph }}</p>
                             @endforeach
                         </div>
-                    </div>
+                    @endif
 
-                    <div class="btt-partners__edu-bar">
-                        <div class="btt-partners__edu-icon">
-                            <i class="fas fa-graduation-cap"></i>
+                    @if(!empty($p->roles))
+                        <div class="btt-partners__highlights">
+                            <div class="btt-partners__highlights-title">
+                                <i class="fas fa-trophy me-2" style="color: var(--bp-gold);"></i>Key Leadership Roles
+                            </div>
+                            <div class="btt-partners__highlights-grid">
+                                @foreach($p->roles as $role)
+                                    <div class="btt-partners__highlight-item">
+                                        <div class="btt-partners__h-icon">
+                                            <i class="{{ $role['icon'] ?? 'fas fa-briefcase' }}"></i>
+                                        </div>
+                                        <div class="btt-partners__h-text">
+                                            <strong>{{ $role['title'] ?? '' }}</strong>
+                                            {{ $role['org'] ?? '' }}
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
                         </div>
-                        <div class="btt-partners__edu-text">
-                            <strong>{{ $p['edu_title'] }}</strong>{{ $p['edu_desc'] }}
+                    @endif
+
+                    @if($p->edu_title)
+                        <div class="btt-partners__edu-bar">
+                            <div class="btt-partners__edu-icon">
+                                <i class="fas fa-graduation-cap"></i>
+                            </div>
+                            <div class="btt-partners__edu-text">
+                                <strong>{{ $p->edu_title }}</strong>{{ $p->edu_desc }}
+                            </div>
                         </div>
-                    </div>
+                    @endif
                 </div>
             </article>
         @endforeach
@@ -615,7 +537,7 @@
         <!-- QUOTE -->
         <div class="btt-partners__quote">
             <p>“Travel is not an escape, but a return to the earth—more aware, more accountable, and more alive.”</p>
-            <span>— Bongo Tanbo Travels</span>
+            <span>— {{ $siteSettings['company_name'] ?? 'Bongo Tanbo Travels' }}</span>
         </div>
     </div>
 </div>

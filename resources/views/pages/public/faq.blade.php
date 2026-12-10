@@ -24,39 +24,6 @@
     <div class="container">
         <div class="row justify-content-center">
             <div class="col-lg-9">
-                @php
-                    $faqs = [
-                        [
-                            'q' => 'How do I book a trip?',
-                            'a' => 'Booking your trip is simple and hassle-free. Choose your preferred destination or tour package, customize your dates and group size, and submit your inquiry through our website. Our Dhaka and Fukuoka travel coordinators will contact you promptly to confirm details and guide you through the booking process.',
-                        ],
-                        [
-                            'q' => 'Can I customize my itinerary?',
-                            'a' => 'Yes, absolutely! With our Tailor-Made Packages, you can fully customize your itinerary based on your preferences, budget, hotel category, meal plan, travel dates, and places of interest. Share your requirements through our Tailor-Made Package request form and our experts will design a personalized travel plan for you.',
-                        ],
-                        [
-                            'q' => 'Is travel insurance included in the package?',
-                            'a' => 'Travel insurance is not always included by default in standard packages. However, we can arrange comprehensive travel insurance for you upon request—covering medical emergencies, trip delays, and baggage protection—to ensure a safe and worry-free journey.',
-                        ],
-                        [
-                            'q' => 'How do I make changes to my booking?',
-                            'a' => 'If you need to modify your booking, please contact our support team as soon as possible via email or WhatsApp. We will assist you with date adjustments, guest updates, or itinerary changes subject to airline, hotel, and service provider availability.',
-                        ],
-                        [
-                            'q' => 'What’s included in my travel package?',
-                            'a' => 'Our travel packages are designed to provide a complete, seamless experience—typically including verified hotel or eco-resort accommodations, private air-conditioned ground transportation, guided sightseeing, and entry permits. Each tour page clearly lists exact Inclusions and Exclusions.',
-                        ],
-                        [
-                            'q' => 'Do you assist with Bangladesh and Japan visas?',
-                            'a' => 'Yes. Our dedicated Visa Assistance and Visa Processing desk helps travelers with invitation letters, document checklists, hotel/flight reservations, and embassy appointment coordination for both outbound trips to Japan and inbound visits to Bangladesh.',
-                        ],
-                        [
-                            'q' => 'When is the best season to visit Bangladesh?',
-                            'a' => 'Winter (December to January) and Spring (February to March) offer cool, dry, pleasant weather ideal for Sundarbans cruises, Srimangal tea estates, hill tracts, and heritage expeditions. Autumn (September to October) is also wonderful with clear skies and lush green landscapes.',
-                        ],
-                    ];
-                @endphp
-
                 <div class="accordion shadow-sm rounded-4 overflow-hidden bg-white" id="faqAccordion">
                     @foreach($faqs as $idx => $item)
                         <div class="accordion-item border-0 border-bottom">
@@ -68,7 +35,7 @@
                                         aria-expanded="{{ $idx === 0 ? 'true' : 'false' }}"
                                         aria-controls="faqCollapse{{ $idx }}">
                                     <span class="badge bg-success bg-opacity-10 text-success me-3 rounded-pill">{{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }}</span>
-                                    {{ $item['q'] }}
+                                    {{ $item->question }}
                                 </button>
                             </h2>
                             <div id="faqCollapse{{ $idx }}"
@@ -76,7 +43,7 @@
                                  aria-labelledby="faqHeading{{ $idx }}"
                                  data-bs-parent="#faqAccordion">
                                 <div class="accordion-body px-4 pb-4 pt-1 text-muted" style="line-height: 1.8;">
-                                    {{ $item['a'] }}
+                                    {{ $item->answer }}
                                 </div>
                             </div>
                         </div>

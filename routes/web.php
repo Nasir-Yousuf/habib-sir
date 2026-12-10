@@ -33,6 +33,13 @@ use App\Http\Controllers\Admin\BookingController as AdminBookingController;
 use App\Http\Controllers\Admin\MessageController as AdminMessageController;
 use App\Http\Controllers\Admin\BlogController as AdminBlogController;
 use App\Http\Controllers\Admin\GalleryController as AdminGalleryController;
+use App\Http\Controllers\Admin\GalleryFolderController as AdminGalleryFolderController;
+use App\Http\Controllers\Admin\ServiceController as AdminServiceController;
+use App\Http\Controllers\Admin\ArchiveController as AdminArchiveController;
+use App\Http\Controllers\Admin\FaqController as AdminFaqController;
+use App\Http\Controllers\Admin\PartnerController as AdminPartnerController;
+use App\Http\Controllers\Admin\CmsController as AdminCmsController;
+use App\Http\Controllers\Admin\DivisionController as AdminDivisionController;
 use App\Http\Controllers\Admin\SettingController as AdminSettingController;
 
 /*
@@ -172,6 +179,21 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
 
     // Gallery Management
     Route::resource('galleries', AdminGalleryController::class)->except(['create', 'show', 'edit']);
+    Route::resource('gallery-folders', AdminGalleryFolderController::class)->except(['index', 'create', 'show', 'edit']);
+
+    // Services, Archives, FAQs, Partners Management
+    Route::resource('services', AdminServiceController::class)->except(['create', 'show', 'edit']);
+    Route::resource('archives', AdminArchiveController::class)->except(['create', 'show', 'edit']);
+    Route::resource('faqs', AdminFaqController::class)->except(['create', 'show', 'edit']);
+    Route::resource('partners', AdminPartnerController::class)->except(['create', 'show', 'edit']);
+
+    // Homepage & Pages CMS
+    Route::get('/cms', [AdminCmsController::class, 'index'])->name('cms.index');
+    Route::put('/cms', [AdminCmsController::class, 'update'])->name('cms.update');
+
+    // Divisions & Tourist Attractions
+    Route::get('/divisions', [AdminDivisionController::class, 'index'])->name('divisions.index');
+    Route::put('/divisions/{id}', [AdminDivisionController::class, 'update'])->name('divisions.update');
 
     // Booking Inquiries
     Route::get('/bookings', [AdminBookingController::class, 'index'])->name('bookings.index');

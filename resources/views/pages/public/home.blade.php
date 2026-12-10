@@ -44,6 +44,12 @@
 @section('content')
 @php
     $heroDestinations = ($destinations ?? collect())->take(5);
+    $cmsRiverine = $cmsSections['home_riverine'] ?? null;
+    $cmsAbout = $cmsSections['home_about'] ?? null;
+    $cmsWhy = $cmsSections['home_why_choose_us'] ?? null;
+    $cmsPromo = $cmsSections['home_promo_deals'] ?? null;
+    $cmsCollage = $cmsSections['home_popular_collage'] ?? null;
+    $cmsCta = $cmsSections['home_cta_highlight'] ?? null;
 @endphp
 
 <!-- ==========================================================================
@@ -137,22 +143,27 @@
 <!-- ==========================================================================
    SECTION 2: BANGLADESH SHOWCASE ("A RIVERINE COUNTRY")
 ========================================================================== -->
+@php
+    $riverineDesc = str_replace(
+        ['{bd_area}', '{bd_population}', '{bd_capital}'],
+        [$siteSettings['bd_area'] ?? '147,570 km²', $siteSettings['bd_population'] ?? '170 Million+', $siteSettings['bd_capital'] ?? 'Dhaka'],
+        $cmsRiverine?->content['description'] ?? 'Bangladesh, located in South Asia, is a beautiful riverine country blessed with natural diversity and cultural richness.'
+    );
+@endphp
 <section class="bdt-intro-section" id="riverine-section">
     <div class="container">
         <div class="bdt-intro-inner">
             <div class="bdt-intro-label">
                 <span class="bd-flag-icon"></span>
-                <span>Bangladesh</span>
+                <span>{{ $cmsRiverine?->content['badge'] ?? 'Bangladesh' }}</span>
             </div>
 
             <h2 class="bdt-intro-heading">
-                <span class="bdt-title-main">A Riverine</span><br />
-                <span class="bdt-title-cursive">Country</span>
+                <span class="bdt-title-main">{{ $cmsRiverine?->title ?? 'A Riverine' }}</span><br />
+                <span class="bdt-title-cursive">{{ $cmsRiverine?->subtitle ?? 'Country' }}</span>
             </h2>
 
-            <p class="bdt-intro-text">
-                Bangladesh, located in South Asia, is a beautiful riverine country blessed with natural diversity and cultural richness. Surrounded by India and Myanmar and bordered by the Bay of Bengal, it covers about <b>147,570 square kilometers</b> and is home to over <b>170 million people</b>. The capital, Dhaka, is a bustling hub of business and culture. Bangladesh is known for its green landscape, fertile plains, vibrant traditions, and friendly people.
-            </p>
+            <p class="bdt-intro-text">{{ $riverineDesc }}</p>
 
             <!-- 3 Stat Cards -->
             <div class="bdt-intro-stats">
@@ -184,11 +195,9 @@
             <!-- Tags & CTA -->
             <div class="bdt-intro-bottom">
                 <div class="bdt-intro-tags">
-                    <span class="bdt-intro-tag">Green Landscape</span>
-                    <span class="bdt-intro-tag">Fertile Plains</span>
-                    <span class="bdt-intro-tag">Bay of Bengal</span>
-                    <span class="bdt-intro-tag">Vibrant Culture</span>
-                    <span class="bdt-intro-tag">Friendly People</span>
+                    @foreach(($cmsRiverine?->content['tags'] ?? ['Green Landscape', 'Fertile Plains', 'Bay of Bengal', 'Vibrant Culture', 'Friendly People']) as $rTag)
+                        <span class="bdt-intro-tag">{{ $rTag }}</span>
+                    @endforeach
                 </div>
 
                 <a href="{{ route('about.bangladesh') }}" class="bdt-intro-btn">
@@ -208,7 +217,7 @@
             <!-- Left Column: Photo & Experience Counter -->
             <div class="col-lg-5">
                 <div class="about-image-wrapper">
-                    <img src="{{ asset('assets/images/about-img.webp') }}" alt="Bongo Tanbo Travels Journey" class="main-about-img" loading="lazy" decoding="async" width="540" height="480">
+                    <img src="{{ asset($cmsAbout?->image_path ?? 'assets/images/about-img.webp') }}" alt="Bongo Tanbo Travels Journey" class="main-about-img" loading="lazy" decoding="async" width="540" height="480">
                     <div class="about-experience-box">
                         <h2><span class="counter-value" data-count="{{ (int) ($siteSettings['experience_years'] ?? 12) }}">{{ $siteSettings['experience_years'] ?? '12' }}</span>+</h2>
                         <p>Years of Experience</p>
@@ -220,44 +229,35 @@
             <div class="col-lg-7">
                 <div class="about-content-wrapper">
                     <div class="section-title mb-3">
-                        <span class="sub-title">About Us</span>
-                        <h2>{{ $siteSettings['company_tagline'] ?? 'A Bridge of Warm Hospitality & Precision' }}</h2>
+                        <span class="sub-title">{{ $cmsAbout?->subtitle ?? 'About Us' }}</span>
+                        <h2>{{ $cmsAbout?->title ?? ($siteSettings['company_tagline'] ?? 'A Bridge of Warm Hospitality & Precision') }}</h2>
                     </div>
 
                     <p class="text-muted">
-                        {{ $siteSettings['company_name'] ?? 'Bongo Tanbo Travels' }} established as a <b>Bangladesh–Japan joint venture</b> is a trusted name in the travel and tourism industry. We combine global expertise, cultural understanding, and professional excellence to deliver seamless travel experiences across Bangladesh, Japan, and beyond.
+                        {{ $cmsAbout?->content['description'] ?? 'Bongo Tanbo Travels is a trusted Bangladesh–Japan joint venture travel agency delivering seamless journeys across Bangladesh, Japan, and beyond.' }}
                     </p>
 
                     <div class="about-tagline-quote">
-                        <h5>“Bangladeshi hospitality and Japanese precision make every journey a lifetime memory.”</h5>
+                        <h5>{{ $cmsAbout?->content['quote'] ?? '“Bangladeshi hospitality and Japanese precision make every journey a lifetime memory.”' }}</h5>
                     </div>
 
                     <!-- Checklist -->
+                    @php
+                        $aboutFeatures = $cmsAbout?->content['features'] ?? ['Trusted local travel experts', 'Many years of experience', 'Flexible, hassle-free booking', 'Real-time itinerary updates'];
+                    @endphp
                     <div class="row">
-                        <div class="col-sm-6">
-                            <ul class="about-features-list">
-                                <li>
-                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M23.1 4.5L13.9 13.8C13.3 14.3 12.6 14.6 11.8 14.6C11.7 14.6 11.7 14.6 11.7 14.6C10.9 14.6 10.1 14.2 9.6 13.6L7 10.3C6.7 9.9 6.8 9.3 7.2 8.9C7.6 8.6 8.2 8.7 8.5 9.1L11.1 12.3C11.3 12.5 11.5 12.7 11.8 12.7C12 12.7 12.3 12.6 12.5 12.4L21.7 3.2C22.1 2.8 22.8 2.8 23.1 3.2C23.5 3.5 23.5 4.2 23.1 4.5Z" fill="#809e40"/><path d="M20.1 12.8C19.9 15.3 18.7 17.6 16.9 19.2C15.2 20.8 12.9 21.8 10.4 21.8C5 21.8 0.6 17.4 0.6 12C0.6 6.6 5 2.2 10.4 2.2C12.6 2.2 14.9 3.1 16.6 4.5C17 4.9 17.1 5.5 16.8 5.9C16.4 6.3 15.8 6.4 15.4 6C12.1 3.3 7.1 3.7 4.4 7C1.6 10.3 2 15.2 5.3 18C8.7 20.8 13.6 20.3 16.3 17C17.4 15.8 18 14.3 18.1 12.7C18.2 12.1 18.6 11.7 19.2 11.8C19.7 11.8 20.1 12.3 20.1 12.8Z" fill="#809e40"/></svg>
-                                    <span>Trusted local travel experts</span>
-                                </li>
-                                <li>
-                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M23.1 4.5L13.9 13.8C13.3 14.3 12.6 14.6 11.8 14.6C11.7 14.6 11.7 14.6 11.7 14.6C10.9 14.6 10.1 14.2 9.6 13.6L7 10.3C6.7 9.9 6.8 9.3 7.2 8.9C7.6 8.6 8.2 8.7 8.5 9.1L11.1 12.3C11.3 12.5 11.5 12.7 11.8 12.7C12 12.7 12.3 12.6 12.5 12.4L21.7 3.2C22.1 2.8 22.8 2.8 23.1 3.2C23.5 3.5 23.5 4.2 23.1 4.5Z" fill="#809e40"/><path d="M20.1 12.8C19.9 15.3 18.7 17.6 16.9 19.2C15.2 20.8 12.9 21.8 10.4 21.8C5 21.8 0.6 17.4 0.6 12C0.6 6.6 5 2.2 10.4 2.2C12.6 2.2 14.9 3.1 16.6 4.5C17 4.9 17.1 5.5 16.8 5.9C16.4 6.3 15.8 6.4 15.4 6C12.1 3.3 7.1 3.7 4.4 7C1.6 10.3 2 15.2 5.3 18C8.7 20.8 13.6 20.3 16.3 17C17.4 15.8 18 14.3 18.1 12.7C18.2 12.1 18.6 11.7 19.2 11.8C19.7 11.8 20.1 12.3 20.1 12.8Z" fill="#809e40"/></svg>
-                                    <span>Many years of experience</span>
-                                </li>
-                            </ul>
-                        </div>
-                        <div class="col-sm-6">
-                            <ul class="about-features-list">
-                                <li>
-                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M23.1 4.5L13.9 13.8C13.3 14.3 12.6 14.6 11.8 14.6C11.7 14.6 11.7 14.6 11.7 14.6C10.9 14.6 10.1 14.2 9.6 13.6L7 10.3C6.7 9.9 6.8 9.3 7.2 8.9C7.6 8.6 8.2 8.7 8.5 9.1L11.1 12.3C11.3 12.5 11.5 12.7 11.8 12.7C12 12.7 12.3 12.6 12.5 12.4L21.7 3.2C22.1 2.8 22.8 2.8 23.1 3.2C23.5 3.5 23.5 4.2 23.1 4.5Z" fill="#809e40"/><path d="M20.1 12.8C19.9 15.3 18.7 17.6 16.9 19.2C15.2 20.8 12.9 21.8 10.4 21.8C5 21.8 0.6 17.4 0.6 12C0.6 6.6 5 2.2 10.4 2.2C12.6 2.2 14.9 3.1 16.6 4.5C17 4.9 17.1 5.5 16.8 5.9C16.4 6.3 15.8 6.4 15.4 6C12.1 3.3 7.1 3.7 4.4 7C1.6 10.3 2 15.2 5.3 18C8.7 20.8 13.6 20.3 16.3 17C17.4 15.8 18 14.3 18.1 12.7C18.2 12.1 18.6 11.7 19.2 11.8C19.7 11.8 20.1 12.3 20.1 12.8Z" fill="#809e40"/></svg>
-                                    <span>Flexible, hassle-free booking</span>
-                                </li>
-                                <li>
-                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M23.1 4.5L13.9 13.8C13.3 14.3 12.6 14.6 11.8 14.6C11.7 14.6 11.7 14.6 11.7 14.6C10.9 14.6 10.1 14.2 9.6 13.6L7 10.3C6.7 9.9 6.8 9.3 7.2 8.9C7.6 8.6 8.2 8.7 8.5 9.1L11.1 12.3C11.3 12.5 11.5 12.7 11.8 12.7C12 12.7 12.3 12.6 12.5 12.4L21.7 3.2C22.1 2.8 22.8 2.8 23.1 3.2C23.5 3.5 23.5 4.2 23.1 4.5Z" fill="#809e40"/><path d="M20.1 12.8C19.9 15.3 18.7 17.6 16.9 19.2C15.2 20.8 12.9 21.8 10.4 21.8C5 21.8 0.6 17.4 0.6 12C0.6 6.6 5 2.2 10.4 2.2C12.6 2.2 14.9 3.1 16.6 4.5C17 4.9 17.1 5.5 16.8 5.9C16.4 6.3 15.8 6.4 15.4 6C12.1 3.3 7.1 3.7 4.4 7C1.6 10.3 2 15.2 5.3 18C8.7 20.8 13.6 20.3 16.3 17C17.4 15.8 18 14.3 18.1 12.7C18.2 12.1 18.6 11.7 19.2 11.8C19.7 11.8 20.1 12.3 20.1 12.8Z" fill="#809e40"/></svg>
-                                    <span>Real-time itinerary updates</span>
-                                </li>
-                            </ul>
-                        </div>
+                        @foreach(array_chunk($aboutFeatures, max(1, (int) ceil(count($aboutFeatures) / 2))) as $featureChunk)
+                            <div class="col-sm-6">
+                                <ul class="about-features-list">
+                                    @foreach($featureChunk as $feat)
+                                        <li>
+                                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M23.1 4.5L13.9 13.8C13.3 14.3 12.6 14.6 11.8 14.6C11.7 14.6 11.7 14.6 11.7 14.6C10.9 14.6 10.1 14.2 9.6 13.6L7 10.3C6.7 9.9 6.8 9.3 7.2 8.9C7.6 8.6 8.2 8.7 8.5 9.1L11.1 12.3C11.3 12.5 11.5 12.7 11.8 12.7C12 12.7 12.3 12.6 12.5 12.4L21.7 3.2C22.1 2.8 22.8 2.8 23.1 3.2C23.5 3.5 23.5 4.2 23.1 4.5Z" fill="#809e40"/><path d="M20.1 12.8C19.9 15.3 18.7 17.6 16.9 19.2C15.2 20.8 12.9 21.8 10.4 21.8C5 21.8 0.6 17.4 0.6 12C0.6 6.6 5 2.2 10.4 2.2C12.6 2.2 14.9 3.1 16.6 4.5C17 4.9 17.1 5.5 16.8 5.9C16.4 6.3 15.8 6.4 15.4 6C12.1 3.3 7.1 3.7 4.4 7C1.6 10.3 2 15.2 5.3 18C8.7 20.8 13.6 20.3 16.3 17C17.4 15.8 18 14.3 18.1 12.7C18.2 12.1 18.6 11.7 19.2 11.8C19.7 11.8 20.1 12.3 20.1 12.8Z" fill="#809e40"/></svg>
+                                            <span>{{ $feat }}</span>
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endforeach
                     </div>
 
                     <!-- CTA -->
@@ -278,62 +278,24 @@
 <!-- ==========================================================================
    SECTION 4: WHY CHOOSE US
 ========================================================================== -->
-<section class="choose-us-section-custom section-padding" id="choose-us" style="background-image: url('{{ asset('assets/images/bg-choose-us.webp') }}');">
+<section class="choose-us-section-custom section-padding" id="choose-us" style="background-image: url('{{ asset($cmsWhy?->image_path ?? 'assets/images/bg-choose-us.webp') }}');">
     <div class="container">
         <div class="section-title-custom text-center mb-5">
-            <span>Bongo Tanbo Travels</span>
-            <h2>Why Choose <span>Us</span>?</h2>
-            <p>Because you deserve more than just a trip—you deserve an experience that stays with you for a lifetime.</p>
+            <span>{{ $cmsWhy?->subtitle ?? 'Bongo Tanbo Travels' }}</span>
+            <h2>{{ $cmsWhy?->title ?? 'Why Choose Us?' }}</h2>
+            <p>{{ $cmsWhy?->content['intro'] ?? 'Because you deserve more than just a trip—you deserve an experience that stays with you for a lifetime.' }}</p>
         </div>
 
         <div class="row g-4">
-            <div class="col-xl-4 col-lg-4 col-md-6">
-                <div class="choose-card" data-number="01">
-                    <div class="card-icon"><i class="fas fa-user-tie"></i></div>
-                    <h4>Experienced Travel Experts Who Care</h4>
-                    <p>Our passionate and highly skilled team goes beyond basic planning. We pay attention to every detail, ensuring your journey is smooth, personalized, and unforgettable.</p>
+            @foreach(($cmsWhy?->content['cards'] ?? []) as $cIdx => $whyCard)
+                <div class="col-xl-4 col-lg-4 col-md-6">
+                    <div class="choose-card" data-number="{{ str_pad((string) ($cIdx + 1), 2, '0', STR_PAD_LEFT) }}">
+                        <div class="card-icon"><i class="{{ $whyCard['icon'] ?? 'fas fa-star' }}"></i></div>
+                        <h4>{{ $whyCard['title'] ?? '' }}</h4>
+                        <p>{{ $whyCard['description'] ?? '' }}</p>
+                    </div>
                 </div>
-            </div>
-
-            <div class="col-xl-4 col-lg-4 col-md-6">
-                <div class="choose-card" data-number="02">
-                    <div class="card-icon"><i class="fas fa-globe-americas"></i></div>
-                    <h4>A Trusted Global Network</h4>
-                    <p>With strong partnerships around the world, we guarantee reliability, quality service, and seamless coordination—no matter where you travel.</p>
-                </div>
-            </div>
-
-            <div class="col-xl-4 col-lg-4 col-md-6">
-                <div class="choose-card" data-number="03">
-                    <div class="card-icon"><i class="fas fa-tags"></i></div>
-                    <h4>Exceptional Value for Every Budget</h4>
-                    <p>We believe great travel should be accessible. That’s why we offer premium services at competitive prices—giving you the best without compromise.</p>
-                </div>
-            </div>
-
-            <div class="col-xl-4 col-lg-4 col-md-6">
-                <div class="choose-card" data-number="04">
-                    <div class="card-icon"><i class="fas fa-map-marked-alt"></i></div>
-                    <h4>Tailor-Made Experiences</h4>
-                    <p>Your journey is unique—and it should feel that way. We design customized itineraries that reflect your interests, preferences, and dreams.</p>
-                </div>
-            </div>
-
-            <div class="col-xl-4 col-lg-4 col-md-6">
-                <div class="choose-card" data-number="05">
-                    <div class="card-icon"><i class="fas fa-hiking"></i></div>
-                    <h4>Professional Guides Who Enrich Your Journey</h4>
-                    <p>Our knowledgeable and friendly guides don’t just show destinations—they bring them to life with stories, insights, and local expertise.</p>
-                </div>
-            </div>
-
-            <div class="col-xl-4 col-lg-4 col-md-6">
-                <div class="choose-card" data-number="06">
-                    <div class="card-icon"><i class="fas fa-headset"></i></div>
-                    <h4>End-to-End Travel Support</h4>
-                    <p>Travel with confidence knowing we are always just a call away. Anytime, anywhere—we’re here to support you at every single step.</p>
-                </div>
-            </div>
+            @endforeach
         </div>
     </div>
 </section>
@@ -371,33 +333,21 @@
 <!-- ==========================================================================
    PROMOTIONAL DEALS & DISCOUNT BANNERS
 ========================================================================== -->
-<section class="promo-deals-area" style="background-image: url('{{ asset('assets/images/deal-bg.webp') }}');">
+<section class="promo-deals-area" style="background-image: url('{{ asset($cmsPromo?->image_path ?? 'assets/images/deal-bg.webp') }}');">
     <div class="container">
         <div class="row g-4">
-            <div class="col-xl-4 col-lg-6 col-md-6">
-                <div class="tour-box-items-3" style="background-image: url('{{ asset('assets/images/deal-1.webp') }}');">
-                    <div class="tour-content">
-                        <h3>Explore <br />Destinations <br />Save More Every Trip</h3>
+            @foreach(($cmsPromo?->content['cards'] ?? []) as $deal)
+                <div class="col-xl-4 col-lg-6 col-md-6">
+                    <div class="tour-box-items-3" style="background-image: url('{{ asset($deal['bg_image'] ?? 'assets/images/deal-1.webp') }}');">
+                        <div class="tour-content">
+                            <h3>{!! nl2br(e($deal['title'] ?? '')) !!}</h3>
+                        </div>
+                        @if(!empty($deal['badge_image']))
+                            <div class="percent-image"><img src="{{ asset($deal['badge_image']) }}" alt="Special Discount Badge" loading="lazy" decoding="async" width="90" height="90"></div>
+                        @endif
                     </div>
-                    <div class="percent-image"><img src="{{ asset('assets/images/badge-1.webp') }}" alt="Special Discount Badge" loading="lazy" decoding="async" width="90" height="90"></div>
                 </div>
-            </div>
-            <div class="col-xl-4 col-lg-6 col-md-6">
-                <div class="tour-box-items-3" style="background-image: url('{{ asset('assets/images/deal-2.webp') }}');">
-                    <div class="tour-content">
-                        <h3>Plan Ahead, <br />Travel Smart <br />Save Big On Vacations</h3>
-                    </div>
-                    <div class="percent-image"><img src="{{ asset('assets/images/badge-2.webp') }}" alt="Special Discount Badge" loading="lazy" decoding="async" width="90" height="90"></div>
-                </div>
-            </div>
-            <div class="col-xl-4 col-lg-6 col-md-6">
-                <div class="tour-box-items-3" style="background-image: url('{{ asset('assets/images/deal-3.webp') }}');">
-                    <div class="tour-content">
-                        <h3>Experience <br />The Best Trips <br />At Best Rates</h3>
-                    </div>
-                    <div class="percent-image"><img src="{{ asset('assets/images/badge-3.webp') }}" alt="Special Discount Badge" loading="lazy" decoding="async" width="90" height="90"></div>
-                </div>
-            </div>
+            @endforeach
         </div>
     </div>
 </section>
@@ -437,13 +387,13 @@
         </div>
 
         <!-- Travel Highlight CTA -->
-        <div class="cta-wrapper-4 mt-5" style="background-image: url('{{ asset('assets/images/cta-bg.webp') }}');">
+        <div class="cta-wrapper-4 mt-5" style="background-image: url('{{ asset($cmsCta?->image_path ?? 'assets/images/cta-bg.webp') }}');">
             <div class="section-title text-center mb-4">
-                <span class="sub-title text-white bg-dark bg-opacity-50">Travel Highlight</span>
-                <h2 class="text-white">Dream Trip Starts Here <br />Tailored Trips For You</h2>
+                <span class="sub-title text-white bg-dark bg-opacity-50">{{ $cmsCta?->subtitle ?? 'Travel Highlight' }}</span>
+                <h2 class="text-white">{{ $cmsCta?->title ?? 'Dream Trip Starts Here — Tailored Trips For You' }}</h2>
             </div>
-            <a href="#heroBookingForm" class="theme-btn">
-                <span>Book Now</span> <i class="fas fa-long-arrow-alt-right ms-1"></i>
+            <a href="{{ $cmsCta?->content['button_url'] ?? '#heroBookingForm' }}" class="theme-btn">
+                <span>{{ $cmsCta?->content['button_text'] ?? 'Book Now' }}</span> <i class="fas fa-long-arrow-alt-right ms-1"></i>
             </a>
             <div class="discount-shape"><img src="{{ asset('assets/images/discount-shape.webp') }}" alt="" loading="lazy" decoding="async" width="90" height="90"></div>
             <div class="bag-shape"><img src="{{ asset('assets/images/bag-shape.webp') }}" alt="" loading="lazy" decoding="async" width="90" height="90"></div>
@@ -455,75 +405,27 @@
 <!-- ==========================================================================
    POPULAR IN BANGLADESH (RECOMMENDATION COLLAGE WITH FILTERED LINKS)
 ========================================================================== -->
-<section class="government-style-area" id="popular-section" style="background-image: url('{{ asset('assets/images/gov-bg.webp') }}');">
+<section class="government-style-area" id="popular-section" style="background-image: url('{{ asset($cmsCollage?->image_path ?? 'assets/images/gov-bg.webp') }}');">
     <div class="container text-center mb-4">
         <div class="section-title mb-0">
-            <p class="gov-sub">Our Recommendations</p>
-            <h2 class="gov-main">Popular In Bangladesh</h2>
+            <p class="gov-sub">{{ $cmsCollage?->subtitle ?? 'Our Recommendations' }}</p>
+            <h2 class="gov-main">{{ $cmsCollage?->title ?? 'Popular In Bangladesh' }}</h2>
         </div>
     </div>
 
     <div class="container">
         <div class="gov-collage-wrapper">
-            <div class="gov-item item-1">
-                <a href="{{ route('tours.index', ['search' => 'Waterfall']) }}" class="gov-link">
-                    <div class="gov-img-box">
-                        <img src="{{ asset('assets/images/gov-waterfalls.webp') }}" alt="Waterfalls in Bangladesh" loading="lazy" decoding="async" width="320" height="380">
-                        <div class="gov-overlay"></div>
-                        <div class="gov-content"><span class="gov-tag">Charming</span><h3 class="gov-title">Waterfalls</h3></div>
-                    </div>
-                </a>
-            </div>
-
-            <div class="gov-item item-2">
-                <a href="{{ route('tours.index', ['destination' => 'coxs-bazar']) }}" class="gov-link">
-                    <div class="gov-img-box">
-                        <img src="{{ asset('assets/images/gov-beach.webp') }}" alt="Beach in Bangladesh" loading="lazy" decoding="async" width="350" height="420">
-                        <div class="gov-overlay"></div>
-                        <div class="gov-content"><span class="gov-tag">Beautiful</span><h3 class="gov-title">Beach</h3></div>
-                    </div>
-                </a>
-            </div>
-
-            <div class="gov-item item-3">
-                <a href="{{ route('tours.index', ['category' => 'inbound-tour-packages']) }}" class="gov-link">
-                    <div class="gov-img-box">
-                        <img src="{{ asset('assets/images/gov-food.webp') }}" alt="Bangladeshi Cuisine" loading="lazy" decoding="async" width="320" height="380">
-                        <div class="gov-overlay"></div>
-                        <div class="gov-content"><span class="gov-tag">Tasty</span><h3 class="gov-title">Food</h3></div>
-                    </div>
-                </a>
-            </div>
-
-            <div class="gov-item item-4">
-                <a href="{{ route('tours.index', ['destination' => 'srimangal-tea-garden']) }}" class="gov-link">
-                    <div class="gov-img-box">
-                        <img src="{{ asset('assets/images/gov-green.webp') }}" alt="Green Tourism" loading="lazy" decoding="async" width="320" height="380">
-                        <div class="gov-overlay"></div>
-                        <div class="gov-content"><span class="gov-tag">Attractive</span><h3 class="gov-title">Green</h3></div>
-                    </div>
-                </a>
-            </div>
-
-            <div class="gov-item item-5">
-                <a href="{{ route('tours.index', ['search' => 'Heritage']) }}" class="gov-link">
-                    <div class="gov-img-box">
-                        <img src="{{ asset('assets/images/gov-history.webp') }}" alt="Historical Heritage" loading="lazy" decoding="async" width="320" height="380">
-                        <div class="gov-overlay"></div>
-                        <div class="gov-content"><span class="gov-tag">Heritage Tour</span><h3 class="gov-title">Historical</h3></div>
-                    </div>
-                </a>
-            </div>
-
-            <div class="gov-item item-6">
-                <a href="{{ route('tours.index', ['sort' => 'price_desc']) }}" class="gov-link">
-                    <div class="gov-img-box">
-                        <img src="{{ asset('assets/images/gov-luxury.webp') }}" alt="Luxury Comfort" loading="lazy" decoding="async" width="320" height="380">
-                        <div class="gov-overlay"></div>
-                        <div class="gov-content"><span class="gov-tag">Luxury</span><h3 class="gov-title">Comfort</h3></div>
-                    </div>
-                </a>
-            </div>
+            @foreach(($cmsCollage?->content['items'] ?? []) as $cIdx => $colItem)
+                <div class="gov-item item-{{ $cIdx + 1 }}">
+                    <a href="{{ route('tours.index', [($colItem['query_key'] ?? 'search') => ($colItem['query_val'] ?? '')]) }}" class="gov-link">
+                        <div class="gov-img-box">
+                            <img src="{{ asset($colItem['image'] ?? 'assets/images/gov-waterfalls.webp') }}" alt="{{ $colItem['title'] ?? '' }}" loading="lazy" decoding="async" width="320" height="380">
+                            <div class="gov-overlay"></div>
+                            <div class="gov-content"><span class="gov-tag">{{ $colItem['tag'] ?? '' }}</span><h3 class="gov-title">{{ $colItem['title'] ?? '' }}</h3></div>
+                        </div>
+                    </a>
+                </div>
+            @endforeach
         </div>
     </div>
 </section>

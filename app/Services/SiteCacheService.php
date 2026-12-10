@@ -17,6 +17,13 @@ class SiteCacheService
     public const DESTINATIONS_WITH_COUNT = 'destinations_with_count';
     public const HOME_LATEST_BLOGS = 'home_latest_blogs';
     public const PUBLIC_GALLERIES = 'public_galleries';
+    public const PUBLIC_GALLERY_FOLDERS = 'public_gallery_folders';
+    public const PUBLIC_SERVICES = 'public_services';
+    public const PUBLIC_ARCHIVES = 'public_archives';
+    public const PUBLIC_FAQS = 'public_faqs';
+    public const PUBLIC_PARTNERS = 'public_partners';
+    public const PUBLIC_DIVISIONS = 'public_divisions';
+    public const CMS_SECTIONS_MAP = 'cms_sections_map';
     public const SITE_SETTINGS_MAP = 'site_settings_map';
     public const SITEMAP_XML = 'sitemap_xml';
     public const ADMIN_SIDEBAR_COUNTS = 'admin_sidebar_counts';
@@ -39,6 +46,8 @@ class SiteCacheService
         Cache::forget(self::ALL_DESTINATIONS);
         Cache::forget(self::DESTINATIONS_WITH_COUNT);
         Cache::forget(self::PUBLIC_DESTINATIONS_ALL);
+        Cache::forget(self::HOME_FEATURED_TOURS);
+        Cache::forget(self::PUBLIC_GALLERIES);
         Cache::forget(self::SITEMAP_XML);
         Cache::forget("destination_detail_{$slug}");
 
@@ -63,6 +72,37 @@ class SiteCacheService
     public static function forgetGalleries(): void
     {
         Cache::forget(self::PUBLIC_GALLERIES);
+        Cache::forget(self::PUBLIC_GALLERY_FOLDERS);
+    }
+
+    public static function forgetServices(): void
+    {
+        Cache::forget(self::PUBLIC_SERVICES);
+    }
+
+    public static function forgetArchives(): void
+    {
+        Cache::forget(self::PUBLIC_ARCHIVES);
+    }
+
+    public static function forgetFaqs(): void
+    {
+        Cache::forget(self::PUBLIC_FAQS);
+    }
+
+    public static function forgetPartners(): void
+    {
+        Cache::forget(self::PUBLIC_PARTNERS);
+    }
+
+    public static function forgetDivisions(): void
+    {
+        Cache::forget(self::PUBLIC_DIVISIONS);
+    }
+
+    public static function forgetCmsSections(): void
+    {
+        Cache::forget(self::CMS_SECTIONS_MAP);
     }
 
     public static function forgetSettings(): void

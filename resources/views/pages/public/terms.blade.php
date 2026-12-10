@@ -4,10 +4,14 @@
 @section('meta_description', 'Review Bongo Tanbo Travels Terms & Conditions, booking rules, cancellation policies, and refund guidelines.')
 
 @section('content')
-<div class="page-banner bg-dark text-white py-5 position-relative" style="background: linear-gradient(rgba(14,27,39,0.85), rgba(14,27,39,0.85)), url('{{ asset('assets/images/sundorbon.webp') }}') center/cover;">
+@php
+    $termsCms = $cmsSections['terms_conditions'] ?? null;
+    $tContent = $termsCms?->content ?? [];
+@endphp
+<div class="page-banner bg-dark text-white py-5 position-relative" style="background: linear-gradient(rgba(14,27,39,0.85), rgba(14,27,39,0.85)), url('{{ asset($siteSettings['about_banner'] ?? 'assets/images/sundorbon.webp') }}') center/cover;">
     <div class="container py-4 text-center">
-        <h1 class="display-5 fw-bold text-white mb-2">Terms &amp; Conditions</h1>
-        <p class="lead text-white-50 mb-0">Booking Guidelines, Client Responsibilities &amp; Refund Policy</p>
+        <h1 class="display-5 fw-bold text-white mb-2">{{ $termsCms?->title ?? 'Terms & Conditions' }}</h1>
+        <p class="lead text-white-50 mb-0">{{ $termsCms?->subtitle ?? 'Booking Guidelines, Client Responsibilities & Refund Policy' }}</p>
         <nav aria-label="breadcrumb" class="mt-3">
             <ol class="breadcrumb justify-content-center text-white-50">
                 <li class="breadcrumb-item"><a href="{{ route('home') }}" class="text-white-50 text-decoration-none">Home</a></li>
@@ -23,21 +27,14 @@
             <div class="col-lg-9">
                 <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white">
                     <div class="alert alert-warning border-0 rounded-3 mb-4">
-                        <strong>Before You Book:</strong> Please read these Terms &amp; Conditions carefully. By booking with Bongo Tanbo Travels, you acknowledge and agree to the policies below, designed to ensure transparency and fairness.
+                        <strong>Before You Book:</strong> {{ $tContent['notice'] ?? 'Please read these Terms & Conditions carefully.' }}
                     </div>
 
                     <h2 class="h4 fw-bold mb-3">General Terms &amp; Conditions</h2>
                     <ol class="text-muted d-flex flex-column gap-2 mb-4">
-                        <li><strong>Booking &amp; Confirmation:</strong> All bookings are subject to availability and confirmation from airlines, hotels, and service providers. A booking is confirmed upon receipt of required full or partial payment.</li>
-                        <li><strong>Pricing &amp; Payments:</strong> Prices may vary due to airfare, hotel rates, exchange rates, or seasonal demand. Final pricing is confirmed at booking.</li>
-                        <li><strong>Client Responsibilities:</strong> Clients must provide accurate personal and passport information and ensure passport validity and destination entry compliance.</li>
-                        <li><strong>Visa &amp; Travel Documentation:</strong> Visa approval rests solely with the respective embassy or authority; Bongo Tanbo Travels is not liable for embassy delays or rejections.</li>
-                        <li><strong>Changes &amp; Cancellations:</strong> Change or cancellation requests must be submitted in writing via official channels and are subject to provider fees and availability.</li>
-                        <li><strong>Third-Party Services:</strong> Bongo Tanbo Travels acts as an intermediary for airlines, hotels, and transport providers and is not liable for delays or disruptions caused by third parties.</li>
-                        <li><strong>Travel Risks &amp; Insurance:</strong> We strongly recommend purchasing comprehensive travel insurance to cover unforeseen weather, health, or travel disruptions.</li>
-                        <li><strong>Conduct &amp; Compliance:</strong> Travelers must respect local laws, customs, and regulations at all destinations.</li>
-                        <li><strong>Force Majeure:</strong> We are not liable for delays or cancellations resulting from natural disasters, pandemics, strikes, or government restrictions.</li>
-                        <li><strong>Policy Updates:</strong> Terms may be updated periodically on this page.</li>
+                        @foreach(($tContent['terms_list'] ?? []) as $term)
+                            <li>{{ $term }}</li>
+                        @endforeach
                     </ol>
 
                     <hr class="my-4">

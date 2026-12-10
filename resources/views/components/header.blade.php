@@ -45,7 +45,7 @@
                     <!-- Brand Logo -->
                     <div class="header-left">
                         <a href="{{ route('home') }}" class="header-logo d-flex align-items-center gap-2" title="{{ $companyName }} Home">
-                            <img src="{{ asset('assets/images/logo.webp') }}" alt="{{ $companyName }} Logo" width="60" height="60">
+                            <img src="{{ asset($siteSettings['site_logo'] ?? 'assets/images/logo.webp') }}" alt="{{ $companyName }} Logo" width="60" height="60">
                             <h3 class="header-brand-title d-none d-sm-inline mb-0">{{ $companyName }}</h3>
                         </a>
                     </div>
@@ -79,12 +79,9 @@
                                     </a>
                                     <ul class="submenu shadow-lg">
                                         <li><a href="{{ route('services.index') }}">All Services</a></li>
-                                        <li><a href="{{ route('services.show', 'air-ticketing-flight-booking') }}">Air Ticketing &amp; Flight Booking</a></li>
-                                        <li><a href="{{ route('services.show', 'logistics-transportation-support') }}">Logistics &amp; Transportation</a></li>
-                                        <li><a href="{{ route('services.show', 'travel-insurance') }}">Travel Insurance</a></li>
-                                        <li><a href="{{ route('services.show', 'visa-assistance') }}">Visa Assistance</a></li>
-                                        <li><a href="{{ route('services.show', 'visa-processing') }}">Visa Processing</a></li>
-                                        <li><a href="{{ route('services.show', 'resort-stays') }}">Resort Stays</a></li>
+                                        @foreach(($navServices ?? collect()) as $navService)
+                                            <li><a href="{{ route('services.show', $navService->slug) }}">{{ $navService->title }}</a></li>
+                                        @endforeach
                                     </ul>
                                 </li>
 

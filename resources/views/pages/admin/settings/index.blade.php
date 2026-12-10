@@ -5,7 +5,7 @@
 
 @section('content')
 <div class="card border-0 shadow-sm rounded-4 p-3 p-md-5 bg-white">
-    <form action="{{ route('admin.settings.update') }}" method="POST">
+    <form action="{{ route('admin.settings.update') }}" method="POST" enctype="multipart/form-data">
         @csrf
         @method('PUT')
 
@@ -99,6 +99,28 @@
                 <label class="form-label fs-7 fw-bold text-muted">Capital City Stat</label>
                 <input type="text" name="bd_capital" class="form-control rounded-3" value="{{ old('bd_capital', $settings['bd_capital'] ?? 'Dhaka') }}">
             </div>
+        </div>
+
+        <h5 class="fw-bold mb-3 text-success pt-3 border-top"><i class="fas fa-photo-video me-2"></i> Brand Media &amp; Page Banners</h5>
+        <div class="row g-3 mb-4">
+            @foreach([
+                ['key' => 'site_logo', 'label' => 'Site Logo', 'default' => 'assets/images/logo.webp'],
+                ['key' => 'footer_bg', 'label' => 'Footer Background', 'default' => 'assets/images/footer-bg.webp'],
+                ['key' => 'tours_banner', 'label' => 'Tours Page Banner', 'default' => 'assets/images/tea-garden.webp'],
+                ['key' => 'destinations_banner', 'label' => 'Destinations Page Banner', 'default' => 'assets/images/kaptai-lake.webp'],
+                ['key' => 'blog_banner', 'label' => 'Blog Page Banner', 'default' => 'assets/images/blog-bg.webp'],
+                ['key' => 'gallery_banner', 'label' => 'Gallery Page Banner', 'default' => 'assets/images/gov-bg.webp'],
+                ['key' => 'contact_banner', 'label' => 'Contact Page Banner', 'default' => 'assets/images/hero-coxs-bazar.jpg'],
+                ['key' => 'about_banner', 'label' => 'About Page Banner', 'default' => 'assets/images/sundorbon.webp'],
+            ] as $media)
+                <div class="col-md-6">
+                    <div class="p-3 border rounded-3 bg-light">
+                        <label class="form-label fs-7 fw-bold text-dark">{{ $media['label'] }}</label>
+                        <input type="file" name="{{ $media['key'] }}_file" class="form-control form-control-sm rounded-3 mb-2" accept="image/*">
+                        <input type="text" name="{{ $media['key'] }}" class="form-control form-control-sm rounded-3" value="{{ old($media['key'], $settings[$media['key']] ?? $media['default']) }}">
+                    </div>
+                </div>
+            @endforeach
         </div>
 
         <div class="d-flex justify-content-end">

@@ -4,8 +4,10 @@ namespace App\Providers;
 
 use App\Models\Booking;
 use App\Models\Category;
+use App\Models\CmsSection;
 use App\Models\ContactMessage;
 use App\Models\Destination;
+use App\Models\Service;
 use App\Models\SiteSetting;
 use App\Services\SiteCacheService;
 use Illuminate\Support\Facades\Cache;
@@ -69,13 +71,21 @@ class AppServiceProvider extends ServiceProvider
                 $navDestinations = Cache::remember(SiteCacheService::PUBLIC_DESTINATIONS_ALL, 3600, function () {
                     return Destination::orderByDesc('is_featured')->orderBy('name')->get();
                 });
+
+                $navServices = Cache::remember(SiteCacheService::PUBLIC_SERVICES, 3600, function () {
+                    return Service::where('is_active', true)->orderBy('sort_order')->get();
+                });
+
+                $cmsSections = CmsSection::allCached();
             } catch (\Throwable $e) {
                 $siteSettings = [];
                 $navCategories = collect();
                 $navDestinations = collect();
+                $navServices = collect();
+                $cmsSections = [];
             }
 
-            $view->with(compact('siteSettings', 'navCategories', 'navDestinations'));
+            $view->with(compact('siteSettings', 'navCategories', 'navDestinations', 'navServices', 'cmsSections'));
         });
     }
 }

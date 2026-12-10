@@ -4,8 +4,12 @@
 @section('meta_description', 'Discover Bongo Tanbo Travels: our Bangladesh-Japan partnership, government registered accreditation, and dedication to unforgettable travel.')
 
 @section('content')
+@php
+    $aboutCms = $cmsSections['about_page'] ?? null;
+    $aboutContent = $aboutCms?->content ?? [];
+@endphp
 <!-- Page Header Banner -->
-<div class="page-banner bg-dark text-white py-5 position-relative" style="background: linear-gradient(rgba(14,27,39,0.8), rgba(14,27,39,0.8)), url('{{ asset('assets/images/sundorbon.webp') }}') center/cover;">
+<div class="page-banner bg-dark text-white py-5 position-relative" style="background: linear-gradient(rgba(14,27,39,0.8), rgba(14,27,39,0.8)), url('{{ asset($siteSettings['about_banner'] ?? 'assets/images/sundorbon.webp') }}') center/cover;">
     <div class="container py-4 text-center">
         <h1 class="display-5 fw-bold text-white mb-2">About Bongo Tanbo Travels</h1>
         <p class="lead text-white-50 mb-0">A Bridge of Warm Hospitality &amp; Precision</p>
@@ -24,7 +28,7 @@
         <div class="row g-5 align-items-center">
             <div class="col-lg-6">
                 <div class="position-relative">
-                    <img src="{{ asset('assets/images/about-img.webp') }}" alt="About Bongo Tanbo" class="img-fluid rounded-4 shadow-lg w-100">
+                    <img src="{{ asset($aboutCms?->image_path ?? 'assets/images/about-img.webp') }}" alt="About Bongo Tanbo" class="img-fluid rounded-4 shadow-lg w-100">
                     <div class="position-absolute bottom-0 start-0 m-4 p-3 bg-white rounded-3 shadow text-center" style="max-width: 180px;">
                         <span class="fs-2 fw-bold text-success d-block">{{ $siteSettings['experience_years'] ?? '12' }}+</span>
                         <span class="fs-7 text-muted fw-semibold">Years of Global Travel Excellence</span>
@@ -33,18 +37,18 @@
             </div>
 
             <div class="col-lg-6">
-                <span class="badge bg-success bg-opacity-10 text-success px-3 py-2 rounded-pill fs-7 fw-bold mb-2">OUR HERITAGE</span>
-                <h2 class="display-6 fw-bold mb-4">Blending Bangladeshi Warmth with Japanese Excellence</h2>
+                <span class="badge bg-success bg-opacity-10 text-success px-3 py-2 rounded-pill fs-7 fw-bold mb-2">{{ $aboutCms?->subtitle ?? 'OUR HERITAGE' }}</span>
+                <h2 class="display-6 fw-bold mb-4">{{ $aboutCms?->title ?? 'Blending Bangladeshi Warmth with Japanese Excellence' }}</h2>
                 <p class="text-muted leading-relaxed">
-                    Bongo Tanbo Travels was established as a premier <b>Bangladesh–Japan joint venture</b> with a clear mission: to showcase the breathtaking biodiversity, historical splendor, and cultural warmth of Bangladesh to global travelers, while providing Bangladeshi holidaymakers with meticulously planned journeys to Japan and beyond.
+                    {{ $aboutContent['paragraph_1'] ?? 'Bongo Tanbo Travels was established as a premier Bangladesh–Japan joint venture with a clear mission: to showcase the breathtaking biodiversity, historical splendor, and cultural warmth of Bangladesh to global travelers, while providing Bangladeshi holidaymakers with meticulously planned journeys to Japan and beyond.' }}
                 </p>
                 <div class="border-start border-4 border-success ps-3 my-4 py-1" style="background-color: #f1f7f1;">
                     <p class="fst-italic text-dark mb-0 fw-semibold">
-                        “Bangladeshi hospitality and Japanese precision make every journey a lifetime memory.”
+                        {{ $aboutContent['quote'] ?? '“Bangladeshi hospitality and Japanese precision make every journey a lifetime memory.”' }}
                     </p>
                 </div>
                 <p class="text-muted leading-relaxed">
-                    Our dual headquarters in <b>Fukuoka, Japan</b> and <b>Uttara, Dhaka, Bangladesh</b> allow us to maintain direct relationships with airlines, top eco-resorts, local community leaders, and government agencies. We eliminate middle-agents, ensuring unmatched accountability, safety, and authenticity.
+                    {{ $aboutContent['paragraph_2'] ?? 'Our dual headquarters in Fukuoka, Japan and Uttara, Dhaka, Bangladesh allow us to maintain direct relationships with airlines, top eco-resorts, local community leaders, and government agencies. We eliminate middle-agents, ensuring unmatched accountability, safety, and authenticity.' }}
                 </p>
                 <div class="d-flex flex-wrap gap-2 mt-4">
                     <a href="{{ route('about.bangladesh') }}" class="theme-btn py-2 px-4">

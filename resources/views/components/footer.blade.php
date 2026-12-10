@@ -15,7 +15,7 @@
     $jpEmail = $siteSettings['jp_email'] ?? 'hyderlemon@gmail.com';
 @endphp
 
-<footer class="footer-section" id="footer" style="background-image: url('{{ asset('assets/images/footer-bg.webp') }}');">
+<footer class="footer-section" id="footer" style="background-image: url('{{ asset($siteSettings['footer_bg'] ?? 'assets/images/footer-bg.webp') }}');">
     <div class="container">
         <div class="row g-4">
             <!-- Col 1: BTB Registration Badge & Socials -->

@@ -9,8 +9,8 @@
     <!-- Top Row: Logo & Close Button -->
     <div class="d-flex justify-content-between align-items-center pb-3 mb-3 border-bottom">
         <a href="{{ route('home') }}" class="d-flex align-items-center gap-2">
-            <img src="{{ asset('assets/images/logo.webp') }}" alt="Logo" width="40" height="40">
-            <span class="fw-bold text-dark fs-6">Bongo Tanbo</span>
+            <img src="{{ asset($siteSettings['site_logo'] ?? 'assets/images/logo.webp') }}" alt="Logo" width="40" height="40">
+            <span class="fw-bold text-dark fs-6">{{ $siteSettings['company_name'] ?? 'Bongo Tanbo' }}</span>
         </a>
         <button class="offcanvas-close-btn" id="mobileCloseBtn" aria-label="Close menu">&times;</button>
     </div>
@@ -33,12 +33,9 @@
                 <a href="#" class="mobile-dropdown-toggle">Services <i class="fas fa-chevron-down"></i></a>
                 <ul class="mobile-submenu">
                     <li><a href="{{ route('services.index') }}">All Services</a></li>
-                    <li><a href="{{ route('services.show', 'air-ticketing-flight-booking') }}">Air Ticketing &amp; Flight Booking</a></li>
-                    <li><a href="{{ route('services.show', 'logistics-transportation-support') }}">Logistics &amp; Transportation</a></li>
-                    <li><a href="{{ route('services.show', 'travel-insurance') }}">Travel Insurance</a></li>
-                    <li><a href="{{ route('services.show', 'visa-assistance') }}">Visa Assistance</a></li>
-                    <li><a href="{{ route('services.show', 'visa-processing') }}">Visa Processing</a></li>
-                    <li><a href="{{ route('services.show', 'resort-stays') }}">Resort Stays</a></li>
+                    @foreach(($navServices ?? collect()) as $navService)
+                        <li><a href="{{ route('services.show', $navService->slug) }}">{{ $navService->title }}</a></li>
+                    @endforeach
                 </ul>
             </li>
             <li>

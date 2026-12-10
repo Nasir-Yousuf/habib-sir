@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Destination;
 use App\Models\Gallery;
+use App\Models\GalleryFolder;
 use App\Services\SiteCacheService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -13,10 +14,11 @@ class GalleryController extends Controller
 {
     public function index()
     {
-        $galleries = Gallery::with('destination')->orderBy('sort_order')->latest()->paginate(20);
+        $galleries = Gallery::with(['destination', 'folder'])->orderBy('sort_order')->latest()->paginate(20);
         $destinations = Destination::orderBy('name')->get();
+        $folders = GalleryFolder::orderBy('sort_order')->get();
 
-        return view('pages.admin.galleries.index', compact('galleries', 'destinations'));
+        return view('pages.admin.galleries.index', compact('galleries', 'destinations', 'folders'));
     }
 
     public function store(Request $request)
@@ -24,6 +26,7 @@ class GalleryController extends Controller
         $validated = $request->validate([
             'title' => 'required|string|max:191',
             'destination_id' => 'nullable|exists:destinations,id',
+            'folder_id' => 'nullable|exists:gallery_folders,id',
             'tag' => 'nullable|string|max:100',
             'sort_order' => 'nullable|integer|min:0',
             'image_path' => ['nullable', 'string', 'max:255', SiteCacheService::safeAssetPathRule()],
@@ -54,6 +57,7 @@ class GalleryController extends Controller
         $validated = $request->validate([
             'title' => 'required|string|max:191',
             'destination_id' => 'nullable|exists:destinations,id',
+            'folder_id' => 'nullable|exists:gallery_folders,id',
             'tag' => 'nullable|string|max:100',
             'sort_order' => 'nullable|integer|min:0',
             'image_path' => ['nullable', 'string', 'max:255', SiteCacheService::safeAssetPathRule()],

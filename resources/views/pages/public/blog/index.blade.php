@@ -4,7 +4,7 @@
 @section('meta_description', 'Read authentic travel insights, wildlife sanctuary guides, and traveler stories from Bongo Tanbo Travels.')
 
 @section('content')
-<div class="page-banner bg-dark text-white py-5 position-relative" style="background: linear-gradient(rgba(14,27,39,0.85), rgba(14,27,39,0.85)), url('{{ asset('assets/images/blog-bg.webp') }}') center/cover;">
+<div class="page-banner bg-dark text-white py-5 position-relative" style="background: linear-gradient(rgba(14,27,39,0.85), rgba(14,27,39,0.85)), url('{{ asset($siteSettings['blog_banner'] ?? 'assets/images/blog-bg.webp') }}') center/cover;">
     <div class="container py-4 text-center">
         <h1 class="display-5 fw-bold text-white mb-2">Travel Insights &amp; Guides</h1>
         <p class="lead text-white-50 mb-0">Stories, Experiences, and Local Recommendations</p>

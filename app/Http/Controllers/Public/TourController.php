@@ -91,17 +91,15 @@ class TourController extends Controller
                 ->firstOrFail();
         });
 
-        $relatedTours = Cache::remember("tour_related_{$tour->id}", 1800, function () use ($tour) {
-            return Tour::with(['category', 'destination'])
-                ->where('id', '!=', $tour->id)
-                ->where(function ($q) use ($tour) {
-                    $q->where('category_id', $tour->category_id)
-                      ->orWhere('destination_id', $tour->destination_id);
-                })
-                ->where('is_active', true)
-                ->take(3)
-                ->get();
-        });
+        $relatedTours = Tour::with(['category', 'destination'])
+            ->where('id', '!=', $tour->id)
+            ->where(function ($q) use ($tour) {
+                $q->where('category_id', $tour->category_id)
+                  ->orWhere('destination_id', $tour->destination_id);
+            })
+            ->where('is_active', true)
+            ->take(3)
+            ->get();
 
         return view('pages.public.tours.show', compact('tour', 'relatedTours'));
     }

@@ -283,6 +283,36 @@
                     </a>
                 </li>
                 <li>
+                    <a href="{{ route('admin.services.index') }}" class="nav-link {{ request()->routeIs('admin.services.*') ? 'active' : '' }}">
+                        <i class="fas fa-concierge-bell"></i> <span>Services</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ route('admin.archives.index') }}" class="nav-link {{ request()->routeIs('admin.archives.*') ? 'active' : '' }}">
+                        <i class="fas fa-archive"></i> <span>Tour Archive</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ route('admin.faqs.index') }}" class="nav-link {{ request()->routeIs('admin.faqs.*') ? 'active' : '' }}">
+                        <i class="fas fa-question-circle"></i> <span>FAQs</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ route('admin.partners.index') }}" class="nav-link {{ request()->routeIs('admin.partners.*') ? 'active' : '' }}">
+                        <i class="fas fa-handshake"></i> <span>Partners</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ route('admin.divisions.index') }}" class="nav-link {{ request()->routeIs('admin.divisions.*') ? 'active' : '' }}">
+                        <i class="fas fa-map"></i> <span>Divisions</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ route('admin.cms.index') }}" class="nav-link {{ request()->routeIs('admin.cms.*') ? 'active' : '' }}">
+                        <i class="fas fa-layer-group"></i> <span>Homepage CMS</span>
+                    </a>
+                </li>
+                <li>
                     <a href="{{ route('admin.bookings.index') }}" class="nav-link {{ request()->routeIs('admin.bookings.*') ? 'active' : '' }}">
                         <i class="fas fa-calendar-check"></i>
                         <span>Bookings</span>

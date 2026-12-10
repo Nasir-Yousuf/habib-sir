@@ -18,6 +18,7 @@ class HomeController extends Controller
             return Tour::with(['category', 'destination'])
                 ->where('is_active', true)
                 ->where('is_featured', true)
+                ->latest()
                 ->take(8)
                 ->get();
         });

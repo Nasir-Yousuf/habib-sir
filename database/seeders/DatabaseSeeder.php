@@ -18,6 +18,13 @@ class DatabaseSeeder extends Seeder
             TourSeeder::class,
             BlogSeeder::class,
             GallerySeeder::class,
+            GalleryFolderSeeder::class,
+            ServiceSeeder::class,
+            ArchiveSeeder::class,
+            FaqSeeder::class,
+            PartnerSeeder::class,
+            CmsSectionSeeder::class,
+            DivisionSeeder::class,
             SiteSettingSeeder::class,
         ]);
     }

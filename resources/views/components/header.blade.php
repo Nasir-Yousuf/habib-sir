@@ -10,7 +10,7 @@
 
 <header class="header-section">
     <!-- Top Information Bar -->
-    <div class="header-top-section">
+    <div class="header-top-section d-none d-lg-block">
         <div class="container-fluid px-lg-5">
             <div class="header-top-wrapper">
                 <!-- Left Info: Email & Office Addresses -->

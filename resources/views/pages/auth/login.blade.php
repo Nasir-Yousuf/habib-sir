@@ -37,17 +37,19 @@
             width: 100%;
         }
         .btn-theme {
-            background-color: #809e40;
+            background-color: #d34038;
             color: #ffffff;
             font-weight: 700;
             border-radius: 50px;
             padding: 12px;
             transition: all 0.3s;
+            border: none;
         }
         .btn-theme:hover {
-            background-color: #6d8833;
+            background-color: #b5322b;
             color: #ffffff;
         }
+        .fs-7 { font-size: 0.875rem !important; }
     </style>
 </head>
 <body>
@@ -88,6 +90,7 @@
                     <input class="form-check-input" type="checkbox" name="remember" id="remember">
                     <label class="form-check-label text-muted" for="remember">Keep me logged in</label>
                 </div>
+                <a href="{{ route('password.request') }}" class="text-success fw-semibold text-decoration-none">Forgot Password?</a>
             </div>
 
             <button type="submit" class="btn btn-theme w-100 mb-3">

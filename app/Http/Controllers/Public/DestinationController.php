@@ -14,7 +14,7 @@ class DestinationController extends Controller
         $destinations = Cache::remember('destinations_with_count', 3600, function () {
             return Destination::withCount(['tours' => function ($q) {
                 $q->where('is_active', true);
-            }])->get();
+            }])->orderBy('sort_order')->orderBy('name')->get();
         });
 
         return view('pages.public.destinations.index', compact('destinations'));

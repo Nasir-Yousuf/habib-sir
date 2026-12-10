@@ -6,23 +6,29 @@
 @section('content')
 <div class="card border-0 shadow-sm rounded-4 p-3 p-md-4 bg-white mb-4">
     <div class="row g-2 align-items-center">
-        <div class="col-12 col-sm-8">
+        <div class="col-12 col-sm-9">
             <form action="{{ route('admin.messages.index') }}" method="GET" class="row g-2 align-items-center">
-                <div class="col-8 col-sm-6 col-md-5">
+                <div class="col-12 col-sm-5">
+                    <div class="input-group input-group-sm">
+                        <input type="text" name="search" class="form-control" placeholder="Search sender, subject..." value="{{ request('search') }}">
+                        <button type="submit" class="btn btn-outline-secondary" aria-label="Search"><i class="fas fa-search"></i></button>
+                    </div>
+                </div>
+                <div class="col-8 col-sm-4">
                     <select name="is_read" class="form-select form-select-sm" onchange="this.form.submit()">
                         <option value="">All Messages</option>
                         <option value="0" {{ request('is_read') === '0' ? 'selected' : '' }}>Unread Only</option>
                         <option value="1" {{ request('is_read') === '1' ? 'selected' : '' }}>Read</option>
                     </select>
                 </div>
-                @if(request()->filled('is_read'))
+                @if(request()->anyFilled(['search', 'is_read']))
                     <div class="col-4 col-sm-3">
                         <a href="{{ route('admin.messages.index') }}" class="btn btn-sm btn-outline-danger w-100 btn-touch">Reset</a>
                     </div>
                 @endif
             </form>
         </div>
-        <div class="col-12 col-sm-4 text-sm-end">
+        <div class="col-12 col-sm-3 text-sm-end">
             <span class="text-muted small">{{ $messages->total() }} Total Messages</span>
         </div>
     </div>

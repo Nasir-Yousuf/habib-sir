@@ -8,14 +8,14 @@
     <div class="row g-3 align-items-center">
         <div class="col-12 col-lg-8">
             <form action="{{ route('admin.tours.index') }}" method="GET" class="row g-2 align-items-center">
-                <div class="col-12 col-sm-5">
+                <div class="col-12 col-sm-4">
                     <div class="input-group input-group-sm">
                         <input type="text" name="search" class="form-control" placeholder="Search tours..." value="{{ request('search') }}">
                         <button type="submit" class="btn btn-outline-secondary" aria-label="Search"><i class="fas fa-search"></i></button>
                     </div>
                 </div>
 
-                <div class="col-8 col-sm-4">
+                <div class="col-6 col-sm-3">
                     <select name="category_id" class="form-select form-select-sm" onchange="this.form.submit()">
                         <option value="">All Categories</option>
                         @foreach($categories as $cat)
@@ -24,8 +24,17 @@
                     </select>
                 </div>
 
-                @if(request()->anyFilled(['search', 'category_id']))
-                    <div class="col-4 col-sm-3">
+                <div class="col-6 col-sm-3">
+                    <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+                        <option value="">All Statuses</option>
+                        <option value="active" {{ request('status') === 'active' ? 'selected' : '' }}>Active</option>
+                        <option value="draft" {{ request('status') === 'draft' ? 'selected' : '' }}>Draft</option>
+                        <option value="featured" {{ request('status') === 'featured' ? 'selected' : '' }}>Featured</option>
+                    </select>
+                </div>
+
+                @if(request()->anyFilled(['search', 'category_id', 'status']))
+                    <div class="col-12 col-sm-2">
                         <a href="{{ route('admin.tours.index') }}" class="btn btn-sm btn-outline-danger w-100 btn-touch">Reset</a>
                     </div>
                 @endif

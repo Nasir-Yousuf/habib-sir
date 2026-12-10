@@ -9,9 +9,23 @@ use Illuminate\Http\Request;
 
 class FaqController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $faqs = Faq::orderBy('sort_order')->latest()->paginate(20);
+        $query = Faq::query();
+
+        if ($request->filled('search')) {
+            $s = trim((string) $request->search);
+            $query->where(function ($q) use ($s) {
+                $q->where('question', 'like', "%{$s}%")
+                  ->orWhere('answer', 'like', "%{$s}%");
+            });
+        }
+
+        if ($request->filled('is_active')) {
+            $query->where('is_active', $request->boolean('is_active'));
+        }
+
+        $faqs = $query->orderBy('sort_order')->latest()->paginate(20)->withQueryString();
         return view('pages.admin.faqs.index', compact('faqs'));
     }
 

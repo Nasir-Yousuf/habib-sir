@@ -23,7 +23,7 @@
             border: 1px solid #e2e8f0;
         }
         .voucher-header {
-            background: linear-gradient(135deg, #16251b, #2b422a);
+            background: linear-gradient(135deg, #004d38, #006a4e);
             color: #ffffff;
             padding: 30px 40px;
         }
@@ -145,7 +145,7 @@
                 <div class="col-sm-8">
                     <div class="info-label">Selected Tour Package</div>
                     <div class="info-value fs-5 text-success">
-                        {{ $booking->tour->title ?? ($booking->destination_interest ?? 'Customized Package Request') }}
+                        {{ $booking->resolvedTourTitle() }}
                     </div>
                     @if($booking->tour && $booking->tour->category)
                         <span class="badge bg-light text-muted border mt-1">{{ $booking->tour->category->name }}</span>
@@ -160,7 +160,9 @@
 
                 <div class="col-sm-4">
                     <div class="info-label">Party Size</div>
-                    <div class="info-value">{{ $booking->adults_count }} Adult{{ $booking->adults_count > 1 ? 's' : '' }} @if($booking->children_count > 0), {{ $booking->children_count }} Child{{ $booking->children_count > 1 ? 'ren' : '' }} @endif</div>
+                    <div class="info-value">
+                        {{ $booking->adults_count }} Adult{{ $booking->adults_count > 1 ? 's' : '' }}@if($booking->children_count > 0), {{ $booking->children_count }} Child{{ $booking->children_count > 1 ? 'ren' : '' }}@endif @if($booking->infants_count > 0), {{ $booking->infants_count }} Infant{{ $booking->infants_count > 1 ? 's' : '' }}@endif
+                    </div>
                 </div>
                 <div class="col-sm-4">
                     <div class="info-label">Time Slot Preference</div>
@@ -168,9 +170,13 @@
                 </div>
                 <div class="col-sm-4 text-sm-end">
                     <div class="info-label">Estimated Price</div>
+                    @php $voucherTotal = $booking->formattedTotalPrice(); @endphp
                     <div class="info-value text-dark">
-                        @if($booking->tour && $booking->tour->starting_price)
-                            {{ $booking->tour->formattedPrice(max(1, $booking->adults_count)) }} {{ $booking->tour->currency ?? 'BDT' }}
+                        @if($voucherTotal !== '')
+                            {{ $voucherTotal }} {{ $booking->resolvedCurrency() }}
+                            @if($booking->children_count > 0)
+                                <div class="text-muted fw-normal" style="font-size: 11px;">Adults base estimate; child pricing confirmed by advisor</div>
+                            @endif
                         @else
                             Custom Quote
                         @endif

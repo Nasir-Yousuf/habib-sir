@@ -9,9 +9,23 @@ use Illuminate\Http\Request;
 
 class ServiceController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $services = Service::orderBy('sort_order')->paginate(20);
+        $query = Service::query();
+
+        if ($request->filled('search')) {
+            $s = trim((string) $request->search);
+            $query->where(function ($q) use ($s) {
+                $q->where('title', 'like', "%{$s}%")
+                  ->orWhere('tagline', 'like', "%{$s}%");
+            });
+        }
+
+        if ($request->filled('is_active')) {
+            $query->where('is_active', $request->boolean('is_active'));
+        }
+
+        $services = $query->orderBy('sort_order')->paginate(20)->withQueryString();
         return view('pages.admin.services.index', compact('services'));
     }
 
@@ -19,6 +33,7 @@ class ServiceController extends Controller
     {
         $validated = $request->validate([
             'title' => 'required|string|max:150',
+            'slug' => 'nullable|string|max:180',
             'icon' => 'nullable|string|max:100',
             'tagline' => 'nullable|string|max:255',
             'description' => 'nullable|string',
@@ -27,7 +42,9 @@ class ServiceController extends Controller
             'is_active' => 'boolean',
         ]);
 
-        $validated['slug'] = SiteCacheService::uniqueSlug(Service::class, $validated['title']);
+        $validated['slug'] = !empty($validated['slug'])
+            ? SiteCacheService::uniqueSlug(Service::class, $validated['slug'])
+            : SiteCacheService::uniqueSlug(Service::class, $validated['title']);
         $validated['icon'] = $validated['icon'] ?: 'fas fa-concierge-bell';
         $validated['highlights'] = $this->parseLines($request->input('highlights_text'));
         $validated['sort_order'] = $validated['sort_order'] ?? 0;
@@ -46,6 +63,7 @@ class ServiceController extends Controller
 
         $validated = $request->validate([
             'title' => 'required|string|max:150',
+            'slug' => 'nullable|string|max:180',
             'icon' => 'nullable|string|max:100',
             'tagline' => 'nullable|string|max:255',
             'description' => 'nullable|string',
@@ -54,7 +72,10 @@ class ServiceController extends Controller
             'is_active' => 'boolean',
         ]);
 
-        $validated['slug'] = SiteCacheService::uniqueSlug(Service::class, $validated['title'], $service->id);
+        $submittedSlug = trim((string) ($validated['slug'] ?? ''));
+        $validated['slug'] = ($submittedSlug !== '' && $submittedSlug !== $service->slug)
+            ? SiteCacheService::uniqueSlug(Service::class, $submittedSlug, $service->id)
+            : $service->slug;
         $validated['icon'] = $validated['icon'] ?: 'fas fa-concierge-bell';
         $validated['highlights'] = $this->parseLines($request->input('highlights_text'));
         $validated['sort_order'] = $validated['sort_order'] ?? 0;

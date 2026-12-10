@@ -1,7 +1,8 @@
 @extends('layouts.public')
 
-@section('title', 'About Us | Bangladesh & Japan Joint Venture | Bongo Tanbo Travels')
-@section('meta_description', 'Discover Bongo Tanbo Travels: our Bangladesh-Japan partnership, government registered accreditation, and dedication to unforgettable travel.')
+@section('title', 'About Us | Bangladesh & Japan Joint Venture | ' . ($siteSettings['company_name'] ?? 'Bongo Tanbo Travels'))
+@section('meta_description', 'Discover ' . ($siteSettings['company_name'] ?? 'Bongo Tanbo Travels') . ': our Bangladesh-Japan partnership, government registered accreditation, and dedication to unforgettable travel.')
+@section('canonical_url', route('about'))
 
 @section('content')
 @php

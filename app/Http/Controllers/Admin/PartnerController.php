@@ -9,9 +9,23 @@ use Illuminate\Http\Request;
 
 class PartnerController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $partners = Partner::orderBy('sort_order')->latest()->paginate(20);
+        $query = Partner::query();
+
+        if ($request->filled('search')) {
+            $s = trim((string) $request->search);
+            $query->where(function ($q) use ($s) {
+                $q->where('name', 'like', "%{$s}%")
+                  ->orWhere('role', 'like', "%{$s}%");
+            });
+        }
+
+        if ($request->filled('is_active')) {
+            $query->where('is_active', $request->boolean('is_active'));
+        }
+
+        $partners = $query->orderBy('sort_order')->latest()->paginate(20)->withQueryString();
         return view('pages.admin.partners.index', compact('partners'));
     }
 
@@ -129,9 +143,13 @@ class PartnerController extends Controller
             if ($line === '') {
                 continue;
             }
-            $parts = explode('|', $line, 2);
+            $parts = explode('|', $line, 3);
+            $icon = trim($parts[2] ?? '');
+            if (! preg_match('/^fa[srb]?\s+fa-[a-z0-9-]+$/i', $icon)) {
+                $icon = 'fas fa-briefcase';
+            }
             $roles[] = [
-                'icon' => 'fas fa-briefcase',
+                'icon' => $icon,
                 'title' => trim($parts[0]),
                 'org' => trim($parts[1] ?? ''),
             ];

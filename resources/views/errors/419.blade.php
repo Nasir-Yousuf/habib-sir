@@ -1,6 +1,6 @@
 @extends('layouts.public')
 
-@section('title', 'Session Expired (419) | Bongo Tanbo Travels')
+@section('title', 'Session Expired (419) | ' . ($siteSettings['company_name'] ?? 'Bongo Tanbo Travels'))
 
 @section('content')
 <section class="py-5 my-5 text-center">

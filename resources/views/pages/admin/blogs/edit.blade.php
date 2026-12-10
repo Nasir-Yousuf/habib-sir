@@ -10,12 +10,17 @@
         @method('PUT')
 
         <div class="row g-4">
-            <div class="col-md-8">
+            <div class="col-md-5">
                 <label class="form-label fs-7 fw-bold text-muted">Article Title *</label>
                 <input type="text" name="title" class="form-control rounded-3" required value="{{ old('title', $blog->title) }}">
             </div>
 
             <div class="col-md-4">
+                <label class="form-label fs-7 fw-bold text-muted">URL Slug</label>
+                <input type="text" name="slug" class="form-control rounded-3 font-monospace" value="{{ old('slug', $blog->slug) }}">
+            </div>
+
+            <div class="col-md-3">
                 <label class="form-label fs-7 fw-bold text-muted">Category *</label>
                 <input type="text" name="category" class="form-control rounded-3" required value="{{ old('category', $blog->category) }}">
             </div>

@@ -12,6 +12,7 @@ class SiteSettingSeeder extends Seeder
         $defaults = [
             'company_name' => 'Bongo Tanbo Travels',
             'company_tagline' => 'A Bridge of Warm Hospitality & Precision',
+            'preloader_short_name' => 'Bongotanbo',
             'btb_license_id' => 'Nzc',
             'btb_verify_url' => 'https://btbregistration.gov.bd/to-company-info/Nzc/bongo-tanbo-travels',
             'experience_years' => '12',

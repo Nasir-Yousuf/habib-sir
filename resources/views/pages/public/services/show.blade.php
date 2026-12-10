@@ -30,7 +30,7 @@
                             <i class="{{ $service['icon'] }}"></i>
                         </div>
                         <div>
-                            <span class="text-uppercase fw-bold small" style="color: var(--theme-color); letter-spacing: 0.8px;">Bongo Tanbo Service</span>
+                            <span class="text-uppercase fw-bold small" style="color: var(--theme-color); letter-spacing: 0.8px;">{{ $siteSettings['company_name'] ?? 'Bongo Tanbo Travels' }} Service</span>
                             <h2 class="h3 fw-bold mb-0">{{ $service['title'] }}</h2>
                         </div>
                     </div>

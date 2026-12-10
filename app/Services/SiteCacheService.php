@@ -2,9 +2,11 @@
 
 namespace App\Services;
 
+use App\Models\Tour;
 use Closure;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -44,7 +46,7 @@ class SiteCacheService
         }
     }
 
-    public static function forgetDestination(string $slug, ?string $oldSlug = null): void
+    public static function forgetDestination(string $slug, ?string $oldSlug = null, ?int $destinationId = null): void
     {
         Cache::forget(self::ALL_DESTINATIONS);
         Cache::forget(self::DESTINATIONS_WITH_COUNT);
@@ -59,14 +61,37 @@ class SiteCacheService
         if ($oldSlug && $oldSlug !== $slug) {
             Cache::forget("destination_detail_{$oldSlug}");
         }
+
+        self::forgetTourDetailsForColumn('destination_id', $destinationId);
     }
 
-    public static function forgetCategories(): void
+    public static function forgetCategories(?int $categoryId = null): void
     {
         Cache::forget(self::ALL_CATEGORIES);
         Cache::forget(self::HOME_FEATURED_TOURS);
         Cache::forget(self::SITEMAP_XML);
         Cache::forget(self::TRAVEL_AI_SITE_CONTEXT);
+
+        self::forgetTourDetailsForColumn('category_id', $categoryId);
+    }
+
+    private static function forgetTourDetailsForColumn(string $column, ?int $id = null): void
+    {
+        try {
+            if (! Schema::hasTable('tours')) {
+                return;
+            }
+
+            $slugs = Tour::query()
+                ->when($id !== null, fn ($q) => $q->where($column, $id))
+                ->pluck('slug');
+
+            foreach ($slugs as $tourSlug) {
+                Cache::forget("tour_detail_{$tourSlug}");
+            }
+        } catch (\Throwable) {
+            // Safe no-op during early migrations
+        }
     }
 
     public static function forgetBlogs(): void
@@ -182,11 +207,28 @@ class SiteCacheService
     }
 
     /**
+     * Normalize a phone number for wa.me links (auto-prefixing local Bangladesh 01... numbers with 88).
+     */
+    public static function formatWhatsAppNumber(?string $phone, string $fallback = '8801577509112'): string
+    {
+        $digits = preg_replace('/[^0-9]/', '', (string) $phone);
+        if ($digits === '') {
+            return $fallback;
+        }
+
+        if (str_starts_with($digits, '01') && strlen($digits) === 11) {
+            return '88' . $digits;
+        }
+
+        return $digits;
+    }
+
+    /**
      * Resolve the disk used for admin-uploaded public media assets.
      */
     public static function mediaDisk(): string
     {
-        return (string) config('filesystems.media_disk', 'public');
+        return trim((string) config('filesystems.media_disk', 'public')) ?: 'public';
     }
 
     /**

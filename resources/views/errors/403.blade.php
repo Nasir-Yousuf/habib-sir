@@ -1,6 +1,6 @@
 @extends('layouts.public')
 
-@section('title', 'Access Denied (403) | Bongo Tanbo Travels')
+@section('title', 'Access Denied (403) | ' . ($siteSettings['company_name'] ?? 'Bongo Tanbo Travels'))
 
 @section('content')
 <section class="py-5 my-5 text-center">

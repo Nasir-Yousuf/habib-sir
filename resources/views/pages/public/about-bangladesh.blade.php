@@ -89,7 +89,13 @@
         ['value' => '120 km+', 'label' => 'Longest Sea Beach'],
         ['value' => '6', 'label' => 'Unique Seasons'],
         ['value' => '700+', 'label' => 'Rivers'],
-        ['value' => '2', 'label' => 'UNESCO Heritage Sites'],
+        ['value' => '3', 'label' => 'UNESCO Heritage Sites'],
+    ];
+    $bdFactCards = !empty($bdContent['fact_cards']) ? $bdContent['fact_cards'] : [
+        ['icon' => 'fas fa-globe-asia', 'title' => 'South Asian Heartland', 'desc' => 'Located at the Bay of Bengal delta, bordering India and Myanmar ({bd_area}).'],
+        ['icon' => 'fas fa-water', 'title' => '700+ Rivers', 'desc' => 'One of the world\'s most river-dense and water-rich nations, anchored by the Padma, Meghna, and Jamuna.'],
+        ['icon' => 'fas fa-calendar-alt', 'title' => 'Six Seasons', 'desc' => 'A rare six-season climate cycle experienced nowhere else on Earth, shaping harvests and festivals.'],
+        ['icon' => 'fas fa-star', 'title' => 'UNESCO World Heritage', 'desc' => 'The Sundarbans mangrove forest, the Mosque City of Bagerhat, and Somapura Mahavihara at Paharpur.'],
     ];
     $bdArch = !empty($bdContent['archaeology']) ? $bdContent['archaeology'] : [
         ['badge' => 'UNESCO World Heritage', 'title' => 'Somapura Mahavihara — Paharpur', 'icon' => 'fas fa-university', 'desc' => 'One of the largest Buddhist monasteries south of the Himalayas, dating to the 8th century CE. Renowned for intricate terracotta artwork and architectural brilliance.'],
@@ -173,34 +179,18 @@
 
             <div class="col-lg-6">
                 <div class="row g-3">
-                    <div class="col-sm-6">
-                        <div class="bd-fact-card p-4 shadow-sm bg-white h-100">
-                            <div class="bd-icon-circle mb-3"><i class="fas fa-globe-asia"></i></div>
-                            <h3 class="h5 fw-bold mb-1">South Asian Heartland</h3>
-                            <p class="text-muted small mb-0">Located at the Bay of Bengal delta, bordering India and Myanmar ({{ $siteSettings['bd_area'] ?? '147,570 km²' }}).</p>
+                    @foreach($bdFactCards as $fCard)
+                        @php
+                            $fDesc = str_replace('{bd_area}', $siteSettings['bd_area'] ?? '147,570 km²', $fCard['desc'] ?? '');
+                        @endphp
+                        <div class="col-sm-6">
+                            <div class="bd-fact-card p-4 shadow-sm bg-white h-100">
+                                <div class="bd-icon-circle mb-3"><i class="{{ $fCard['icon'] ?? 'fas fa-star' }}"></i></div>
+                                <h3 class="h5 fw-bold mb-1">{{ $fCard['title'] ?? '' }}</h3>
+                                <p class="text-muted small mb-0">{{ $fDesc }}</p>
+                            </div>
                         </div>
-                    </div>
-                    <div class="col-sm-6">
-                        <div class="bd-fact-card p-4 shadow-sm bg-white h-100">
-                            <div class="bd-icon-circle mb-3"><i class="fas fa-water"></i></div>
-                            <h3 class="h5 fw-bold mb-1">700+ Rivers</h3>
-                            <p class="text-muted small mb-0">One of the world's most river-dense and water-rich nations, anchored by the Padma, Meghna, and Jamuna.</p>
-                        </div>
-                    </div>
-                    <div class="col-sm-6">
-                        <div class="bd-fact-card p-4 shadow-sm bg-white h-100">
-                            <div class="bd-icon-circle mb-3"><i class="fas fa-calendar-alt"></i></div>
-                            <h3 class="h5 fw-bold mb-1">Six Seasons</h3>
-                            <p class="text-muted small mb-0">A rare six-season climate cycle experienced nowhere else on Earth, shaping harvests and festivals.</p>
-                        </div>
-                    </div>
-                    <div class="col-sm-6">
-                        <div class="bd-fact-card p-4 shadow-sm bg-white h-100">
-                            <div class="bd-icon-circle mb-3"><i class="fas fa-star"></i></div>
-                            <h3 class="h5 fw-bold mb-1">UNESCO World Heritage</h3>
-                            <p class="text-muted small mb-0">The Sundarbans mangrove forest, the Mosque City of Bagerhat, and Somapura Mahavihara at Paharpur.</p>
-                        </div>
-                    </div>
+                    @endforeach
                 </div>
             </div>
         </div>

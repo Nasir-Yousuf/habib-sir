@@ -19,6 +19,36 @@
 
 <section class="section-padding bg-light">
     <div class="container">
+        <div class="card border-0 shadow-sm rounded-4 p-3 p-md-4 mb-4 bg-white">
+            <div class="row g-3 align-items-center justify-content-between">
+                <div class="col-lg-8">
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="{{ route('blog.index', array_filter(['search' => request('search')])) }}"
+                           class="btn btn-sm rounded-pill px-3 fw-semibold {{ !request('category') ? 'btn-success' : 'btn-outline-success' }}">
+                            All Stories
+                        </a>
+                        @foreach(($blogCategories ?? collect()) as $catName)
+                            <a href="{{ route('blog.index', array_filter(['category' => $catName, 'search' => request('search')])) }}"
+                               class="btn btn-sm rounded-pill px-3 fw-semibold {{ request('category') === $catName ? 'btn-success' : 'btn-outline-success' }}">
+                                {{ $catName }}
+                            </a>
+                        @endforeach
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <form action="{{ route('blog.index') }}" method="GET" class="d-flex gap-2">
+                        @if(request('category'))
+                            <input type="hidden" name="category" value="{{ request('category') }}">
+                        @endif
+                        <input type="text" name="search" class="form-control form-control-sm rounded-pill px-3" placeholder="Search articles..." value="{{ request('search') }}">
+                        <button type="submit" class="btn btn-sm btn-success rounded-pill px-3">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
         <div class="row g-4">
             @forelse($blogs as $post)
                 <div class="col-md-6 col-lg-4">

@@ -1,7 +1,24 @@
 @extends('layouts.public')
 
-@section('title', 'Tour Packages & Curated Itineraries | Bongo Tanbo Travels')
-@section('meta_description', 'Browse our wide range of inbound, outbound, cultural, trekking, and heritage tour packages across Bangladesh and Japan.')
+@php
+    $brandName = $siteSettings['company_name'] ?? 'Bongo Tanbo Travels';
+    if (!empty($activeCategory)) {
+        $seoTitle = $activeCategory->name . ' | Tour Packages | ' . $brandName;
+        $seoDesc = $activeCategory->description ?: ('Explore curated ' . $activeCategory->name . ' across Bangladesh and Japan with ' . $brandName . '.');
+        $seoCanonical = route('tours.index', ['category' => $activeCategory->slug]);
+    } elseif (!empty($activeDestination)) {
+        $seoTitle = $activeDestination->name . ' Tours & Packages | ' . $brandName;
+        $seoDesc = $activeDestination->description ? Str::limit(strip_tags($activeDestination->description), 155) : ('Discover ' . $activeDestination->name . ' tour packages with ' . $brandName . '.');
+        $seoCanonical = route('tours.index', ['destination' => $activeDestination->slug]);
+    } else {
+        $seoTitle = 'Tour Packages & Curated Itineraries | ' . $brandName;
+        $seoDesc = 'Browse our wide range of inbound, outbound, cultural, trekking, and heritage tour packages across Bangladesh and Japan.';
+        $seoCanonical = route('tours.index');
+    }
+@endphp
+@section('title', $seoTitle)
+@section('meta_description', $seoDesc)
+@section('canonical_url', $seoCanonical)
 
 @section('content')
 <!-- Page Banner -->
@@ -71,11 +88,10 @@
                     <label class="form-label fs-7 fw-bold text-muted">Duration</label>
                     <select name="duration" class="form-select shadow-none">
                         <option value="">Any Duration</option>
-                        <option value="3-days" {{ request('duration') == '3-days' ? 'selected' : '' }}>Up to 3 Days</option>
-                        <option value="5-days" {{ request('duration') == '5-days' ? 'selected' : '' }}>5 Days</option>
-                        <option value="7-days" {{ request('duration') == '7-days' ? 'selected' : '' }}>7 Days</option>
-                        <option value="8-days" {{ request('duration') == '8-days' ? 'selected' : '' }}>8 Days</option>
-                        <option value="10-days" {{ request('duration') == '10-days' ? 'selected' : '' }}>10 Days</option>
+                        <option value="1-3-days" {{ in_array(request('duration'), ['1-3-days', '3-days'], true) ? 'selected' : '' }}>1–3 Days</option>
+                        <option value="4-6-days" {{ in_array(request('duration'), ['4-6-days', '5-days'], true) ? 'selected' : '' }}>4–6 Days</option>
+                        <option value="7-9-days" {{ in_array(request('duration'), ['7-9-days', '7-days', '8-days'], true) ? 'selected' : '' }}>7–9 Days</option>
+                        <option value="10-11-days" {{ in_array(request('duration'), ['10-11-days', '10-days'], true) ? 'selected' : '' }}>10–11 Days</option>
                         <option value="12-days" {{ request('duration') == '12-days' ? 'selected' : '' }}>12+ Days</option>
                     </select>
                 </div>

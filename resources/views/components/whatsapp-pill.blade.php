@@ -1,9 +1,10 @@
 @php
+    $companyName = $siteSettings['company_name'] ?? 'Bongo Tanbo Travels';
     $defaultMessage = isset($tour) && $tour
-        ? "Hello Bongo Tanbo Travels! I have an inquiry about the {$tour->title} tour package."
-        : "Hello Bongo Tanbo Travels! I would like to inquire about booking a tour package.";
+        ? "Hello {$companyName}! I have an inquiry about the {$tour->title} tour package."
+        : "Hello {$companyName}! I would like to inquire about booking a tour package.";
     $whatsappNumber = $siteSettings['bd_whatsapp_number'] ?? '+8801577509112';
-    $whatsappLink = "https://wa.me/" . preg_replace('/[^0-9]/', '', $whatsappNumber) . "?text=" . urlencode($defaultMessage);
+    $whatsappLink = "https://wa.me/" . \App\Services\SiteCacheService::formatWhatsAppNumber($whatsappNumber) . "?text=" . urlencode($defaultMessage);
 @endphp
 
 <!-- Floating WhatsApp Pill Button -->

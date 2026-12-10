@@ -109,31 +109,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
   if (heroCarouselElement && typeof bootstrap !== "undefined") {
     // Initialize Bootstrap 5 Carousel
-    const heroCarousel = new bootstrap.Carousel(heroCarouselElement, {
+    new bootstrap.Carousel(heroCarouselElement, {
       interval: 6000, // 6 seconds per slide
       pause: "hover", // Pauses autoplay when mouse hovers over slide
       ride: "carousel", // Autoplays on page load
       touch: true, // Enables swipe on touch-screen devices
       wrap: true, // Loops continuously
     });
-
-    // Custom Previous Button
-    const heroPrevBtn = document.getElementById("heroPrevBtn");
-    if (heroPrevBtn) {
-      heroPrevBtn.addEventListener("click", function (e) {
-        e.preventDefault();
-        heroCarousel.prev();
-      });
-    }
-
-    // Custom Next Button
-    const heroNextBtn = document.getElementById("heroNextBtn");
-    if (heroNextBtn) {
-      heroNextBtn.addEventListener("click", function (e) {
-        e.preventDefault();
-        heroCarousel.next();
-      });
-    }
 
     // Re-trigger heading animation on each slide change
     heroCarouselElement.addEventListener("slide.bs.carousel", function (event) {
@@ -567,21 +549,37 @@ document.addEventListener("DOMContentLoaded", function () {
   const cursorToggle = document.getElementById("cursor-effect-toggle");
   if (planeSvg && cursorToggle) {
     let smokePool = [];
+    let rafId = null;
     let isEnabled = localStorage.getItem("plane_cursor_enabled") === "true";
     cursorToggle.checked = isEnabled;
     planeSvg.style.display = isEnabled ? "block" : "none";
+
+    const startPlaneLoop = () => {
+      if (!rafId) {
+        rafId = requestAnimationFrame(loop);
+      }
+    };
+
+    const stopPlaneLoop = () => {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    };
 
     cursorToggle.addEventListener("change", function () {
       isEnabled = this.checked;
       localStorage.setItem("plane_cursor_enabled", isEnabled);
       if (isEnabled) {
         planeSvg.style.display = "block";
+        startPlaneLoop();
       } else {
         planeSvg.style.display = "none";
         smokePool.forEach((p) => {
           if (p.el) p.el.remove();
         });
         smokePool = [];
+        stopPlaneLoop();
       }
     });
 
@@ -695,10 +693,16 @@ document.addEventListener("DOMContentLoaded", function () {
       }
 
       updateSmoke();
-      requestAnimationFrame(loop);
+      if (isEnabled || smokePool.length > 0) {
+        rafId = requestAnimationFrame(loop);
+      } else {
+        rafId = null;
+      }
     }
 
-    loop();
+    if (isEnabled) {
+      startPlaneLoop();
+    }
   }
 
   /* ==========================================================================
@@ -726,9 +730,13 @@ document.addEventListener("DOMContentLoaded", function () {
     let chatHistory = [];
     let isSending = false;
 
+    const defaultStatusLabel =
+      (chatStatusText && chatStatusText.textContent.trim()) ||
+      (chatWindow.dataset.brand ? `${chatWindow.dataset.brand} Guide` : "Travel AI Guide");
+
     const setTypingStatus = (typing) => {
       if (chatStatusText) {
-        chatStatusText.textContent = typing ? "typing..." : "Bongo Tanbo Guide";
+        chatStatusText.textContent = typing ? "typing..." : defaultStatusLabel;
       }
       if (chatSubtitle) {
         chatSubtitle.classList.toggle("is-typing", typing);
@@ -743,17 +751,31 @@ document.addEventListener("DOMContentLoaded", function () {
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
 
+    const buildChatAnchor = (url, label) => {
+      const isExternal = /^https?:\/\//i.test(url);
+      const extraAttrs = isExternal ? ' target="_blank" rel="noopener noreferrer"' : "";
+      return `<a href="${url}"${extraAttrs}>${label}</a>`;
+    };
+
     const formatAiText = (rawText) => {
+      const anchors = [];
       let safe = escapeHtml(rawText);
       safe = safe.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
       safe = safe.replace(
         /\[([^\]]+)\]\((https?:\/\/[^\s)]+|\/[a-zA-Z0-9\-_\/]+)\)/g,
-        '<a href="$2">$1</a>'
+        (_, label, url) => {
+          const token = `__AI_LINK_${anchors.length}__`;
+          anchors.push(buildChatAnchor(url, label));
+          return token;
+        }
       );
       safe = safe.replace(
         /(^|[\s(>])((?:https?:\/\/[^\s<)]+|\/(?:tours|destinations|blog|archive|services|about|about-bangladesh|about-japan|about-partners|tailor-made-package|tourist-attractions|gallery|contact|faq|my-bookings)(?:\/[a-zA-Z0-9\-_]+)*))/g,
-        (match, prefix, url) => `${prefix}<a href="${url}">${url}</a>`
+        (_, prefix, url) => `${prefix}${buildChatAnchor(url, url)}`
       );
+      anchors.forEach((html, idx) => {
+        safe = safe.replace(`__AI_LINK_${idx}__`, html);
+      });
       return safe.replace(/\n/g, "<br>");
     };
 
@@ -802,10 +824,10 @@ document.addEventListener("DOMContentLoaded", function () {
             const data = await res.json();
             if (data && Array.isArray(data.messages) && data.messages.length > 0) {
               renderHistoryMessages(data.messages);
-              return;
             }
           }
         } catch (_) {}
+        return;
       }
 
       try {
@@ -928,17 +950,15 @@ document.addEventListener("DOMContentLoaded", function () {
         try {
           sessionStorage.removeItem(STORAGE_KEY);
         } catch (_) {}
-        if (isAuthenticated) {
-          try {
-            await fetch(clearUrl, {
-              method: "DELETE",
-              headers: {
-                Accept: "application/json",
-                "X-CSRF-TOKEN": csrfToken,
-              },
-            });
-          } catch (_) {}
-        }
+        try {
+          await fetch(clearUrl, {
+            method: "DELETE",
+            headers: {
+              Accept: "application/json",
+              "X-CSRF-TOKEN": csrfToken,
+            },
+          });
+        } catch (_) {}
         chatBody.querySelectorAll(".ai-msg:not(:first-child), .user-msg").forEach((el) => el.remove());
         if (quickPromptsBox) quickPromptsBox.style.display = "flex";
       });
@@ -1006,14 +1026,51 @@ document.addEventListener("DOMContentLoaded", function () {
     opt.addEventListener("click", (e) => {
       e.preventDefault();
       const targetLang = opt.getAttribute("data-lang") || "en";
+      const hostname = window.location.hostname;
+      const hostParts = hostname.split(".");
+      const isIp = /^\d+(?:\.\d+){3}$/.test(hostname);
+      const rootDomain = !isIp && hostParts.length > 2 ? hostParts.slice(-2).join(".") : "";
       if (targetLang === "en") {
         document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
-        document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=" + window.location.hostname + ";";
+        document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=" + hostname + ";";
+        document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=." + hostname + ";";
+        if (rootDomain) {
+          document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=" + rootDomain + ";";
+          document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=." + rootDomain + ";";
+        }
       } else {
         document.cookie = "googtrans=/en/" + targetLang + "; path=/;";
-        document.cookie = "googtrans=/en/" + targetLang + "; path=/; domain=" + window.location.hostname + ";";
+        document.cookie = "googtrans=/en/" + targetLang + "; path=/; domain=" + hostname + ";";
       }
       window.location.reload();
+    });
+  });
+
+  /* ==========================================================================
+     13. DOUBLE-SUBMIT PROTECTION FOR PUBLIC FORMS
+     ========================================================================== */
+  document.querySelectorAll('form[data-submit-guard="true"]').forEach((form) => {
+    form.addEventListener("submit", function (e) {
+      if (form.dataset.submitting === "1") {
+        e.preventDefault();
+        return;
+      }
+      if (typeof form.checkValidity === "function" && !form.checkValidity()) {
+        return;
+      }
+      form.dataset.submitting = "1";
+      form.querySelectorAll('button[type="submit"], input[type="submit"]').forEach((btn) => {
+        btn.disabled = true;
+      });
+    });
+  });
+
+  window.addEventListener("pageshow", () => {
+    document.querySelectorAll('form[data-submit-guard="true"]').forEach((form) => {
+      delete form.dataset.submitting;
+      form.querySelectorAll('button[type="submit"], input[type="submit"]').forEach((btn) => {
+        btn.disabled = false;
+      });
     });
   });
 });

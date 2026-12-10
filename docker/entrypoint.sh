@@ -16,10 +16,10 @@ chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
 # Create storage symlink
 php artisan storage:link --force || true
 
-# Cache config, routes, views
-php artisan config:cache || true
-php artisan route:cache || true
-php artisan view:cache || true
+# Cache config, routes, views (fail fast if any route/view cannot compile)
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
 
 # Start PHP-FPM in background
 php-fpm -D

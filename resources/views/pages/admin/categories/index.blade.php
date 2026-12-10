@@ -5,14 +5,34 @@
 
 @section('content')
 <div class="card border-0 shadow-sm rounded-4 p-3 p-md-4 bg-white mb-4">
-    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-3">
-        <div>
-            <h5 class="fw-bold mb-1">Tour Categories</h5>
-            <p class="text-muted small mb-0">Manage tour classification taxonomy, badges, and sort ordering.</p>
+    <div class="row g-3 align-items-center">
+        <div class="col-12 col-lg-8">
+            <form action="{{ route('admin.categories.index') }}" method="GET" class="row g-2 align-items-center">
+                <div class="col-12 col-sm-5">
+                    <div class="input-group input-group-sm">
+                        <input type="text" name="search" class="form-control" placeholder="Search categories..." value="{{ request('search') }}">
+                        <button type="submit" class="btn btn-outline-secondary" aria-label="Search"><i class="fas fa-search"></i></button>
+                    </div>
+                </div>
+                <div class="col-8 col-sm-4">
+                    <select name="is_active" class="form-select form-select-sm" onchange="this.form.submit()">
+                        <option value="">All Statuses</option>
+                        <option value="1" {{ request('is_active') === '1' ? 'selected' : '' }}>Active</option>
+                        <option value="0" {{ request('is_active') === '0' ? 'selected' : '' }}>Inactive</option>
+                    </select>
+                </div>
+                @if(request()->anyFilled(['search', 'is_active']))
+                    <div class="col-4 col-sm-3">
+                        <a href="{{ route('admin.categories.index') }}" class="btn btn-sm btn-outline-danger w-100 btn-touch">Reset</a>
+                    </div>
+                @endif
+            </form>
         </div>
-        <button type="button" class="btn btn-success rounded-pill px-4 w-100 w-sm-auto btn-touch" data-bs-toggle="modal" data-bs-target="#addCatModal">
-            <i class="fas fa-plus me-1"></i> Add Category
-        </button>
+        <div class="col-12 col-lg-4 text-lg-end">
+            <button type="button" class="btn btn-success rounded-pill px-4 w-100 w-lg-auto btn-touch" data-bs-toggle="modal" data-bs-target="#addCatModal">
+                <i class="fas fa-plus me-1"></i> Add Category
+            </button>
+        </div>
     </div>
 </div>
 
@@ -157,6 +177,7 @@
         <div class="modal-content border-0 shadow-lg rounded-4">
             <form action="{{ route('admin.categories.store') }}" method="POST" enctype="multipart/form-data">
                 @csrf
+                <input type="hidden" name="_modal_target" value="addCatModal">
                 <div class="modal-header border-bottom p-4">
                     <h5 class="modal-title fw-bold" id="addCatModalLabel">Add New Category</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -164,7 +185,7 @@
                 <div class="modal-body p-4">
                     <div class="mb-3">
                         <label class="form-label small fw-bold text-muted">Category Name *</label>
-                        <input type="text" name="name" class="form-control rounded-3" placeholder="e.g. Wildlife Safari" required>
+                        <input type="text" name="name" class="form-control rounded-3" placeholder="e.g. Wildlife Safari" value="{{ old('name') }}" required>
                     </div>
                     <div class="mb-3">
                         <label class="form-label small fw-bold text-muted">Upload Icon Image</label>

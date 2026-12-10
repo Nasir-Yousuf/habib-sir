@@ -1,5 +1,5 @@
 @if(session('success'))
-    <div class="alert alert-success alert-dismissible fade show shadow-sm mb-4 mx-auto container" role="alert" style="max-width: 1100px; border-left: 5px solid #809e40; background-color: #f1f7f1; color: #173e2b;">
+    <div class="alert alert-success alert-dismissible fade show shadow-sm mb-4 mx-auto container" role="alert" style="max-width: 1100px; border-left: 5px solid var(--theme-dark-green, #006a4e); background-color: #f1f7f1; color: #173e2b;">
         <i class="fas fa-check-circle me-2 text-success"></i> {{ session('success') }}
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
     </div>

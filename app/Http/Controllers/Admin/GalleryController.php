@@ -12,9 +12,27 @@ use Illuminate\Support\Str;
 
 class GalleryController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $galleries = Gallery::with(['destination', 'folder'])->orderBy('sort_order')->latest()->paginate(20);
+        $query = Gallery::with(['destination', 'folder']);
+
+        if ($request->filled('search')) {
+            $s = trim((string) $request->search);
+            $query->where(function ($q) use ($s) {
+                $q->where('title', 'like', "%{$s}%")
+                  ->orWhere('tag', 'like', "%{$s}%");
+            });
+        }
+
+        if ($request->filled('folder_id')) {
+            $query->where('folder_id', $request->folder_id);
+        }
+
+        if ($request->filled('destination_id')) {
+            $query->where('destination_id', $request->destination_id);
+        }
+
+        $galleries = $query->orderBy('sort_order')->latest()->paginate(20)->withQueryString();
         $destinations = Destination::orderBy('name')->get();
         $folders = GalleryFolder::orderBy('sort_order')->get();
 
@@ -52,7 +70,9 @@ class GalleryController extends Controller
 
     public function update(Request $request, $id)
     {
-        $gallery = Gallery::findOrFail($id);
+        $gallery = Gallery::with('folder')->findOrFail($id);
+        $previousFolderTitle = $gallery->folder?->title;
+        $hadFolder = $gallery->folder_id !== null;
 
         $validated = $request->validate([
             'title' => 'required|string|max:191',
@@ -69,6 +89,11 @@ class GalleryController extends Controller
             $validated['image_path'] = SiteCacheService::storeMediaFile($request->file('image_file'), 'galleries', 'gal');
         } elseif (empty($validated['image_path'])) {
             $validated['image_path'] = $gallery->image_path;
+        }
+
+        // When explicitly unassigning a photo from a folder, clear matching folder tag so it stays removed
+        if ($hadFolder && empty($validated['folder_id']) && $previousFolderTitle && ($validated['tag'] ?? null) === $previousFolderTitle) {
+            $validated['tag'] = null;
         }
 
         unset($validated['image_file']);

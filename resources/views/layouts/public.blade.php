@@ -33,7 +33,7 @@
     <meta name="twitter:image" content="@yield('meta_image', $siteLogoUrl)">
 
     <!-- Canonical URL -->
-    <link rel="canonical" href="{{ url()->current() }}">
+    <link rel="canonical" href="@yield('canonical_url', url()->current())">
 
     <!-- Favicon -->
     <link rel="shortcut icon" href="{{ $siteLogoUrl }}" type="image/x-icon">
@@ -49,7 +49,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700;800&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;0,900;1,400&family=Outfit:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,400;1,600&family=Prompt:wght@400;600;700;900&family=Seaweed+Script&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&family=Nunito:wght@400;600;700;800&family=Outfit:wght@500;600;700;800&family=Playfair+Display:wght@600;700&family=Prompt:wght@600;700&family=Seaweed+Script&display=swap" rel="stylesheet">
 
     <!-- Custom Brand Stylesheet (Cache-busted) -->
     <link rel="stylesheet" href="{{ asset('css/style.css') }}?v={{ filemtime(public_path('css/style.css')) }}">

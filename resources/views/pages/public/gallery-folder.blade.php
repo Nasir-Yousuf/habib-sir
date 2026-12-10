@@ -45,7 +45,7 @@
                            data-img="{{ asset($photo['image']) }}"
                            data-title="{{ $photo['title'] }}"
                            data-caption="{{ $photo['caption'] }}">
-                            <img src="{{ asset($photo['image']) }}" alt="{{ $photo['title'] }}" class="w-100" style="height: 240px; object-fit: cover;">
+                            <img src="{{ asset($photo['image']) }}" alt="{{ $photo['title'] }}" loading="lazy" decoding="async" class="w-100" style="height: 240px; object-fit: cover;">
                         </a>
                         <div class="card-body p-3">
                             <h5 class="h6 fw-bold mb-1">{{ $photo['title'] }}</h5>
@@ -89,7 +89,8 @@
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.folder-lightbox-trigger').forEach(trigger => {
-        trigger.addEventListener('click', function () {
+        trigger.addEventListener('click', function (e) {
+            e.preventDefault();
             document.getElementById('folderLightboxImage').src = this.dataset.img;
             document.getElementById('folderLightboxTitle').textContent = this.dataset.title || '';
             document.getElementById('folderLightboxCaption').textContent = this.dataset.caption || '';

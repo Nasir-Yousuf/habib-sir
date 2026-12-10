@@ -19,15 +19,19 @@
                 <label class="form-label fs-7 fw-bold text-muted">Tagline</label>
                 <input type="text" name="company_tagline" class="form-control rounded-3" value="{{ old('company_tagline', $settings['company_tagline'] ?? 'A Bridge of Warm Hospitality & Precision') }}">
             </div>
-            <div class="col-md-4">
+            <div class="col-md-3">
                 <label class="form-label fs-7 fw-bold text-muted">Years of Experience</label>
                 <input type="text" name="experience_years" class="form-control rounded-3" value="{{ old('experience_years', $settings['experience_years'] ?? '12') }}">
             </div>
-            <div class="col-md-4">
+            <div class="col-md-3">
+                <label class="form-label fs-7 fw-bold text-muted">Preloader Short Name</label>
+                <input type="text" name="preloader_short_name" class="form-control rounded-3" value="{{ old('preloader_short_name', $settings['preloader_short_name'] ?? 'Bongotanbo') }}">
+            </div>
+            <div class="col-md-3">
                 <label class="form-label fs-7 fw-bold text-muted">BTB License ID</label>
                 <input type="text" name="btb_license_id" class="form-control rounded-3" value="{{ old('btb_license_id', $settings['btb_license_id'] ?? 'Nzc') }}">
             </div>
-            <div class="col-md-4">
+            <div class="col-md-3">
                 <label class="form-label fs-7 fw-bold text-muted">BTB Verification URL</label>
                 <input type="url" name="btb_verify_url" class="form-control rounded-3" value="{{ old('btb_verify_url', $settings['btb_verify_url'] ?? 'https://btbregistration.gov.bd/to-company-info/Nzc/bongo-tanbo-travels') }}">
             </div>
@@ -35,7 +39,11 @@
 
         <h5 class="fw-bold mb-3 text-success"><i class="fas fa-map-marker-alt me-2"></i> Bangladesh Liaison Office (Dhaka)</h5>
         <div class="row g-3 mb-4 pb-4 border-bottom">
-            <div class="col-12">
+            <div class="col-md-4">
+                <label class="form-label fs-7 fw-bold text-muted">City / Label</label>
+                <input type="text" name="bd_office_city" class="form-control rounded-3" value="{{ old('bd_office_city', $settings['bd_office_city'] ?? 'Dhaka, Bangladesh') }}">
+            </div>
+            <div class="col-md-8">
                 <label class="form-label fs-7 fw-bold text-muted">Office Address *</label>
                 <input type="text" name="bd_office_address" class="form-control rounded-3" required value="{{ old('bd_office_address', $settings['bd_office_address'] ?? '') }}">
             </div>
@@ -59,7 +67,11 @@
 
         <h5 class="fw-bold mb-3 text-success"><i class="fas fa-torii-gate me-2"></i> Japan Headquarters (Fukuoka)</h5>
         <div class="row g-3 mb-4 pb-4 border-bottom">
-            <div class="col-12">
+            <div class="col-md-4">
+                <label class="form-label fs-7 fw-bold text-muted">City / Label</label>
+                <input type="text" name="jp_office_city" class="form-control rounded-3" value="{{ old('jp_office_city', $settings['jp_office_city'] ?? 'Fukuoka, Japan') }}">
+            </div>
+            <div class="col-md-8">
                 <label class="form-label fs-7 fw-bold text-muted">Japan Address *</label>
                 <input type="text" name="jp_office_address" class="form-control rounded-3" required value="{{ old('jp_office_address', $settings['jp_office_address'] ?? '') }}">
             </div>
@@ -123,6 +135,7 @@
                 ['key' => 'tailor_made_banner', 'label' => 'Tailor-Made Page Banner', 'default' => 'assets/images/kaptai-lake.webp'],
                 ['key' => 'about_bangladesh_banner', 'label' => 'About Bangladesh Banner', 'default' => 'assets/images/sundorbon.webp'],
                 ['key' => 'about_japan_banner', 'label' => 'About Japan Banner', 'default' => 'assets/images/package-1.webp'],
+                ['key' => 'my_bookings_banner', 'label' => 'My Bookings Banner', 'default' => 'assets/images/kaptai-lake.webp'],
             ] as $media)
                 <div class="col-md-6">
                     <div class="p-3 border rounded-3 bg-light">

@@ -6,12 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\TourStoreRequest;
 use App\Models\Category;
 use App\Models\Destination;
+use App\Models\Division;
 use App\Models\Tour;
 use App\Models\TourImage;
 use App\Models\TourItinerary;
 use App\Services\SiteCacheService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
+use Illuminate\Support\Facades\DB;
 
 class TourController extends Controller
 {
@@ -20,11 +21,21 @@ class TourController extends Controller
         $query = Tour::with(['category', 'destination']);
 
         if ($request->filled('search')) {
-            $query->where('title', 'like', '%' . $request->search . '%');
+            $query->where('title', 'like', '%' . trim((string) $request->search) . '%');
         }
 
         if ($request->filled('category_id')) {
             $query->where('category_id', $request->category_id);
+        }
+
+        if ($request->filled('status')) {
+            if ($request->status === 'active') {
+                $query->where('is_active', true);
+            } elseif ($request->status === 'draft') {
+                $query->where('is_active', false);
+            } elseif ($request->status === 'featured') {
+                $query->where('is_featured', true);
+            }
         }
 
         $tours = $query->latest()->paginate(15)->withQueryString();
@@ -58,10 +69,13 @@ class TourController extends Controller
         $data['is_featured'] = $request->boolean('is_featured');
         $data['is_active'] = $request->boolean('is_active');
 
-        $tour = Tour::create($data);
+        $tour = DB::transaction(function () use ($data, $request): Tour {
+            $tour = Tour::create($data);
+            $this->syncItineraries($tour, $request->input('itineraries', []));
+            $this->storeGalleryFiles($tour, $request->file('gallery_files', []));
 
-        $this->syncItineraries($tour, $request->input('itineraries', []));
-        $this->storeGalleryFiles($tour, $request->file('gallery_files', []));
+            return $tour;
+        });
 
         SiteCacheService::forgetTour($tour->slug, $tour->id);
 
@@ -81,15 +95,25 @@ class TourController extends Controller
     {
         $tour = Tour::findOrFail($id);
         $oldSlug = $tour->slug;
+        $oldImage = $tour->featured_image;
         $data = $request->validated();
 
-        $data['slug'] = !empty($data['slug'])
-            ? SiteCacheService::uniqueSlug(Tour::class, $data['slug'], $tour->id)
-            : SiteCacheService::uniqueSlug(Tour::class, $data['title'], $tour->id);
+        $submittedSlug = trim((string) ($data['slug'] ?? ''));
+        if ($submittedSlug !== '' && $submittedSlug !== $oldSlug) {
+            $data['slug'] = SiteCacheService::uniqueSlug(Tour::class, $submittedSlug, $tour->id);
+        } else {
+            $data['slug'] = $oldSlug;
+        }
 
         if ($request->hasFile('featured_image_file')) {
-            SiteCacheService::deletePublicStorageFile($tour->featured_image);
+            SiteCacheService::deletePublicStorageFile($oldImage);
             $data['featured_image'] = SiteCacheService::storeMediaFile($request->file('featured_image_file'), 'tours', 'tour');
+        } elseif ($request->has('featured_image')) {
+            $submittedImg = trim((string) ($data['featured_image'] ?? ''));
+            $data['featured_image'] = $submittedImg !== '' ? $submittedImg : null;
+            if ($oldImage && $oldImage !== $data['featured_image']) {
+                SiteCacheService::deletePublicStorageFile($oldImage);
+            }
         }
 
         // Always update inclusions/exclusions so clearing lines persists cleanly
@@ -99,16 +123,35 @@ class TourController extends Controller
         $data['is_featured'] = $request->boolean('is_featured');
         $data['is_active'] = $request->boolean('is_active');
 
-        $tour->update($data);
+        DB::transaction(function () use ($tour, $data, $request, $oldSlug): void {
+            $tour->update($data);
 
-        // Always synchronize itineraries so deleting all days clears stale records cleanly
-        $this->syncItineraries($tour, $request->input('itineraries', []));
+            // Always synchronize itineraries so deleting all days clears stale records cleanly
+            $this->syncItineraries($tour, $request->input('itineraries', []));
+            $this->storeGalleryFiles($tour, $request->file('gallery_files', []));
 
-        $this->storeGalleryFiles($tour, $request->file('gallery_files', []));
+            if ($oldSlug !== $tour->slug) {
+                $this->syncDivisionTourSlug($oldSlug, $tour->slug);
+            }
+        });
 
         SiteCacheService::forgetTour($tour->slug, $tour->id, $oldSlug);
 
         return redirect()->route('admin.tours.index')->with('success', 'Tour updated successfully!');
+    }
+
+    private function syncDivisionTourSlug(string $oldSlug, string $newSlug): void
+    {
+        Division::all()->each(function (Division $division) use ($oldSlug, $newSlug): void {
+            $slugs = is_array($division->tour_slugs) ? $division->tour_slugs : [];
+            if (in_array($oldSlug, $slugs, true)) {
+                $updated = array_values(array_unique(array_map(
+                    fn ($s) => $s === $oldSlug ? $newSlug : $s,
+                    $slugs
+                )));
+                $division->update(['tour_slugs' => $updated]);
+            }
+        });
     }
 
     public function destroy($id)

@@ -4,7 +4,7 @@
     $fbUrl = $siteSettings['facebook_url'] ?? 'https://www.facebook.com/profile.php?id=61590056545286';
     $igUrl = $siteSettings['instagram_url'] ?? 'https://www.instagram.com/bongotanbo.1952991';
     $bdWaRaw = $siteSettings['bd_whatsapp_number'] ?? '+8801577509112';
-    $bdWaDigits = preg_replace('/[^0-9]/', '', $bdWaRaw);
+    $bdWaDigits = \App\Services\SiteCacheService::formatWhatsAppNumber($bdWaRaw);
     $bdAddress = $siteSettings['bd_office_address'] ?? 'Nipobon (First Floor) House No. 6 Road No. 8 Sector 11 Uttara, Dhaka 1230.';
     $bdPhone = $siteSettings['bd_phone'] ?? '+88028991482';
     $bdWaDisplay = $siteSettings['bd_whatsapp_display'] ?? '+8801612320995 | +8801577509112';

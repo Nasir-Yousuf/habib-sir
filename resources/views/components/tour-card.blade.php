@@ -21,7 +21,7 @@
                  style="height: 200px; transition: transform 0.4s ease;">
         </a>
         @if($tour->badge_text)
-            <span class="position-absolute top-0 start-0 m-2 px-2 py-1 text-white fw-bold rounded-pill" style="background-color: #809e40; font-size: 11px;">
+            <span class="position-absolute top-0 start-0 m-2 px-2 py-1 text-white fw-bold rounded-pill" style="background-color: var(--theme-color, #d34038); font-size: 11px;">
                 {{ $tour->badge_text }}
             </span>
         @endif

@@ -108,7 +108,7 @@
                                     <div class="fw-bold">{{ $b->customer_name }}</div>
                                     <span class="text-muted">{{ $b->customer_phone }}</span>
                                 </td>
-                                <td>{{ Str::limit($b->destination_interest ?? ($b->tour->title ?? 'Custom Inquiry'), 24) }}</td>
+                                <td>{{ Str::limit($b->resolvedTourTitle(), 24) }}</td>
                                 <td>
                                     <span class="badge px-2 py-1 rounded-pill 
                                         @if($b->status === 'confirmed') badge-confirmed 
@@ -146,7 +146,7 @@
                             </span>
                         </div>
                         <div class="fw-bold text-dark">{{ $b->customer_name }}</div>
-                        <div class="text-muted small mb-2">{{ Str::limit($b->destination_interest ?? ($b->tour->title ?? 'Custom Inquiry'), 45) }}</div>
+                        <div class="text-muted small mb-2">{{ Str::limit($b->resolvedTourTitle(), 45) }}</div>
                         <div class="d-flex justify-content-between align-items-center pt-2 border-top">
                             <a href="tel:{{ $b->customer_phone }}" class="text-success small text-decoration-none fw-semibold">
                                 <i class="fas fa-phone me-1"></i> {{ $b->customer_phone }}

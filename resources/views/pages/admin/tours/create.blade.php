@@ -67,6 +67,8 @@
                     <option value="BDT" {{ old('currency', 'BDT') === 'BDT' ? 'selected' : '' }}>BDT (৳)</option>
                     <option value="USD" {{ old('currency') === 'USD' ? 'selected' : '' }}>USD ($)</option>
                     <option value="JPY" {{ old('currency') === 'JPY' ? 'selected' : '' }}>JPY (¥)</option>
+                    <option value="EUR" {{ old('currency') === 'EUR' ? 'selected' : '' }}>EUR (€)</option>
+                    <option value="GBP" {{ old('currency') === 'GBP' ? 'selected' : '' }}>GBP (£)</option>
                 </select>
             </div>
 

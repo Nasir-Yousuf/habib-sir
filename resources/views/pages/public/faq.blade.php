@@ -25,7 +25,7 @@
         <div class="row justify-content-center">
             <div class="col-lg-9">
                 <div class="accordion shadow-sm rounded-4 overflow-hidden bg-white" id="faqAccordion">
-                    @foreach($faqs as $idx => $item)
+                    @forelse($faqs as $idx => $item)
                         <div class="accordion-item border-0 border-bottom">
                             <h2 class="accordion-header" id="faqHeading{{ $idx }}">
                                 <button class="accordion-button {{ $idx === 0 ? '' : 'collapsed' }} fw-bold py-4 px-4"
@@ -47,7 +47,13 @@
                                 </div>
                             </div>
                         </div>
-                    @endforeach
+                    @empty
+                        <div class="p-5 text-center">
+                            <i class="far fa-question-circle text-muted display-5 mb-3"></i>
+                            <h3 class="h5 fw-bold mb-1">No FAQs Published Yet</h3>
+                            <p class="text-muted mb-0">Have a travel question right now? Use the Contact link below and our specialists will reply shortly.</p>
+                        </div>
+                    @endforelse
                 </div>
 
                 <!-- Still have questions CTA -->

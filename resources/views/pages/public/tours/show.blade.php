@@ -41,7 +41,7 @@
         <div class="row align-items-center">
             <div class="col-lg-8">
                 @if($tour->badge_text)
-                    <span class="badge px-3 py-2 rounded-pill fs-7 fw-bold mb-2 text-white" style="background-color: #809e40;">{{ $tour->badge_text }}</span>
+                    <span class="badge px-3 py-2 rounded-pill fs-7 fw-bold mb-2 text-white" style="background-color: var(--theme-color);">{{ $tour->badge_text }}</span>
                 @endif
                 <h1 class="display-6 fw-bold text-white mb-3">{{ $tour->title }}</h1>
                 <div class="d-flex flex-wrap gap-4 text-white-50 fs-7">
@@ -153,7 +153,7 @@
                                         </li>
                                     @endforeach
                                 @else
-                                    <li class="text-muted">Standard transportation, licensed guide, accommodation, entry tickets.</li>
+                                    <li class="text-muted">Contact our travel advisor for full inclusion details.</li>
                                 @endif
                             </ul>
                         </div>
@@ -167,7 +167,7 @@
                                         </li>
                                     @endforeach
                                 @else
-                                    <li class="text-muted">International flights, personal expenses, alcoholic beverages, travel insurance.</li>
+                                    <li class="text-muted">Contact our travel advisor for exclusion details.</li>
                                 @endif
                             </ul>
                         </div>
@@ -183,10 +183,13 @@
                         <h4 class="fw-bold mb-3 text-dark">Book / Inquire Tour</h4>
                         <p class="text-muted fs-7 mb-3">Submit your preferred dates and our specialist will confirm availability and custom requests.</p>
 
-                        <form action="{{ route('bookings.store') }}" method="POST">
+                        <form action="{{ route('bookings.store') }}" method="POST" data-submit-guard="true">
                             @csrf
                             <input type="hidden" name="tour_id" value="{{ $tour->id }}">
-                            <input type="hidden" name="destination_interest" value="{{ $tour->title }}">
+                            <div class="d-none" aria-hidden="true">
+                                <label for="booking_website">Website</label>
+                                <input type="text" id="booking_website" name="website" tabindex="-1" autocomplete="off">
+                            </div>
 
                             <div class="mb-3">
                                 <label class="form-label fs-7 fw-bold text-muted">Your Full Name *</label>
@@ -206,7 +209,7 @@
                             <div class="row g-2 mb-3">
                                 <div class="col-6">
                                     <label class="form-label fs-7 fw-bold text-muted">Departure Date</label>
-                                    <input type="date" name="departure_date" class="form-control rounded-3" value="{{ old('departure_date', request('departure_date')) }}">
+                                    <input type="date" name="departure_date" min="{{ date('Y-m-d') }}" class="form-control rounded-3" value="{{ old('departure_date', request('departure_date')) }}">
                                 </div>
                                 <div class="col-6">
                                     <label class="form-label fs-7 fw-bold text-muted">Time Slot</label>
@@ -292,7 +295,8 @@
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.tour-gallery-item').forEach(el => {
-        el.addEventListener('click', function () {
+        el.addEventListener('click', function (e) {
+            e.preventDefault();
             document.getElementById('tourLightboxImg').src = this.dataset.img;
             document.getElementById('tourLightboxCaption').textContent = this.dataset.caption || '';
         });

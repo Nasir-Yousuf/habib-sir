@@ -129,11 +129,13 @@ document.addEventListener('DOMContentLoaded', function () {
     buttons.forEach(btn => {
         btn.addEventListener('click', function () {
             buttons.forEach(b => {
-                b.classList.remove('active', 'btn-success');
-                b.classList.add('btn-outline-success');
+                const isDest = (b.dataset.filter || '').startsWith('dest:');
+                b.classList.remove('active', 'btn-success', 'btn-secondary');
+                b.classList.add(isDest ? 'btn-outline-secondary' : 'btn-outline-success');
             });
-            this.classList.add('active', 'btn-success');
-            this.classList.remove('btn-outline-success');
+            const isSelfDest = (this.dataset.filter || '').startsWith('dest:');
+            this.classList.add('active', isSelfDest ? 'btn-secondary' : 'btn-success');
+            this.classList.remove('btn-outline-success', 'btn-outline-secondary');
 
             const filter = this.dataset.filter;
             items.forEach(item => {
@@ -147,7 +149,8 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     document.querySelectorAll('.gallery-lightbox-trigger').forEach(trigger => {
-        trigger.addEventListener('click', function () {
+        trigger.addEventListener('click', function (e) {
+            e.preventDefault();
             document.getElementById('lightboxImage').src = this.dataset.img;
             document.getElementById('lightboxTitle').textContent = this.dataset.title || '';
             document.getElementById('lightboxMeta').textContent = this.dataset.meta || '';

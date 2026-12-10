@@ -20,7 +20,7 @@
 <section class="section-padding bg-light">
     <div class="container">
         <div class="row g-4">
-            @foreach($destinations as $dest)
+            @forelse($destinations as $dest)
                 <div class="col-md-6 col-lg-4">
                     <div class="card border-0 shadow-sm rounded-4 overflow-hidden h-100 bg-white">
                         <div class="position-relative overflow-hidden" style="height: 220px;">
@@ -50,7 +50,18 @@
                         </div>
                     </div>
                 </div>
-            @endforeach
+            @empty
+                <div class="col-12">
+                    <div class="card border-0 shadow-sm rounded-4 p-5 text-center bg-white">
+                        <i class="fas fa-map-marked-alt text-muted display-5 mb-3"></i>
+                        <h3 class="h5 fw-bold mb-1">No Destinations Available Right Now</h3>
+                        <p class="text-muted mb-3">Destinations across Bangladesh and Japan will be published soon.</p>
+                        <div>
+                            <a href="{{ route('tailor-made') }}" class="theme-btn">Request Custom Itinerary</a>
+                        </div>
+                    </div>
+                </div>
+            @endforelse
         </div>
     </div>
 </section>

@@ -90,6 +90,27 @@
         <changefreq>monthly</changefreq>
         <priority>0.7</priority>
     </url>
+    <url>
+        <loc>{{ url('/privacy-policies') }}</loc>
+        <lastmod>{{ date('Y-m-d') }}</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.4</priority>
+    </url>
+    <url>
+        <loc>{{ url('/terms-and-conditions') }}</loc>
+        <lastmod>{{ date('Y-m-d') }}</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.4</priority>
+    </url>
+
+    @foreach(($folders ?? []) as $folder)
+        <url>
+            <loc>{{ route('gallery.folder', $folder->id) }}</loc>
+            <lastmod>{{ $folder->updated_at->format('Y-m-d') }}</lastmod>
+            <changefreq>monthly</changefreq>
+            <priority>0.6</priority>
+        </url>
+    @endforeach
 
     @foreach($tours as $tour)
         <url>

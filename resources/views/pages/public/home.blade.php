@@ -96,12 +96,21 @@
                                 <div class="col-lg-10">
                                     <div class="hero-content">
                                         <span class="hero-badge">{{ $dest->tagline ?? $dest->country }}</span>
-                                        <h1 class="hero-title">
-                                            <span class="shape-text">{{ $firstWord }}</span>
-                                            @if($restWords !== '')
-                                                <span>{{ $restWords }}</span>
-                                            @endif
-                                        </h1>
+                                        @if($idx === 0)
+                                            <h1 class="hero-title">
+                                                <span class="shape-text">{{ $firstWord }}</span>
+                                                @if($restWords !== '')
+                                                    <span>{{ $restWords }}</span>
+                                                @endif
+                                            </h1>
+                                        @else
+                                            <h2 class="hero-title">
+                                                <span class="shape-text">{{ $firstWord }}</span>
+                                                @if($restWords !== '')
+                                                    <span>{{ $restWords }}</span>
+                                                @endif
+                                            </h2>
+                                        @endif
                                         <p class="hero-desc">{{ Str::limit($dest->description, 175) }}</p>
                                         <a href="{{ route('tours.index', ['destination' => $dest->slug]) }}" class="theme-btn">
                                             <span>Explore Tours</span> <i class="fas fa-long-arrow-alt-right ms-1"></i>
@@ -252,7 +261,7 @@
                                 <ul class="about-features-list">
                                     @foreach($featureChunk as $feat)
                                         <li>
-                                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M23.1 4.5L13.9 13.8C13.3 14.3 12.6 14.6 11.8 14.6C11.7 14.6 11.7 14.6 11.7 14.6C10.9 14.6 10.1 14.2 9.6 13.6L7 10.3C6.7 9.9 6.8 9.3 7.2 8.9C7.6 8.6 8.2 8.7 8.5 9.1L11.1 12.3C11.3 12.5 11.5 12.7 11.8 12.7C12 12.7 12.3 12.6 12.5 12.4L21.7 3.2C22.1 2.8 22.8 2.8 23.1 3.2C23.5 3.5 23.5 4.2 23.1 4.5Z" fill="#809e40"/><path d="M20.1 12.8C19.9 15.3 18.7 17.6 16.9 19.2C15.2 20.8 12.9 21.8 10.4 21.8C5 21.8 0.6 17.4 0.6 12C0.6 6.6 5 2.2 10.4 2.2C12.6 2.2 14.9 3.1 16.6 4.5C17 4.9 17.1 5.5 16.8 5.9C16.4 6.3 15.8 6.4 15.4 6C12.1 3.3 7.1 3.7 4.4 7C1.6 10.3 2 15.2 5.3 18C8.7 20.8 13.6 20.3 16.3 17C17.4 15.8 18 14.3 18.1 12.7C18.2 12.1 18.6 11.7 19.2 11.8C19.7 11.8 20.1 12.3 20.1 12.8Z" fill="#809e40"/></svg>
+                                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M23.1 4.5L13.9 13.8C13.3 14.3 12.6 14.6 11.8 14.6C11.7 14.6 11.7 14.6 11.7 14.6C10.9 14.6 10.1 14.2 9.6 13.6L7 10.3C6.7 9.9 6.8 9.3 7.2 8.9C7.6 8.6 8.2 8.7 8.5 9.1L11.1 12.3C11.3 12.5 11.5 12.7 11.8 12.7C12 12.7 12.3 12.6 12.5 12.4L21.7 3.2C22.1 2.8 22.8 2.8 23.1 3.2C23.5 3.5 23.5 4.2 23.1 4.5Z" fill="#006a4e"/><path d="M20.1 12.8C19.9 15.3 18.7 17.6 16.9 19.2C15.2 20.8 12.9 21.8 10.4 21.8C5 21.8 0.6 17.4 0.6 12C0.6 6.6 5 2.2 10.4 2.2C12.6 2.2 14.9 3.1 16.6 4.5C17 4.9 17.1 5.5 16.8 5.9C16.4 6.3 15.8 6.4 15.4 6C12.1 3.3 7.1 3.7 4.4 7C1.6 10.3 2 15.2 5.3 18C8.7 20.8 13.6 20.3 16.3 17C17.4 15.8 18 14.3 18.1 12.7C18.2 12.1 18.6 11.7 19.2 11.8C19.7 11.8 20.1 12.3 20.1 12.8Z" fill="#006a4e"/></svg>
                                             <span>{{ $feat }}</span>
                                         </li>
                                     @endforeach

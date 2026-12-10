@@ -184,8 +184,14 @@
                         <input type="text" name="why_intro" class="form-control rounded-3" value="{{ $whyUs?->content['intro'] ?? '' }}">
                     </div>
                 </div>
+                @php
+                    $whyCardsList = $whyUs?->content['cards'] ?? [];
+                    if (empty($whyCardsList)) {
+                        $whyCardsList = array_fill(0, 6, ['icon' => 'fas fa-star', 'title' => '', 'description' => '']);
+                    }
+                @endphp
                 <div class="row g-3">
-                    @foreach(($whyUs?->content['cards'] ?? []) as $i => $card)
+                    @foreach($whyCardsList as $i => $card)
                         <div class="col-md-6">
                             <div class="p-3 border rounded-3 bg-light">
                                 <div class="row g-2">
@@ -219,8 +225,14 @@
                         <input type="text" name="promo_section_bg_path" class="form-control form-control-sm rounded-3" value="{{ $promo?->image_path ?? 'assets/images/deal-bg.webp' }}">
                     </div>
                 </div>
+                @php
+                    $promoCardsList = $promo?->content['cards'] ?? [];
+                    if (empty($promoCardsList)) {
+                        $promoCardsList = array_fill(0, 3, ['title' => '', 'bg_image' => 'assets/images/deal-1.webp', 'badge_image' => 'assets/images/badge-1.webp']);
+                    }
+                @endphp
                 <div class="row g-3">
-                    @foreach(($promo?->content['cards'] ?? []) as $i => $deal)
+                    @foreach($promoCardsList as $i => $deal)
                         <div class="col-md-4">
                             <div class="p-3 border rounded-3 bg-light">
                                 <label class="form-label small fw-bold">Banner {{ $i + 1 }} Headline</label>
@@ -240,18 +252,28 @@
             <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
                 <h5 class="fw-bold text-success mb-3">Popular In Bangladesh Collage (6 Items)</h5>
                 <div class="row g-3 mb-3">
-                    <div class="col-md-6">
+                    <div class="col-md-4">
                         <label class="form-label small fw-bold text-muted">Subtitle</label>
                         <input type="text" name="collage_subtitle" class="form-control rounded-3" value="{{ $collage?->subtitle ?? 'Our Recommendations' }}">
                     </div>
-                    <div class="col-md-6">
+                    <div class="col-md-4">
                         <label class="form-label small fw-bold text-muted">Title</label>
                         <input type="text" name="collage_title" class="form-control rounded-3" value="{{ $collage?->title ?? 'Popular In Bangladesh' }}">
                     </div>
-                    <input type="hidden" name="collage_bg_path" value="{{ $collage?->image_path ?? 'assets/images/gov-bg.webp' }}">
+                    <div class="col-md-4">
+                        <label class="form-label small fw-bold text-muted">Section Background Image</label>
+                        <input type="file" name="collage_bg_file" class="form-control form-control-sm rounded-3 mb-1" accept="image/*">
+                        <input type="text" name="collage_bg_path" class="form-control form-control-sm rounded-3" value="{{ $collage?->image_path ?? 'assets/images/gov-bg.webp' }}">
+                    </div>
                 </div>
+                @php
+                    $collageItemsList = $collage?->content['items'] ?? [];
+                    if (empty($collageItemsList)) {
+                        $collageItemsList = array_fill(0, 6, ['tag' => '', 'title' => '', 'image' => 'assets/images/gov-waterfalls.webp', 'query_key' => 'search', 'query_val' => '']);
+                    }
+                @endphp
                 <div class="row g-3">
-                    @foreach(($collage?->content['items'] ?? []) as $i => $item)
+                    @foreach($collageItemsList as $i => $item)
                         <div class="col-md-4">
                             <div class="p-3 border rounded-3 bg-light">
                                 <div class="row g-2">
@@ -433,6 +455,7 @@
         <div class="tab-pane fade" id="tab-countries">
             @php
                 $bdStatsText = collect($aboutBd?->content['stats'] ?? [])->map(fn($s) => ($s['value'] ?? '') . ' | ' . ($s['label'] ?? ''))->implode("\n");
+                $bdFactCardsText = collect($aboutBd?->content['fact_cards'] ?? [])->map(fn($c) => ($c['icon'] ?? '') . ' | ' . ($c['title'] ?? '') . ' | ' . ($c['desc'] ?? ''))->implode("\n");
                 $bdArchText = collect($aboutBd?->content['archaeology'] ?? [])->map(fn($a) => ($a['badge'] ?? '') . ' | ' . ($a['title'] ?? '') . ' | ' . ($a['icon'] ?? '') . ' | ' . ($a['desc'] ?? ''))->implode("\n");
                 $bdFestText = collect($aboutBd?->content['festivals'] ?? [])->map(fn($f) => ($f['icon'] ?? '') . ' | ' . ($f['title'] ?? '') . ' | ' . ($f['desc'] ?? ''))->implode("\n");
                 $bdLandText = collect($aboutBd?->content['landscapes'] ?? [])->map(fn($l) => ($l['tag'] ?? '') . ' | ' . ($l['title'] ?? '') . ' | ' . ($l['icon'] ?? '') . ' | ' . ($l['img'] ?? '') . ' | ' . ($l['slug'] ?? '') . ' | ' . ($l['desc'] ?? ''))->implode("\n");
@@ -473,6 +496,10 @@
                     <div class="col-md-6">
                         <label class="form-label small fw-bold text-muted">Festivals (Icon | Title | Desc per line)</label>
                         <textarea name="bd_festivals_text" class="form-control rounded-3" rows="4">{{ $bdFestText }}</textarea>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-bold text-muted">Key Fact Cards (Icon | Title | Desc per line; supports {bd_area})</label>
+                        <textarea name="bd_fact_cards_text" class="form-control rounded-3" rows="4">{{ $bdFactCardsText }}</textarea>
                     </div>
                     <div class="col-12">
                         <label class="form-label small fw-bold text-muted">Archaeological Wonders (Badge | Title | Icon | Desc per line)</label>

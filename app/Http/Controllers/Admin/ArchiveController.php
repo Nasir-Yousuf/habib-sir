@@ -9,9 +9,24 @@ use Illuminate\Http\Request;
 
 class ArchiveController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $archives = Archive::orderBy('sort_order')->latest()->paginate(15);
+        $query = Archive::query();
+
+        if ($request->filled('search')) {
+            $s = trim((string) $request->search);
+            $query->where(function ($q) use ($s) {
+                $q->where('title', 'like', "%{$s}%")
+                  ->orWhere('subtitle', 'like', "%{$s}%")
+                  ->orWhere('badge', 'like', "%{$s}%");
+            });
+        }
+
+        if ($request->filled('is_active')) {
+            $query->where('is_active', $request->boolean('is_active'));
+        }
+
+        $archives = $query->orderBy('sort_order')->latest()->paginate(15)->withQueryString();
         return view('pages.admin.archives.index', compact('archives'));
     }
 
@@ -82,7 +97,10 @@ class ArchiveController extends Controller
         }
         unset($validated['gallery_files']);
 
-        $validated['slug'] = SiteCacheService::uniqueSlug(Archive::class, $validated['title'], $archive->id);
+        $submittedSlug = trim((string) ($validated['slug'] ?? ''));
+        $validated['slug'] = ($submittedSlug !== '' && $submittedSlug !== $archive->slug)
+            ? SiteCacheService::uniqueSlug(Archive::class, $submittedSlug, $archive->id)
+            : $archive->slug;
         $validated['highlights'] = $this->parseLines($request->input('highlights_text'));
         $validated['details'] = $this->parseDetails($request->input('details_text'));
         $validated['gallery'] = array_values(array_unique(array_filter($existingGallery)));
@@ -94,6 +112,35 @@ class ArchiveController extends Controller
         SiteCacheService::forgetArchives();
 
         return redirect()->back()->with('success', 'Archive campaign updated successfully!');
+    }
+
+    public function destroyGalleryImage(Request $request, $id)
+    {
+        $archive = Archive::findOrFail($id);
+        $data = $request->validate([
+            'image_path' => 'required|string|max:255',
+        ]);
+
+        $targetPath = $data['image_path'];
+        $existingGallery = is_array($archive->gallery) ? $archive->gallery : [];
+
+        if (! in_array($targetPath, $existingGallery, true)) {
+            return redirect()->back()->with('error', 'Gallery image not found in this archive campaign.');
+        }
+
+        $updatedGallery = array_values(array_filter(
+            $existingGallery,
+            fn ($path) => $path !== $targetPath
+        ));
+
+        if ($targetPath !== $archive->image) {
+            SiteCacheService::deletePublicStorageFile($targetPath);
+        }
+
+        $archive->update(['gallery' => $updatedGallery]);
+        SiteCacheService::forgetArchives();
+
+        return redirect()->back()->with('success', 'Gallery image removed from archive campaign.');
     }
 
     public function destroy($id)
@@ -115,6 +162,7 @@ class ArchiveController extends Controller
     {
         return $request->validate([
             'title' => 'required|string|max:200',
+            'slug' => 'nullable|string|max:220',
             'subtitle' => 'nullable|string|max:255',
             'badge' => 'nullable|string|max:80',
             'dates' => 'nullable|string|max:120',

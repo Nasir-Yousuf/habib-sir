@@ -63,8 +63,12 @@
                     <h3 class="h4 fw-bold mb-1">Request a Tailor-Made Package</h3>
                     <p class="text-muted small mb-4">Fill in the form below and our experts will contact you with a customized proposal.</p>
 
-                    <form action="{{ route('tailor-made.store') }}" method="POST">
+                    <form action="{{ route('tailor-made.store') }}" method="POST" data-submit-guard="true">
                         @csrf
+                        <div class="d-none" aria-hidden="true">
+                            <label for="tm_website">Website</label>
+                            <input type="text" id="tm_website" name="website" tabindex="-1" autocomplete="off">
+                        </div>
                         <div class="row g-3">
                             <div class="col-md-6">
                                 <label for="tm-name" class="form-label small fw-bold">Full Name *</label>

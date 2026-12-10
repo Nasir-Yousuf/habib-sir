@@ -46,6 +46,13 @@
         'v9' => 'linear-gradient(135deg, #0a2e0a 0%, #1a4a1a 100%)',
     ];
     $initialBg = $bgColors[$variant] ?? '#f7fbff';
+    $customShortName = trim((string) ($siteSettings['preloader_short_name'] ?? ''));
+    if ($customShortName !== '') {
+        $preloaderBrand = $customShortName;
+    } else {
+        $rawCompany = trim((string) ($siteSettings['company_name'] ?? 'Bongo Tanbo Travels'));
+        $preloaderBrand = strcasecmp($rawCompany, 'Bongo Tanbo Travels') === 0 ? 'Bongotanbo' : \Illuminate\Support\Str::words($rawCompany, 2, '');
+    }
 @endphp
 
 <!-- Page Preloader ({{ strtoupper($variant) }}) -->
@@ -65,7 +72,7 @@
             </div>
         </div>
         <div class="txt-loading">
-            @foreach(str_split('Bongotanbo') as $idx => $letter)
+            @foreach(mb_str_split($preloaderBrand) as $idx => $letter)
                 <span style="animation-delay: {{ $idx * 0.1 }}s;">{{ $letter }}</span>
             @endforeach
         </div>
@@ -88,7 +95,7 @@
             </svg>
         </div>
         <div class="text-box">
-            <div class="site-title">Bongotanbo</div>
+            <div class="site-title">{{ $preloaderBrand }}</div>
             <div class="sub-title">Curated Journeys</div>
         </div>
 
@@ -105,7 +112,7 @@
             <i class="fas fa-rocket rocket"></i>
         </div>
         <div class="text-box">
-            <div class="site-title">Bongotanbo</div>
+            <div class="site-title">{{ $preloaderBrand }}</div>
             <div class="sub-title">Explore Destinations</div>
         </div>
 
@@ -114,7 +121,7 @@
             <i class="far fa-compass compass"></i>
         </div>
         <div class="text-box">
-            <div class="site-title">Bongotanbo</div>
+            <div class="site-title">{{ $preloaderBrand }}</div>
             <div class="sub-title">Bangladesh &bull; Japan Heritage</div>
         </div>
 
@@ -130,7 +137,7 @@
             <i class="fas fa-anchor"></i>
         </div>
         <div class="text-box">
-            <div class="site-title">Bongotanbo</div>
+            <div class="site-title">{{ $preloaderBrand }}</div>
             <div class="sub-title">Coastal &amp; Riverine Wonders</div>
         </div>
         <div class="waves">
@@ -155,7 +162,7 @@
             <i class="fas fa-hiking hiker"></i>
         </div>
         <div class="text-box">
-            <div class="site-title">Bongotanbo</div>
+            <div class="site-title">{{ $preloaderBrand }}</div>
             <div class="sub-title">Tailored Travel Services</div>
         </div>
 
@@ -171,7 +178,7 @@
         <div class="shooting-star"></div>
         <i class="fas fa-moon moon"></i>
         <div class="text-box">
-            <div class="site-title">Bongotanbo</div>
+            <div class="site-title">{{ $preloaderBrand }}</div>
             <div class="sub-title">Travel Journal &amp; Stories</div>
         </div>
         <div class="pyramids">
@@ -200,7 +207,7 @@
             <i class="fas fa-torii-gate zen-icon"></i>
         </div>
         <div class="text-box">
-            <div class="site-title">Bongotanbo</div>
+            <div class="site-title">{{ $preloaderBrand }}</div>
             <div class="sub-title">Japan &amp; Cultural Archive</div>
         </div>
         <div class="mountain-line"></div>
@@ -218,7 +225,7 @@
             <i class="fas fa-fire campfire"></i>
         </div>
         <div class="text-box">
-            <div class="site-title">Bongotanbo</div>
+            <div class="site-title">{{ $preloaderBrand }}</div>
             <div class="sub-title">Connect With Us</div>
         </div>
     @endif

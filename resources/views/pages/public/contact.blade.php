@@ -29,7 +29,7 @@
                         <img src="{{ asset('assets/images/flag-bd.png') }}" alt="Bangladesh Flag" width="36" class="rounded shadow-sm">
                         <div>
                             <h3 class="fs-4 fw-bold mb-0">Bangladesh Liaison Office</h3>
-                            <span class="text-muted fs-7">Uttara, Dhaka</span>
+                            <span class="text-muted fs-7">{{ $siteSettings['bd_office_city'] ?? 'Dhaka, Bangladesh' }}</span>
                         </div>
                     </div>
                     <div class="d-flex flex-column gap-3 text-muted fs-6">
@@ -49,7 +49,7 @@
                         <div class="d-flex align-items-center">
                             <i class="fab fa-whatsapp text-success me-3 fs-5"></i>
                             <div>
-                                <b>WhatsApp:</b> <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $siteSettings['bd_whatsapp_number'] ?? '8801577509112') }}" target="_blank" rel="noopener noreferrer" class="text-decoration-none text-muted">{{ $siteSettings['bd_whatsapp_display'] ?? '+8801612320995 | +8801577509112' }}</a>
+                                <b>WhatsApp:</b> <a href="https://wa.me/{{ \App\Services\SiteCacheService::formatWhatsAppNumber($siteSettings['bd_whatsapp_number'] ?? '+8801577509112') }}" target="_blank" rel="noopener noreferrer" class="text-decoration-none text-muted">{{ $siteSettings['bd_whatsapp_display'] ?? '+8801612320995 | +8801577509112' }}</a>
                             </div>
                         </div>
                         <div class="d-flex align-items-center">
@@ -69,7 +69,7 @@
                         <img src="{{ asset('assets/images/flag-jp.png') }}" alt="Japan Flag" width="36" class="rounded shadow-sm">
                         <div>
                             <h3 class="fs-4 fw-bold mb-0">Japan Headquarters</h3>
-                            <span class="text-muted fs-7">Fukuoka City</span>
+                            <span class="text-muted fs-7">{{ $siteSettings['jp_office_city'] ?? 'Fukuoka, Japan' }}</span>
                         </div>
                     </div>
                     <div class="d-flex flex-column gap-3 text-muted fs-6">
@@ -111,8 +111,12 @@
                     <h3 class="fw-bold mb-2">Send Us a Message</h3>
                     <p class="text-muted fs-7 mb-4">Have questions about an itinerary, visa assistance, or custom family quote? Fill out the form below.</p>
 
-                    <form action="{{ route('contact.store') }}" method="POST">
+                    <form action="{{ route('contact.store') }}" method="POST" data-submit-guard="true">
                         @csrf
+                        <div class="d-none" aria-hidden="true">
+                            <label for="contact_website">Website</label>
+                            <input type="text" id="contact_website" name="website" tabindex="-1" autocomplete="off">
+                        </div>
                         <div class="row g-3">
                             <div class="col-md-6">
                                 <label class="form-label fs-7 fw-bold text-muted">Your Name *</label>

@@ -1,13 +1,17 @@
+@php
+    $siteBrand = $siteSettings['company_name'] ?? 'Bongo Tanbo Travels';
+    $siteLogo = asset($siteSettings['site_logo'] ?? 'assets/images/logo.webp');
+@endphp
 <!doctype html>
 <html lang="en">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
-    <title>Create an Account | Bongo Tanbo Travels</title>
+    <title>Create an Account | {{ $siteBrand }}</title>
     
     <!-- Favicon -->
-    <link rel="shortcut icon" href="{{ asset('assets/images/logo.webp') }}" type="image/x-icon">
+    <link rel="shortcut icon" href="{{ $siteLogo }}" type="image/x-icon">
 
     <!-- Bootstrap 5 & Font Awesome -->
     <link rel="stylesheet" href="{{ asset('css/bootstrap.min.css') }}">
@@ -37,17 +41,20 @@
             width: 100%;
         }
         .btn-theme {
-            background-color: #809e40;
+            background-color: #d34038;
             color: #ffffff;
             font-weight: 700;
             border-radius: 50px;
             padding: 12px;
             transition: all 0.3s;
+            border: none;
         }
         .btn-theme:hover {
-            background-color: #6d8833;
+            background-color: #b5322b;
             color: #ffffff;
         }
+        .fs-7 { font-size: 0.875rem !important; }
+        .fs-8 { font-size: 0.75rem !important; }
     </style>
 </head>
 <body>
@@ -55,9 +62,9 @@
         <!-- Logo & Branding -->
         <div class="text-center mb-4">
             <a href="{{ route('home') }}">
-                <img src="{{ asset('assets/images/logo.webp') }}" alt="Bongo Tanbo Logo" width="60" height="60" class="mb-2">
+                <img src="{{ $siteLogo }}" alt="{{ $siteBrand }} Logo" width="60" height="60" class="mb-2">
             </a>
-            <h3 class="fw-bold mb-1" style="font-family: 'Outfit', sans-serif; color: #004d38;">Bongo Tanbo Travels</h3>
+            <h3 class="fw-bold mb-1" style="font-family: 'Outfit', sans-serif; color: #004d38;">{{ $siteBrand }}</h3>
             <p class="text-muted fs-7">Create Your Traveler Account</p>
         </div>
 

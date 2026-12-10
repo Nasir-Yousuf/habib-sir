@@ -10,10 +10,10 @@ class GalleryFolderSeeder extends Seeder
 {
     public function run(): void
     {
-        $folder3 = GalleryFolder::updateOrCreate(
-            ['slug' => 'japanese-guest'],
+        $folder3 = $this->upsertFolder(
+            'japanese-guest',
+            3,
             [
-                'id' => 3,
                 'title' => 'Japanese Guest',
                 'subtitle' => 'May 18, 2026: Memorable moments from the Japanese tourists’ visit to Bangladesh organized by Bongo Tanbo Travels.',
                 'banner_image' => 'assets/images/archive/japan-to-bd-2026.webp',
@@ -22,10 +22,10 @@ class GalleryFolderSeeder extends Seeder
             ]
         );
 
-        $folder5 = GalleryFolder::updateOrCreate(
-            ['slug' => 'may-2026-japanese-tourists'],
+        $folder5 = $this->upsertFolder(
+            'may-2026-japanese-tourists',
+            5,
             [
-                'id' => 5,
                 'title' => 'May 2026 Japanese Tourists',
                 'subtitle' => 'Highlights from our May 2026 Japan-to-Bangladesh cultural, nature, and heritage expedition.',
                 'banner_image' => 'assets/images/package-1.webp',
@@ -55,5 +55,17 @@ class GalleryFolderSeeder extends Seeder
                 $photo
             );
         }
+    }
+
+    private function upsertFolder(string $slug, int $preferredId, array $attributes): GalleryFolder
+    {
+        $folder = GalleryFolder::firstOrNew(['slug' => $slug]);
+        if (! $folder->exists && ! GalleryFolder::whereKey($preferredId)->exists()) {
+            $folder->id = $preferredId;
+        }
+        $folder->fill($attributes);
+        $folder->save();
+
+        return $folder;
     }
 }

@@ -22,6 +22,12 @@ class TourSeeder extends Seeder
         $villageHeritageDest = Destination::where('slug', 'village-heritage-tour')->first();
         $paharpurDest = Destination::where('slug', 'paharpur-buddhist-monastery')->first();
         $popularDest = Destination::where('slug', 'popular-tourist-place')->first();
+        $bandarbanDest = Destination::where('slug', 'bandarban-hill-district')->first();
+        $kaptaiDest = Destination::where('slug', 'kaptai-lake-rangamati')->first();
+        $thailandDest = Destination::where('slug', 'thailand')->first();
+        $kuakataDest = Destination::where('slug', 'kuakata')->first();
+        $saintMartinsDest = Destination::where('slug', 'saint-martins-island')->first();
+        $bagerhatDest = Destination::where('slug', 'sixty-dome-mosque')->first();
 
         $outboundCat = Category::where('slug', 'outbound-tour-packages')->first();
         $inboundCat = Category::where('slug', 'inbound-tour-packages')->first();
@@ -29,6 +35,11 @@ class TourSeeder extends Seeder
         $festivalCat = Category::where('slug', 'festival-packages')->first();
         $domesticCat = Category::where('slug', 'domestic-tour-packages')->first();
         $ancestralCat = Category::where('slug', 'ancestral-tours')->first();
+        $familyCat = Category::where('slug', 'family-packages')->first();
+        $trekkingCat = Category::where('slug', 'trekking-packages')->first();
+        $photoCat = Category::where('slug', 'photography-tours')->first();
+        $docCat = Category::where('slug', 'documentary-tours')->first();
+        $birdCat = Category::where('slug', 'bird-watching-tours')->first();
 
         $toursData = [
             [
@@ -425,6 +436,172 @@ class TourSeeder extends Seeder
                     ['day' => 1, 'title' => 'Dhaka → Village Arrival (Manikganj / Munshiganj / Narsingdi / Gazipur)', 'desc' => 'Morning drive to a nearby village, welcome with fresh coconut water and pitha, guided walk past mud houses and local bazaars, authentic village lunch, afternoon country boat ride, and evening folk music.', 'hotel' => 'Rural Homestay / Eco Cottage', 'meals' => 'Breakfast, Lunch, Dinner'],
                     ['day' => 2, 'title' => 'Farming, Culture & Nature', 'desc' => 'Sunrise walk through rice paddies, hands-on agriculture, village cooking, or nakshi kantha craft workshop, afternoon heritage or orchard excursion, and evening bonfire storytelling.', 'hotel' => 'Rural Homestay / Eco Cottage', 'meals' => 'Breakfast, Lunch, Dinner'],
                     ['day' => 3, 'title' => 'River Life & Return to Dhaka', 'desc' => 'Early morning boat ride and riverside fish market visit, rural bazaar shopping for organic honey, mustard oil, and crafts, farewell host-family lunch, and evening return to Dhaka.', 'hotel' => null, 'meals' => 'Breakfast, Lunch'],
+                ]
+            ],
+            [
+                'title' => 'Bandarban Cloud Peaks & Nafakhum Waterfall Trek',
+                'slug' => 'bandarban-cloud-peaks-nafakhum-waterfall-trek',
+                'category_id' => $trekkingCat?->id,
+                'destination_id' => $bandarbanDest?->id,
+                'duration_days' => 5,
+                'duration_nights' => 4,
+                'places_count' => 6,
+                'starting_price' => 32000,
+                'badge_text' => 'Hill Trekking',
+                'overview' => 'Trek across Bandarban’s dramatic cloud-draped peaks, Boga Lake, Remakri, and the roaring Nafakhum Waterfall with experienced indigenous mountain guides.',
+                'inclusions' => ['4WD Chander Gari Hill Transport', 'Licensed Mountain & Indigenous Guides', 'Eco Lodge & Tribal Homestay', 'All Meals & Hill Permit Assistance'],
+                'exclusions' => ['Personal Trekking Gear', 'Travel Insurance'],
+                'difficulty' => 'Challenging',
+                'featured_image' => 'assets/images/hero-bandarban.webp',
+                'is_featured' => false,
+                'itinerary' => [
+                    ['day' => 1, 'title' => 'Chattogram to Bandarban & Nilachal', 'desc' => 'Scenic ascent into Bandarban hills; sunset panorama from Nilachal cliff and Buddha Dhatu Jadi Golden Temple.', 'hotel' => 'Sairu Hill Resort', 'meals' => 'Lunch, Dinner'],
+                    ['day' => 2, 'title' => 'Nilgiri & Chimbuk Hill Drive', 'desc' => 'Morning cloud sea at Nilgiri 2,200 ft ridge, then transfer to Ruma and trek up to crater Boga Lake.', 'hotel' => 'Boga Lake Eco Cottage', 'meals' => 'Breakfast, Lunch, Dinner'],
+                    ['day' => 3, 'title' => 'Thanchi & Sangu River Boat to Remakri', 'desc' => 'Wooden engine boat along Sangu river rapids through dramatic rock gorges to Remakri falls.', 'hotel' => 'Remakri Tribal Guesthouse', 'meals' => 'Breakfast, Lunch, Dinner'],
+                    ['day' => 4, 'title' => 'Nafakhum Waterfall Trek', 'desc' => 'Guided trail trek along river boulders and bamboo bridges to the cascading Nafakhum Waterfall.', 'hotel' => 'Thanchi Hill Lodge', 'meals' => 'Breakfast, Lunch, Dinner'],
+                    ['day' => 5, 'title' => 'Return to Chattogram / Dhaka', 'desc' => 'Morning hill drive back for onward domestic flight or express coach to Dhaka.', 'hotel' => null, 'meals' => 'Breakfast, Lunch'],
+                ]
+            ],
+            [
+                'title' => '4 Days Kaptai Lake & Rangamati Family Retreat',
+                'slug' => '4-days-kaptai-lake-rangamati-family-retreat',
+                'category_id' => $familyCat?->id,
+                'destination_id' => $kaptaiDest?->id,
+                'duration_days' => 4,
+                'duration_nights' => 3,
+                'places_count' => 5,
+                'starting_price' => 28000,
+                'badge_text' => 'Family Escape',
+                'overview' => 'A relaxed, child-friendly hillside getaway cruising the turquoise waters of Kaptai Lake, visiting Shuvolong Waterfall, Chakma weaving villages, and the iconic Hanging Bridge.',
+                'inclusions' => ['Private Family Cruiser on Kaptai Lake', 'Lakeside Resort Stays', 'All Meals & Entry Passes', 'Dedicated Family Coordinator'],
+                'exclusions' => ['Personal Purchases', 'Optional Kayaking'],
+                'difficulty' => 'Easy',
+                'featured_image' => 'assets/images/kaptai-lake.webp',
+                'is_featured' => false,
+                'itinerary' => [
+                    ['day' => 1, 'title' => 'Arrival in Rangamati & Hanging Bridge', 'desc' => 'Check into lakeside resort and sunset stroll across Rangamati Hanging Bridge.', 'hotel' => 'Rangamati Waterfront Resort', 'meals' => 'Lunch, Dinner'],
+                    ['day' => 2, 'title' => 'Kaptai Lake & Shuvolong Waterfall Cruise', 'desc' => 'Full-day private wooden boat charter across turquoise coves to Shuvolong Waterfall and Peda Ting Ting island.', 'hotel' => 'Rangamati Waterfront Resort', 'meals' => 'Breakfast, Lunch, Dinner'],
+                    ['day' => 3, 'title' => 'Chakma Rajbari & Tribal Handloom Market', 'desc' => 'Explore Chakma King’s island palace, Rajbana Vihara pagoda, and colorful local weaving workshops.', 'hotel' => 'Rangamati Waterfront Resort', 'meals' => 'Breakfast, Lunch, Dinner'],
+                    ['day' => 4, 'title' => 'Kaptai Dam Drive & Return', 'desc' => 'Scenic drive via Kaptai National Park and return to Chattogram or Dhaka.', 'hotel' => null, 'meals' => 'Breakfast'],
+                ]
+            ],
+            [
+                'title' => '6 Days Thailand Bangkok & Phuket Holiday',
+                'slug' => '6-days-thailand-bangkok-phuket-holiday',
+                'category_id' => $outboundCat?->id,
+                'destination_id' => $thailandDest?->id,
+                'duration_days' => 6,
+                'duration_nights' => 5,
+                'places_count' => 5,
+                'starting_price' => 88000,
+                'badge_text' => 'Outbound Classic',
+                'overview' => 'Combine Bangkok’s ornate riverside temples and floating markets with Phuket’s turquoise Phi Phi island beaches in a seamless 6-day international holiday.',
+                'inclusions' => ['4-Star Bangkok & Phuket Hotels', 'Domestic Flight Bangkok–Phuket', 'Phi Phi Island Speedboat Tour', 'Daily Breakfast & Airport Transfers'],
+                'exclusions' => ['International Airfare', 'Thailand Visa Fee'],
+                'difficulty' => 'Easy',
+                'featured_image' => 'assets/images/deal-1.webp',
+                'is_featured' => false,
+                'itinerary' => [
+                    ['day' => 1, 'title' => 'Bangkok Arrival & Chao Phraya Dinner Cruise', 'desc' => 'Airport pickup and evening river cruise past illuminated riverside landmarks.', 'hotel' => 'Amari Watergate Bangkok', 'meals' => 'Dinner'],
+                    ['day' => 2, 'title' => 'Grand Palace & Temple Heritage', 'desc' => 'Guided visit to Grand Palace, Wat Pho, and Wat Arun.', 'hotel' => 'Amari Watergate Bangkok', 'meals' => 'Breakfast, Lunch'],
+                    ['day' => 3, 'title' => 'Flight to Phuket & Patong Sunset', 'desc' => 'Short domestic flight to Phuket and coastal evening leisure.', 'hotel' => 'Courtyard Phuket Resort', 'meals' => 'Breakfast'],
+                    ['day' => 4, 'title' => 'Phi Phi Islands & Maya Bay Excursion', 'desc' => 'Full-day speedboat excursion with snorkeling in emerald lagoons.', 'hotel' => 'Courtyard Phuket Resort', 'meals' => 'Breakfast, Lunch'],
+                    ['day' => 5, 'title' => 'Phuket Old Town & Big Buddha', 'desc' => 'Sino-Portuguese quarter walk and hillside coastal viewpoints.', 'hotel' => 'Courtyard Phuket Resort', 'meals' => 'Breakfast'],
+                    ['day' => 6, 'title' => 'Departure Transfer', 'desc' => 'Transfer to Phuket International Airport for onward flight.', 'hotel' => null, 'meals' => 'Breakfast'],
+                ]
+            ],
+            [
+                'title' => "Saint Martin's Coral Island & Marine Drive Photography Tour",
+                'slug' => 'saint-martins-coral-island-marine-drive-photography-tour',
+                'category_id' => $photoCat?->id,
+                'destination_id' => $saintMartinsDest?->id,
+                'duration_days' => 5,
+                'duration_nights' => 4,
+                'places_count' => 6,
+                'starting_price' => 34000,
+                'badge_text' => 'Photography Tour',
+                'overview' => 'Golden-hour photography expedition capturing Marine Drive’s sampan fishing boats, Himchari cliffside waterfalls, and Saint Martin’s turquoise coral reefs.',
+                'inclusions' => ['Cox’s Bazar–Teknaf AC Transport', 'Return Cruise Ship to Saint Martin’s', 'Beachfront Cottages & Meals', 'Photography Timing Coordinator'],
+                'exclusions' => ['Camera Equipment & Drone Permits', 'Personal Purchases'],
+                'difficulty' => 'Easy',
+                'featured_image' => 'assets/images/gov-beach.webp',
+                'is_featured' => false,
+                'itinerary' => [
+                    ['day' => 1, 'title' => "Cox's Bazar Golden Hour Beach", 'desc' => 'Arrival and sunset photography session at Inani coral boulders.', 'hotel' => 'Sayeman Beach Resort', 'meals' => 'Dinner'],
+                    ['day' => 2, 'title' => 'Marine Drive Sampans & Teknaf', 'desc' => 'Dawn shoot of traditional wooden sampan boats along Marine Drive and Himchari waterfall.', 'hotel' => 'Teknaf Sea View Lodge', 'meals' => 'Breakfast, Lunch, Dinner'],
+                    ['day' => 3, 'title' => "Cruise to Saint Martin's Island", 'desc' => 'Naf River & Bay of Bengal crossing; coconut grove twilight shoot.', 'hotel' => 'Coral View Resort', 'meals' => 'Breakfast, Lunch, Dinner'],
+                    ['day' => 4, 'title' => 'Chhera Dwip Tide Pools & Starry Skies', 'desc' => 'Low-tide coral reflection shoot at Chhera Dwip and Milky Way night photography.', 'hotel' => 'Coral View Resort', 'meals' => 'Breakfast, Lunch, Dinner'],
+                    ['day' => 5, 'title' => 'Return Cruise & Departure', 'desc' => 'Morning beach frames and return to Cox’s Bazar for flight to Dhaka.', 'hotel' => null, 'meals' => 'Breakfast'],
+                ]
+            ],
+            [
+                'title' => 'Tanguar Haor & Baikka Beel Bird Watching Expedition',
+                'slug' => 'tanguar-haor-baikka-beel-bird-watching-expedition',
+                'category_id' => $birdCat?->id,
+                'destination_id' => $srimangalDest?->id,
+                'duration_days' => 4,
+                'duration_nights' => 3,
+                'places_count' => 4,
+                'starting_price' => 29500,
+                'badge_text' => 'Birding Special',
+                'overview' => 'Explore Bangladesh’s premier Ramsar wetlands at Tanguar Haor and Baikka Beel alongside Lawachara Rainforest with an ornithologist guide.',
+                'inclusions' => ['Houseboat & Eco-Cottage Stays', 'Ornithologist / Naturalist Guide', 'Quiet Wooden Boat Safaris', 'All Meals & Sanctuary Permits'],
+                'exclusions' => ['Binoculars / Telephoto Gear', 'Personal Tips'],
+                'difficulty' => 'Easy',
+                'featured_image' => 'assets/images/tea-garden.webp',
+                'is_featured' => false,
+                'itinerary' => [
+                    ['day' => 1, 'title' => 'Dhaka to Srimangal & Baikka Beel', 'desc' => 'Afternoon observation tower session spotting migratory ducks, kingfishers, and purple swamphens.', 'hotel' => 'Grand Sultan Tea Resort', 'meals' => 'Lunch, Dinner'],
+                    ['day' => 2, 'title' => 'Lawachara Rainforest Canopy', 'desc' => 'Early morning forest trail for Western Hoolock Gibbons, hornbills, and trogons.', 'hotel' => 'Grand Sultan Tea Resort', 'meals' => 'Breakfast, Lunch, Dinner'],
+                    ['day' => 3, 'title' => 'Sunamganj & Tanguar Haor Houseboat', 'desc' => 'Silent reed-bed boat glide across the vast Ramsar wetland beneath Meghalaya hills.', 'hotel' => 'Tanguar Houseboat Cabin', 'meals' => 'Breakfast, Lunch, Dinner'],
+                    ['day' => 4, 'title' => 'Niladri Lake & Return to Dhaka', 'desc' => 'Dawn wetland birding and return transfer to Dhaka.', 'hotel' => null, 'meals' => 'Breakfast, Lunch'],
+                ]
+            ],
+            [
+                'title' => 'Kuakata Sun-Coast & Southern River Documentary Trail',
+                'slug' => 'kuakata-sun-coast-southern-river-documentary-trail',
+                'category_id' => $docCat?->id,
+                'destination_id' => $kuakataDest?->id,
+                'duration_days' => 6,
+                'duration_nights' => 5,
+                'places_count' => 6,
+                'starting_price' => 41000,
+                'badge_text' => 'Documentary Field',
+                'overview' => 'A field research and documentary itinerary covering Kuakata’s sunrise-sunset shoreline, Rakhine weaving settlements, Barisal floating guava markets, and Padma river communities.',
+                'inclusions' => ['Dedicated Production Van & Boat Charters', 'Local Fixer & Bilingual Coordinator', 'Hotel & Eco Resort Accommodations', 'Full Board Meals & Local Permits'],
+                'exclusions' => ['Filming Equipment & Drone Licenses', 'International Flights'],
+                'difficulty' => 'Moderate',
+                'featured_image' => 'assets/images/divisions/barisal.webp',
+                'is_featured' => false,
+                'itinerary' => [
+                    ['day' => 1, 'title' => 'Overnight Paddle Steamer from Dhaka', 'desc' => 'Document historic river life aboard the Barisal delta steamer.', 'hotel' => 'Steamer 1st Class Cabin', 'meals' => 'Dinner'],
+                    ['day' => 2, 'title' => 'Bhimruli Floating Guava Market', 'desc' => 'Dawn canoe filming among hundreds of floating produce boats in Jhalokathi.', 'hotel' => 'Grand Park Barisal', 'meals' => 'Breakfast, Lunch, Dinner'],
+                    ['day' => 3, 'title' => 'Kuakata Sunrise & Rakhine Heritage', 'desc' => 'Travel south to Kuakata; document Rakhine Buddhist temple and handloom community.', 'hotel' => 'Sikder Resort Kuakata', 'meals' => 'Breakfast, Lunch, Dinner'],
+                    ['day' => 4, 'title' => 'Fatrar Char Mangrove & Gangamati', 'desc' => 'Sunrise at Gangamati forest and boat crossing to Fatrar Char wildlife sanctuary.', 'hotel' => 'Sikder Resort Kuakata', 'meals' => 'Breakfast, Lunch, Dinner'],
+                    ['day' => 5, 'title' => 'Bagerhat Heritage Extension', 'desc' => 'Sunset filming of the terracotta Sixty Dome Mosque complex.', 'hotel' => 'City Inn Khulna', 'meals' => 'Breakfast, Lunch, Dinner'],
+                    ['day' => 6, 'title' => 'Padma Bridge Return to Dhaka', 'desc' => 'Highway return across Padma Multipurpose Bridge for evening drop-off.', 'hotel' => null, 'meals' => 'Breakfast, Lunch'],
+                ]
+            ],
+            [
+                'title' => 'Bagerhat Sixty Dome Mosque & Sundarbans Heritage Escape',
+                'slug' => 'bagerhat-sixty-dome-mosque-sundarbans-heritage-escape',
+                'category_id' => $domesticCat?->id,
+                'destination_id' => $bagerhatDest?->id,
+                'duration_days' => 3,
+                'duration_nights' => 2,
+                'places_count' => 4,
+                'starting_price' => 23500,
+                'badge_text' => 'UNESCO Heritage',
+                'overview' => 'A focused 3-day heritage escape exploring the 15th-century UNESCO Mosque City of Bagerhat (Shat Gombuj Masjid) paired with a Karamjal Sundarbans river excursion.',
+                'inclusions' => ['AC Transport via Padma Bridge', 'Hotel Stay in Khulna', 'Heritage Site Entries & Guide', 'Day Boat Excursion to Karamjal'],
+                'exclusions' => ['Personal Expenses', 'Camera Fees'],
+                'difficulty' => 'Easy',
+                'featured_image' => 'assets/images/gov-history.webp',
+                'is_featured' => false,
+                'itinerary' => [
+                    ['day' => 1, 'title' => 'Dhaka to Bagerhat via Padma Bridge', 'desc' => 'Morning cross over Padma Bridge; afternoon tour of Sixty Dome Mosque, Nine Dome Mosque, and Khan Jahan Ali Shrine.', 'hotel' => 'City Inn Khulna', 'meals' => 'Lunch, Dinner'],
+                    ['day' => 2, 'title' => 'Karamjal Sundarbans Eco-Cruise', 'desc' => 'Full-day boat excursion into Karamjal mangrove trails, watchtower, and crocodile sanctuary.', 'hotel' => 'City Inn Khulna', 'meals' => 'Breakfast, Lunch, Dinner'],
+                    ['day' => 3, 'title' => 'Rupsha River & Return to Dhaka', 'desc' => 'Morning market visit in Khulna and comfortable afternoon return to Dhaka.', 'hotel' => null, 'meals' => 'Breakfast, Lunch'],
                 ]
             ],
         ];

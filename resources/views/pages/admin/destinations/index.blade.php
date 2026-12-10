@@ -5,14 +5,34 @@
 
 @section('content')
 <div class="card border-0 shadow-sm rounded-4 p-3 p-md-4 bg-white mb-4">
-    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-3">
-        <div>
-            <h5 class="fw-bold mb-1">Travel Destinations</h5>
-            <p class="text-muted small mb-0">Manage regions, countries, banner images, and descriptions.</p>
+    <div class="row g-3 align-items-center">
+        <div class="col-12 col-lg-8">
+            <form action="{{ route('admin.destinations.index') }}" method="GET" class="row g-2 align-items-center">
+                <div class="col-12 col-sm-5">
+                    <div class="input-group input-group-sm">
+                        <input type="text" name="search" class="form-control" placeholder="Search destinations..." value="{{ request('search') }}">
+                        <button type="submit" class="btn btn-outline-secondary" aria-label="Search"><i class="fas fa-search"></i></button>
+                    </div>
+                </div>
+                <div class="col-8 col-sm-4">
+                    <select name="featured" class="form-select form-select-sm" onchange="this.form.submit()">
+                        <option value="">All Destinations</option>
+                        <option value="1" {{ request('featured') === '1' ? 'selected' : '' }}>Featured Only</option>
+                        <option value="0" {{ request('featured') === '0' ? 'selected' : '' }}>Non-Featured</option>
+                    </select>
+                </div>
+                @if(request()->anyFilled(['search', 'featured']))
+                    <div class="col-4 col-sm-3">
+                        <a href="{{ route('admin.destinations.index') }}" class="btn btn-sm btn-outline-danger w-100 btn-touch">Reset</a>
+                    </div>
+                @endif
+            </form>
         </div>
-        <button type="button" class="btn btn-success rounded-pill px-4 w-100 w-sm-auto btn-touch" data-bs-toggle="modal" data-bs-target="#addDestModal">
-            <i class="fas fa-plus me-1"></i> Add Destination
-        </button>
+        <div class="col-12 col-lg-4 text-lg-end">
+            <button type="button" class="btn btn-success rounded-pill px-4 w-100 w-lg-auto btn-touch" data-bs-toggle="modal" data-bs-target="#addDestModal">
+                <i class="fas fa-plus me-1"></i> Add Destination
+            </button>
+        </div>
     </div>
 </div>
 
@@ -62,6 +82,7 @@
                                 data-tagline="{{ $dest->tagline }}"
                                 data-banner="{{ $dest->banner_image }}"
                                 data-description="{{ $dest->description }}"
+                                data-sort="{{ $dest->sort_order ?? 0 }}"
                                 data-featured="{{ $dest->is_featured ? '1' : '0' }}"
                                 title="Edit Destination">
                                 <i class="fas fa-edit"></i>
@@ -121,6 +142,7 @@
                     data-tagline="{{ $dest->tagline }}"
                     data-banner="{{ $dest->banner_image }}"
                     data-description="{{ $dest->description }}"
+                    data-sort="{{ $dest->sort_order ?? 0 }}"
                     data-featured="{{ $dest->is_featured ? '1' : '0' }}">
                     <i class="fas fa-edit me-1"></i> Edit
                 </button>
@@ -152,6 +174,7 @@
         <div class="modal-content border-0 shadow-lg rounded-4">
             <form action="{{ route('admin.destinations.store') }}" method="POST" enctype="multipart/form-data">
                 @csrf
+                <input type="hidden" name="_modal_target" value="addDestModal">
                 <div class="modal-header border-bottom p-4">
                     <h5 class="modal-title fw-bold" id="addDestModalLabel">Add New Destination</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -159,15 +182,21 @@
                 <div class="modal-body p-4">
                     <div class="mb-3">
                         <label class="form-label small fw-bold text-muted">Destination Name *</label>
-                        <input type="text" name="name" class="form-control rounded-3" placeholder="e.g. Srimangal" required>
+                        <input type="text" name="name" class="form-control rounded-3" placeholder="e.g. Srimangal" value="{{ old('name') }}" required>
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label small fw-bold text-muted">Country *</label>
-                        <input type="text" name="country" class="form-control rounded-3" value="Bangladesh" required>
+                    <div class="row g-2 mb-3">
+                        <div class="col-8">
+                            <label class="form-label small fw-bold text-muted">Country *</label>
+                            <input type="text" name="country" class="form-control rounded-3" value="{{ old('country', 'Bangladesh') }}" required>
+                        </div>
+                        <div class="col-4">
+                            <label class="form-label small fw-bold text-muted">Sort Order</label>
+                            <input type="number" name="sort_order" class="form-control rounded-3" value="{{ old('sort_order', 0) }}" min="0">
+                        </div>
                     </div>
                     <div class="mb-3">
                         <label class="form-label small fw-bold text-muted">Tagline</label>
-                        <input type="text" name="tagline" class="form-control rounded-3" placeholder="e.g. Emerald Rolling Hills">
+                        <input type="text" name="tagline" class="form-control rounded-3" placeholder="e.g. Emerald Rolling Hills" value="{{ old('tagline') }}">
                     </div>
                     <div class="mb-3">
                         <label class="form-label small fw-bold text-muted">Upload Banner Image</label>
@@ -211,9 +240,15 @@
                         <label class="form-label small fw-bold text-muted">Destination Name *</label>
                         <input type="text" name="name" id="editDestName" class="form-control rounded-3" required>
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label small fw-bold text-muted">Country *</label>
-                        <input type="text" name="country" id="editDestCountry" class="form-control rounded-3" required>
+                    <div class="row g-2 mb-3">
+                        <div class="col-8">
+                            <label class="form-label small fw-bold text-muted">Country *</label>
+                            <input type="text" name="country" id="editDestCountry" class="form-control rounded-3" required>
+                        </div>
+                        <div class="col-4">
+                            <label class="form-label small fw-bold text-muted">Sort Order</label>
+                            <input type="number" name="sort_order" id="editDestSort" class="form-control rounded-3" min="0">
+                        </div>
                     </div>
                     <div class="mb-3">
                         <label class="form-label small fw-bold text-muted">Tagline</label>
@@ -257,6 +292,7 @@ document.addEventListener('DOMContentLoaded', function () {
             document.getElementById('editDestTagline').value = this.dataset.tagline || '';
             document.getElementById('editDestBanner').value = this.dataset.banner || '';
             document.getElementById('editDestDescription').value = this.dataset.description || '';
+            document.getElementById('editDestSort').value = this.dataset.sort || 0;
             document.getElementById('editDestFeatured').checked = this.dataset.featured === '1';
         });
     });

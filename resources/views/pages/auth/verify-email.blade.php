@@ -1,12 +1,16 @@
+@php
+    $siteBrand = $siteSettings['company_name'] ?? 'Bongo Tanbo Travels';
+    $siteLogo = asset($siteSettings['site_logo'] ?? 'assets/images/logo.webp');
+@endphp
 <!doctype html>
 <html lang="en">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
-    <title>Verify Email Address | Bongo Tanbo Travels</title>
+    <title>Verify Email Address | {{ $siteBrand }}</title>
 
-    <link rel="shortcut icon" href="{{ asset('assets/images/logo.webp') }}" type="image/x-icon">
+    <link rel="shortcut icon" href="{{ $siteLogo }}" type="image/x-icon">
     <link rel="stylesheet" href="{{ asset('css/bootstrap.min.css') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -32,15 +36,16 @@
             width: 100%;
         }
         .btn-theme {
-            background-color: #809e40;
+            background-color: #d34038;
             color: #ffffff;
             font-weight: 700;
             border-radius: 50px;
             padding: 12px 24px;
             transition: all 0.3s;
+            border: none;
         }
         .btn-theme:hover {
-            background-color: #6d8833;
+            background-color: #b5322b;
             color: #ffffff;
         }
     </style>
@@ -48,7 +53,7 @@
 <body>
     <div class="verify-card p-4 p-sm-5 text-center">
         <a href="{{ route('home') }}">
-            <img src="{{ asset('assets/images/logo.webp') }}" alt="Bongo Tanbo Logo" width="60" height="60" class="mb-3">
+            <img src="{{ $siteLogo }}" alt="{{ $siteBrand }} Logo" width="60" height="60" class="mb-3">
         </a>
         <h3 class="fw-bold mb-2" style="font-family: 'Outfit', sans-serif; color: #004d38;">Verify Your Email</h3>
         <p class="text-muted small mb-4">

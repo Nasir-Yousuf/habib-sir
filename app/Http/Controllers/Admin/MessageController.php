@@ -13,6 +13,16 @@ class MessageController extends Controller
     {
         $query = ContactMessage::query();
 
+        if ($request->filled('search')) {
+            $s = trim((string) $request->search);
+            $query->where(function ($q) use ($s) {
+                $q->where('name', 'like', "%{$s}%")
+                  ->orWhere('email', 'like', "%{$s}%")
+                  ->orWhere('subject', 'like', "%{$s}%")
+                  ->orWhere('message', 'like', "%{$s}%");
+            });
+        }
+
         if ($request->filled('is_read')) {
             $query->where('is_read', $request->boolean('is_read'));
         }

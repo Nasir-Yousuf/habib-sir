@@ -1,8 +1,9 @@
 FROM php:8.2-fpm-alpine
 
-# Install system dependencies & PHP extensions (including OPcache and GD WebP)
+# Install system dependencies & PHP extensions (including OPcache, GD WebP, and CA certs)
 RUN apk add --no-cache \
     nginx \
+    ca-certificates \
     git \
     curl \
     libpng-dev \
@@ -13,10 +14,11 @@ RUN apk add --no-cache \
     unzip \
     oniguruma-dev \
     libzip-dev \
+    && update-ca-certificates \
     && docker-php-ext-configure gd --with-webp --with-jpeg \
     && docker-php-ext-install pdo pdo_mysql mbstring exif pcntl bcmath gd zip opcache
 
-# Configure PHP OPcache for high-speed production execution
+# Configure PHP OPcache and upload size limits for production
 RUN { \
     echo 'opcache.enable=1'; \
     echo 'opcache.enable_cli=1'; \
@@ -26,7 +28,12 @@ RUN { \
     echo 'opcache.validate_timestamps=0'; \
     echo 'opcache.save_comments=1'; \
     echo 'opcache.fast_shutdown=1'; \
-} > /usr/local/etc/php/conf.d/opcache-prod.ini
+} > /usr/local/etc/php/conf.d/opcache-prod.ini \
+&& { \
+    echo 'upload_max_filesize=10M'; \
+    echo 'post_max_size=32M'; \
+    echo 'max_file_uploads=20'; \
+} > /usr/local/etc/php/conf.d/uploads.ini
 
 # Get latest Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer

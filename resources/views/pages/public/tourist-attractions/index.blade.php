@@ -22,7 +22,7 @@
 <section class="section-padding bg-light">
     <div class="container">
         <div class="row g-4">
-            @foreach($divisions as $slug => $div)
+            @forelse($divisions as $slug => $div)
                 <div class="col-md-6 col-lg-3">
                     <div class="card border-0 shadow-sm rounded-4 overflow-hidden h-100 bg-white">
                         <div class="position-relative" style="height: 190px;">
@@ -55,7 +55,18 @@
                         </div>
                     </div>
                 </div>
-            @endforeach
+            @empty
+                <div class="col-12">
+                    <div class="card border-0 shadow-sm rounded-4 p-5 text-center bg-white">
+                        <i class="fas fa-compass text-muted display-5 mb-3"></i>
+                        <h3 class="h5 fw-bold mb-1">No Divisions Configured Yet</h3>
+                        <p class="text-muted mb-3">Bangladesh regional guides will appear here once active.</p>
+                        <div>
+                            <a href="{{ route('tours.index') }}" class="theme-btn">Explore Tour Packages</a>
+                        </div>
+                    </div>
+                </div>
+            @endforelse
         </div>
     </div>
 </section>

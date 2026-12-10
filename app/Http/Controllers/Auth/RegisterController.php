@@ -47,6 +47,7 @@ class RegisterController extends Controller
         }
 
         Auth::login($user);
+        $request->session()->regenerate();
 
         return redirect()->route('home')->with('success', 'Account created successfully! Welcome, ' . $user->name . '. Please verify your email address if you want to link prior guest bookings.');
     }

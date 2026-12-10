@@ -15,7 +15,7 @@ class GalleryController extends Controller
     public function index(): View
     {
         $destinations = Cache::remember(SiteCacheService::PUBLIC_DESTINATIONS_ALL, 3600, function () {
-            return Destination::orderByDesc('is_featured')->orderBy('name')->get();
+            return Destination::orderByDesc('is_featured')->orderBy('sort_order')->orderBy('name')->get();
         });
 
         $galleries = Cache::remember(SiteCacheService::PUBLIC_GALLERIES, 3600, function () {
@@ -48,7 +48,10 @@ class GalleryController extends Controller
         $photos = Gallery::with('destination')
             ->where(function ($q) use ($currentFolder) {
                 $q->where('folder_id', $currentFolder->id)
-                  ->orWhere('tag', $currentFolder->title);
+                  ->orWhere(function ($sub) use ($currentFolder) {
+                      $sub->whereNull('folder_id')
+                          ->where('tag', $currentFolder->title);
+                  });
             })
             ->orderBy('sort_order')
             ->latest()

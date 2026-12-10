@@ -41,9 +41,14 @@
                     <div class="row g-3">
                         @foreach($archive['gallery'] as $img)
                             <div class="col-6 col-md-4">
-                                <div class="rounded-3 overflow-hidden shadow-sm" style="height: 160px;">
+                                <a href="#"
+                                   class="d-block rounded-3 overflow-hidden shadow-sm archive-lightbox-trigger"
+                                   data-bs-toggle="modal"
+                                   data-bs-target="#archiveLightboxModal"
+                                   data-img="{{ asset($img) }}"
+                                   style="height: 160px;">
                                     <img src="{{ asset($img) }}" alt="{{ $archive['title'] }}" loading="lazy" decoding="async" class="w-100 h-100 object-fit-cover">
-                                </div>
+                                </a>
                             </div>
                         @endforeach
                     </div>
@@ -75,4 +80,35 @@
         </div>
     </div>
 </section>
+
+<!-- Archive Lightbox Modal -->
+<div class="modal fade" id="archiveLightboxModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 bg-dark text-white rounded-4 overflow-hidden">
+            <div class="modal-header border-0 py-2 px-3">
+                <h6 class="mb-0 fw-bold text-white">{{ $archive['title'] }}</h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-0 text-center bg-black">
+                <img src="" id="archiveLightboxImage" alt="{{ $archive['title'] }}" class="img-fluid" style="max-height: 75vh;">
+            </div>
+        </div>
+    </div>
+</div>
+@endsection
+
+@section('extra_js')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.archive-lightbox-trigger').forEach(function (trigger) {
+        trigger.addEventListener('click', function (e) {
+            e.preventDefault();
+            var targetImg = document.getElementById('archiveLightboxImage');
+            if (targetImg) {
+                targetImg.src = this.dataset.img || '';
+            }
+        });
+    });
+});
+</script>
 @endsection

@@ -50,7 +50,23 @@ class AppServiceProvider extends ServiceProvider
             $view->with($counts);
         });
 
-        // Share cached site settings, active categories, and destinations across public layouts & pages
+        // Share cached site settings with Admin layout & Error pages
+        View::composer(['layouts.admin', 'errors.*'], function ($view) {
+            try {
+                $req = request();
+                $settings = $req->attributes->get('_shared_site_settings');
+                if ($settings === null) {
+                    $settings = SiteSetting::allCached();
+                    $req->attributes->set('_shared_site_settings', $settings);
+                }
+            } catch (\Throwable $e) {
+                $settings = [];
+            }
+
+            $view->with('siteSettings', $settings);
+        });
+
+        // Share cached site settings, active categories, and destinations across public layouts & pages (memoized once per request)
         View::composer([
             'layouts.public',
             'components.header',
@@ -62,31 +78,39 @@ class AppServiceProvider extends ServiceProvider
             'pages.public.*',
             'pages.auth.*',
         ], function ($view) {
-            try {
-                $siteSettings = SiteSetting::allCached();
+            $req = request();
+            $shared = $req->attributes->get('_shared_public_view_data');
 
-                $navCategories = Cache::remember(SiteCacheService::ALL_CATEGORIES, 3600, function () {
-                    return Category::where('is_active', true)->orderBy('sort_order')->get();
-                });
+            if ($shared === null) {
+                try {
+                    $siteSettings = SiteSetting::allCached();
 
-                $navDestinations = Cache::remember(SiteCacheService::PUBLIC_DESTINATIONS_ALL, 3600, function () {
-                    return Destination::orderByDesc('is_featured')->orderBy('name')->get();
-                });
+                    $navCategories = Cache::remember(SiteCacheService::ALL_CATEGORIES, 3600, function () {
+                        return Category::where('is_active', true)->orderBy('sort_order')->get();
+                    });
 
-                $navServices = Cache::remember(SiteCacheService::PUBLIC_SERVICES, 3600, function () {
-                    return Service::where('is_active', true)->orderBy('sort_order')->get();
-                });
+                    $navDestinations = Cache::remember(SiteCacheService::PUBLIC_DESTINATIONS_ALL, 3600, function () {
+                        return Destination::orderByDesc('is_featured')->orderBy('sort_order')->orderBy('name')->get();
+                    });
 
-                $cmsSections = CmsSection::allCached();
-            } catch (\Throwable $e) {
-                $siteSettings = [];
-                $navCategories = collect();
-                $navDestinations = collect();
-                $navServices = collect();
-                $cmsSections = [];
+                    $navServices = Cache::remember(SiteCacheService::PUBLIC_SERVICES, 3600, function () {
+                        return Service::where('is_active', true)->orderBy('sort_order')->get();
+                    });
+
+                    $cmsSections = CmsSection::allCached();
+                } catch (\Throwable $e) {
+                    $siteSettings = [];
+                    $navCategories = collect();
+                    $navDestinations = collect();
+                    $navServices = collect();
+                    $cmsSections = [];
+                }
+
+                $shared = compact('siteSettings', 'navCategories', 'navDestinations', 'navServices', 'cmsSections');
+                $req->attributes->set('_shared_public_view_data', $shared);
             }
 
-            $view->with(compact('siteSettings', 'navCategories', 'navDestinations', 'navServices', 'cmsSections'));
+            $view->with($shared);
         });
     }
 }

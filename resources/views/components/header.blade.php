@@ -4,7 +4,7 @@
     $bdAddress = $siteSettings['bd_office_address'] ?? 'House No. 6 Road No. 8 Sector 11 Uttara, Dhaka 1230';
     $fbUrl = $siteSettings['facebook_url'] ?? 'https://www.facebook.com/profile.php?id=61590056545286';
     $igUrl = $siteSettings['instagram_url'] ?? 'https://www.instagram.com/bongotanbo.1952991';
-    $waNum = preg_replace('/[^0-9]/', '', $siteSettings['bd_whatsapp_number'] ?? '8801577509112');
+    $waNum = \App\Services\SiteCacheService::formatWhatsAppNumber($siteSettings['bd_whatsapp_number'] ?? '+8801577509112');
     $companyName = $siteSettings['company_name'] ?? 'Bongo Tanbo Travels';
 @endphp
 
@@ -58,7 +58,7 @@
                     <div class="header-left">
                         <a href="{{ route('home') }}" class="header-logo d-flex align-items-center gap-2" title="{{ $companyName }} Home">
                             <img src="{{ asset($siteSettings['site_logo'] ?? 'assets/images/logo.webp') }}" alt="{{ $companyName }} Logo" width="60" height="60">
-                            <h3 class="header-brand-title d-none d-sm-inline mb-0">{{ $companyName }}</h3>
+                            <span class="header-brand-title d-none d-sm-inline mb-0">{{ $companyName }}</span>
                         </a>
                     </div>
 
@@ -149,13 +149,13 @@
                                 <a href="{{ route('my-bookings') }}" class="login-btn d-none d-sm-inline-flex" title="My Bookings">
                                     <i class="fas fa-suitcase-rolling me-2"></i> My Trips
                                 </a>
-                                <form action="{{ route('logout') }}" method="POST" class="d-none d-sm-inline-flex">
-                                    @csrf
-                                    <button type="submit" class="btn btn-sm btn-outline-danger d-inline-flex align-items-center justify-content-center rounded-pill px-3 py-1" style="font-size: 13px;" title="Logout">
-                                        <i class="fas fa-sign-out-alt me-2"></i> Logout
-                                    </button>
-                                </form>
                             @endif
+                            <form action="{{ route('logout') }}" method="POST" class="d-none d-sm-inline-flex">
+                                @csrf
+                                <button type="submit" class="btn btn-sm btn-outline-danger d-inline-flex align-items-center justify-content-center rounded-pill px-3 py-1" style="font-size: 13px;" title="Logout">
+                                    <i class="fas fa-sign-out-alt me-2"></i> Logout
+                                </button>
+                            </form>
                         @else
                             <a href="{{ route('login') }}" class="login-btn d-none d-sm-inline-flex" title="User Sign In">
                                 <i class="far fa-user me-2"></i> Login

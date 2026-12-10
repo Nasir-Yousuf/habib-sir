@@ -19,10 +19,11 @@ use App\Http\Controllers\Public\TouristAttractionController;
 use App\Http\Controllers\Public\TravelAiController;
 
 // Auth Controllers
+use App\Http\Controllers\Auth\EmailVerificationController;
+use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
-use Illuminate\Foundation\Auth\EmailVerificationRequest;
-use Illuminate\Http\Request;
+use App\Http\Controllers\Auth\ResetPasswordController;
 
 // Admin Controllers
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
@@ -97,14 +98,14 @@ Route::post('/contact', [ContactController::class, 'store'])->middleware('thrott
 
 // Travel AI Assistant
 Route::post('/travel-ai/ask', [TravelAiController::class, 'ask'])->middleware('throttle:20,1')->name('travel-ai.ask');
-Route::get('/travel-ai/history', [TravelAiController::class, 'history'])->name('travel-ai.history');
-Route::delete('/travel-ai/history', [TravelAiController::class, 'clear'])->name('travel-ai.clear');
+Route::get('/travel-ai/history', [TravelAiController::class, 'history'])->middleware('throttle:30,1')->name('travel-ai.history');
+Route::delete('/travel-ai/history', [TravelAiController::class, 'clear'])->middleware('throttle:15,1')->name('travel-ai.clear');
 
 // Inquiries / Bookings
 Route::post('/bookings', [BookingController::class, 'store'])->middleware('throttle:5,1')->name('bookings.store');
 Route::middleware('auth')->group(function () {
     Route::get('/my-bookings', [BookingController::class, 'myBookings'])->name('my-bookings');
-    Route::post('/bookings/{reference}/cancel', [BookingController::class, 'cancel'])->name('bookings.cancel');
+    Route::post('/bookings/{reference}/cancel', [BookingController::class, 'cancel'])->middleware('throttle:10,1')->name('bookings.cancel');
     Route::get('/bookings/{reference}/voucher', [BookingController::class, 'voucher'])->name('bookings.voucher');
 });
 
@@ -123,36 +124,21 @@ Route::get('/register', [RegisterController::class, 'showRegistrationForm'])->na
 Route::post('/register', [RegisterController::class, 'register'])->middleware('throttle:5,1')->name('register.submit');
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
+Route::middleware('guest')->group(function () {
+    Route::get('/forgot-password', [ForgotPasswordController::class, 'showLinkRequestForm'])->name('password.request');
+    Route::post('/forgot-password', [ForgotPasswordController::class, 'sendResetLinkEmail'])->middleware('throttle:5,1')->name('password.email');
+    Route::get('/reset-password/{token}', [ResetPasswordController::class, 'showResetForm'])->name('password.reset');
+    Route::post('/reset-password', [ResetPasswordController::class, 'reset'])->middleware('throttle:5,1')->name('password.update');
+});
+
 Route::middleware('auth')->group(function () {
-    Route::get('/email/verify', function (Request $request) {
-        if ($request->user()->hasVerifiedEmail()) {
-            return redirect()->route('my-bookings');
-        }
-
-        return view('pages.auth.verify-email');
-    })->name('verification.notice');
-
-    Route::get('/email/verify/{id}/{hash}', function (EmailVerificationRequest $request) {
-        $request->fulfill();
-
-        return redirect()->route('my-bookings')->with('success', 'Your email address has been verified! Any guest bookings matching your email are now unlocked.');
-    })->middleware(['signed', 'throttle:6,1'])->name('verification.verify');
-
-    Route::post('/email/verification-notification', function (Request $request) {
-        if ($request->user()->hasVerifiedEmail()) {
-            return redirect()->route('my-bookings');
-        }
-
-        try {
-            $request->user()->sendEmailVerificationNotification();
-        } catch (\Throwable $e) {
-            report($e);
-
-            return back()->with('error', 'Unable to send verification email right now. Please try again later or contact support.');
-        }
-
-        return back()->with('success', 'A fresh verification link has been sent to your email address.');
-    })->middleware('throttle:6,1')->name('verification.send');
+    Route::get('/email/verify', [EmailVerificationController::class, 'notice'])->name('verification.notice');
+    Route::get('/email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])
+        ->middleware(['signed', 'throttle:6,1'])
+        ->name('verification.verify');
+    Route::post('/email/verification-notification', [EmailVerificationController::class, 'resend'])
+        ->middleware('throttle:6,1')
+        ->name('verification.send');
 });
 
 /*
@@ -184,6 +170,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     // Services, Archives, FAQs, Partners Management
     Route::resource('services', AdminServiceController::class)->except(['create', 'show', 'edit']);
     Route::resource('archives', AdminArchiveController::class)->except(['create', 'show', 'edit']);
+    Route::delete('/archives/{id}/gallery', [AdminArchiveController::class, 'destroyGalleryImage'])->name('archives.gallery.destroy');
     Route::resource('faqs', AdminFaqController::class)->except(['create', 'show', 'edit']);
     Route::resource('partners', AdminPartnerController::class)->except(['create', 'show', 'edit']);
 

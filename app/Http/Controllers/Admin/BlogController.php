@@ -16,7 +16,15 @@ class BlogController extends Controller
         $query = Blog::with('user');
 
         if ($request->filled('search')) {
-            $query->where('title', 'like', '%' . $request->search . '%');
+            $s = trim((string) $request->search);
+            $query->where(function ($q) use ($s) {
+                $q->where('title', 'like', "%{$s}%")
+                  ->orWhere('category', 'like', "%{$s}%");
+            });
+        }
+
+        if ($request->filled('is_published')) {
+            $query->where('is_published', $request->boolean('is_published'));
         }
 
         $blogs = $query->latest()->paginate(15)->withQueryString();
@@ -33,6 +41,7 @@ class BlogController extends Controller
     {
         $validated = $request->validate([
             'title' => 'required|string|max:255',
+            'slug' => 'nullable|string|max:255',
             'category' => 'required|string|max:100',
             'excerpt' => 'nullable|string|max:500',
             'content' => 'required|string',
@@ -47,7 +56,9 @@ class BlogController extends Controller
 
         unset($validated['featured_image_file']);
         $validated['user_id'] = Auth::id();
-        $validated['slug'] = SiteCacheService::uniqueSlug(Blog::class, $validated['title']);
+        $validated['slug'] = !empty($validated['slug'])
+            ? SiteCacheService::uniqueSlug(Blog::class, $validated['slug'])
+            : SiteCacheService::uniqueSlug(Blog::class, $validated['title']);
         $validated['is_published'] = $request->boolean('is_published');
         $validated['published_at'] = $validated['is_published'] ? now() : null;
 
@@ -66,9 +77,11 @@ class BlogController extends Controller
     public function update(Request $request, $id)
     {
         $blog = Blog::findOrFail($id);
+        $oldImage = $blog->featured_image;
 
         $validated = $request->validate([
             'title' => 'required|string|max:255',
+            'slug' => 'nullable|string|max:255',
             'category' => 'required|string|max:100',
             'excerpt' => 'nullable|string|max:500',
             'content' => 'required|string',
@@ -78,12 +91,21 @@ class BlogController extends Controller
         ]);
 
         if ($request->hasFile('featured_image_file')) {
-            SiteCacheService::deletePublicStorageFile($blog->featured_image);
+            SiteCacheService::deletePublicStorageFile($oldImage);
             $validated['featured_image'] = SiteCacheService::storeMediaFile($request->file('featured_image_file'), 'blogs', 'blog');
+        } elseif ($request->has('featured_image')) {
+            $submittedImg = trim((string) ($validated['featured_image'] ?? ''));
+            $validated['featured_image'] = $submittedImg !== '' ? $submittedImg : null;
+            if ($oldImage && $oldImage !== $validated['featured_image']) {
+                SiteCacheService::deletePublicStorageFile($oldImage);
+            }
         }
 
         unset($validated['featured_image_file']);
-        $validated['slug'] = SiteCacheService::uniqueSlug(Blog::class, $validated['title'], $blog->id);
+        $submittedSlug = trim((string) ($validated['slug'] ?? ''));
+        $validated['slug'] = ($submittedSlug !== '' && $submittedSlug !== $blog->slug)
+            ? SiteCacheService::uniqueSlug(Blog::class, $submittedSlug, $blog->id)
+            : $blog->slug;
         $validated['is_published'] = $request->boolean('is_published');
         if ($validated['is_published'] && !$blog->published_at) {
             $validated['published_at'] = now();

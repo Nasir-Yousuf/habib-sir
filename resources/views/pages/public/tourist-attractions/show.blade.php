@@ -56,7 +56,7 @@
                             <div class="col-md-6">
                                 <div class="card border-0 shadow-sm rounded-4 overflow-hidden h-100 bg-white">
                                     <div style="height: 180px;">
-                                        <img src="{{ asset($dest->banner_image ?? 'assets/images/sundorbon.webp') }}" alt="{{ $dest->name }}" class="w-100 h-100 object-fit-cover">
+                                        <img src="{{ asset($dest->banner_image ?? 'assets/images/sundorbon.webp') }}" alt="{{ $dest->name }}" loading="lazy" decoding="async" class="w-100 h-100 object-fit-cover">
                                     </div>
                                     <div class="card-body p-4">
                                         <h4 class="h5 fw-bold mb-1">{{ $dest->name }}</h4>

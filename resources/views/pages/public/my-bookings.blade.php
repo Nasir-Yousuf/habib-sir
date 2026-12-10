@@ -1,14 +1,14 @@
 @extends('layouts.public')
 
-@section('title', 'My Bookings & Inquiries | Bongo Tanbo Travels')
-@section('meta_description', 'View your personalized travel reservations, itinerary schedules, booking status, and tour vouchers with Bongo Tanbo Travels.')
+@section('title', 'My Bookings & Inquiries | ' . ($siteSettings['company_name'] ?? 'Bongo Tanbo Travels'))
+@section('meta_description', 'View your personalized travel reservations, itinerary schedules, booking status, and tour vouchers with ' . ($siteSettings['company_name'] ?? 'Bongo Tanbo Travels') . '.')
 @section('meta_robots', 'noindex, nofollow')
 
 @section('content')
 <!-- Page Header Banner -->
-<div class="page-banner bg-dark text-white py-5 position-relative" style="background: linear-gradient(rgba(14,27,39,0.85), rgba(14,27,39,0.85)), url('{{ asset('assets/images/kaptai-lake.webp') }}') center/cover;">
+<div class="page-banner bg-dark text-white py-5 position-relative" style="background: linear-gradient(rgba(14,27,39,0.85), rgba(14,27,39,0.85)), url('{{ asset($siteSettings['my_bookings_banner'] ?? ($siteSettings['destinations_banner'] ?? 'assets/images/kaptai-lake.webp')) }}') center/cover;">
     <div class="container py-4 text-center">
-        <span class="badge px-3 py-2 rounded-pill fs-7 fw-bold mb-2 text-white" style="background-color: #809e40;">TRAVELER DASHBOARD</span>
+        <span class="badge px-3 py-2 rounded-pill fs-7 fw-bold mb-2 text-white" style="background-color: var(--theme-color);">TRAVELER DASHBOARD</span>
         <h1 class="display-6 fw-bold text-white mb-2">My Bookings &amp; Trips</h1>
         <p class="text-white-50 mb-0">Welcome back, {{ $user->name }}! Manage your tour inquiries, check confirmation status, and access your tour vouchers.</p>
     </div>
@@ -20,7 +20,7 @@
         <div class="col-lg-4 mb-4">
             <div class="card border-0 shadow-sm rounded-4 p-4 sticky-top" style="top: 100px; z-index: 10;">
                 <div class="text-center pb-3 border-bottom mb-3">
-                    <div class="rounded-circle d-inline-flex align-items-center justify-content-center text-white fw-bold mb-3 shadow" style="width: 72px; height: 72px; background: linear-gradient(135deg, #809e40, #5c7526); font-size: 26px;">
+                    <div class="rounded-circle d-inline-flex align-items-center justify-content-center text-white fw-bold mb-3 shadow" style="width: 72px; height: 72px; background: linear-gradient(135deg, #006a4e, #004d38); font-size: 26px;">
                         {{ strtoupper(substr($user->name, 0, 1)) }}
                     </div>
                     <h5 class="fw-bold mb-1 text-dark">{{ $user->name }}</h5>
@@ -134,8 +134,9 @@
                                                 <span><i class="far fa-calendar-check text-success me-1"></i> Departs: <strong>{{ \Carbon\Carbon::parse($booking->departure_date)->format('d M, Y') }}</strong></span>
                                             @endif
                                             <span><i class="fas fa-user-friends text-primary me-1"></i> {{ $booking->adults_count }} Adult{{ $booking->adults_count > 1 ? 's' : '' }} @if($booking->children_count > 0), {{ $booking->children_count }} Child{{ $booking->children_count > 1 ? 'ren' : '' }} @endif</span>
-                                            @if($booking->tour && $booking->tour->starting_price)
-                                                <span><i class="fas fa-tag text-warning me-1"></i> {{ $booking->tour->formattedPrice(max(1, $booking->adults_count)) }} est.</span>
+                                            @php $bookingTotal = $booking->formattedTotalPrice(); @endphp
+                                            @if($bookingTotal !== '')
+                                                <span><i class="fas fa-tag text-warning me-1"></i> {{ $bookingTotal }} est.@if($booking->children_count > 0) (adults base)@endif</span>
                                             @endif
                                         </div>
 
@@ -151,8 +152,8 @@
                                             <a href="{{ route('bookings.voucher', $booking->booking_reference) }}" class="btn btn-outline-success btn-sm rounded-pill py-2 px-3 fw-bold" target="_blank">
                                                 <i class="fas fa-file-invoice me-1"></i> Tour Voucher
                                             </a>
-                                            @php $waNum = preg_replace('/[^0-9]/', '', $siteSettings['bd_whatsapp_number'] ?? '8801577509112'); @endphp
-                                            <a href="https://wa.me/{{ $waNum }}?text={{ urlencode('Hello Bongo Tanbo, I am inquiring regarding my booking reference: ' . $booking->booking_reference) }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-light border rounded-pill py-2 px-3 text-success fw-semibold">
+                                            @php $waNum = \App\Services\SiteCacheService::formatWhatsAppNumber($siteSettings['bd_whatsapp_number'] ?? '8801577509112'); @endphp
+                                            <a href="https://wa.me/{{ $waNum }}?text={{ urlencode('Hello ' . ($siteSettings['company_name'] ?? 'Bongo Tanbo Travels') . ', I am inquiring regarding my booking reference: ' . $booking->booking_reference) }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-light border rounded-pill py-2 px-3 text-success fw-semibold">
                                                 <i class="fab fa-whatsapp me-1"></i> WhatsApp Support
                                             </a>
                                             @if($booking->status === 'pending')

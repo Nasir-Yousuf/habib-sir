@@ -283,6 +283,7 @@ CONTEXT;
     {
         $q = Str::lower($message);
         $settings = SiteSetting::pluck('value', 'key')->toArray();
+        $companyName = $settings['company_name'] ?? 'Bongo Tanbo Travels';
         $whatsapp = $settings['bd_whatsapp_number'] ?? '+8801577509112';
         $email = $settings['bd_email'] ?? 'bongotanbo@gmail.com';
 
@@ -290,7 +291,7 @@ CONTEXT;
             $bdAddress = $settings['bd_office_address'] ?? 'Nipobon (1st Floor), House No. 6, Road No. 8, Sector 11, Uttara, Dhaka 1230';
             $jpAddress = $settings['jp_office_address'] ?? 'Fukuoka Ken Fukuoka City Chuo-ku-Kego 2-9-10-201, Japan';
 
-            return "Here is how you can reach **Bongo Tanbo Travels**:\n\n"
+            return "Here is how you can reach **{$companyName}**:\n\n"
                 . "- **Bangladesh Office**: {$bdAddress} (WhatsApp: {$whatsapp}, Email: {$email})\n"
                 . "- **Japan HQ**: {$jpAddress}\n"
                 . "- Or send us a message anytime at /contact.";
@@ -327,11 +328,11 @@ CONTEXT;
                 return "- **{$tour->title}** — {$tour->duration_days} Days{$price} → /tours/{$tour->slug}";
             })->implode("\n");
 
-            return "Here are recommended **Bongo Tanbo Travels** packages:\n\n{$list}\n\n"
+            return "Here are recommended **{$companyName}** packages:\n\n{$list}\n\n"
                 . "Explore all packages at /tours, browse /destinations, or design a custom trip at /tailor-made-package.";
         }
 
-        return "Welcome to **Bongo Tanbo Travels** (Bangladesh–Japan Joint Venture)! You can explore our packages at /tours, destinations at /destinations, or request a custom itinerary at /tailor-made-package.";
+        return "Welcome to **{$companyName}** (Bangladesh–Japan Joint Venture)! You can explore our packages at /tours, destinations at /destinations, or request a custom itinerary at /tailor-made-package.";
     }
 
     private function joinOrFallback(array $items, string $fallback): string

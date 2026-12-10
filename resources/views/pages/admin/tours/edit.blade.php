@@ -11,12 +11,17 @@
 
         <div class="row g-4">
             <!-- Basic Details -->
-            <div class="col-md-8">
+            <div class="col-md-5">
                 <label class="form-label fs-7 fw-bold text-muted">Tour Title *</label>
                 <input type="text" name="title" class="form-control rounded-3" required value="{{ old('title', $tour->title) }}">
             </div>
 
             <div class="col-md-4">
+                <label class="form-label fs-7 fw-bold text-muted">URL Slug</label>
+                <input type="text" name="slug" class="form-control rounded-3 font-monospace" value="{{ old('slug', $tour->slug) }}">
+            </div>
+
+            <div class="col-md-3">
                 <label class="form-label fs-7 fw-bold text-muted">Badge Text (Optional)</label>
                 <input type="text" name="badge_text" class="form-control rounded-3" value="{{ old('badge_text', $tour->badge_text) }}">
             </div>
@@ -69,6 +74,8 @@
                     <option value="BDT" {{ $curr === 'BDT' ? 'selected' : '' }}>BDT (৳)</option>
                     <option value="USD" {{ $curr === 'USD' ? 'selected' : '' }}>USD ($)</option>
                     <option value="JPY" {{ $curr === 'JPY' ? 'selected' : '' }}>JPY (¥)</option>
+                    <option value="EUR" {{ $curr === 'EUR' ? 'selected' : '' }}>EUR (€)</option>
+                    <option value="GBP" {{ $curr === 'GBP' ? 'selected' : '' }}>GBP (£)</option>
                 </select>
             </div>
 

@@ -25,7 +25,6 @@ class TravelAiController extends Controller
         ]);
 
         $user = $request->user();
-        $history = $validated['history'] ?? [];
 
         if ($user) {
             $history = TravelAiMessage::where('user_id', $user->id)
@@ -39,6 +38,9 @@ class TravelAiController extends Controller
                 ])
                 ->values()
                 ->all();
+        } else {
+            // Read guest conversation history from server session (preventing client-forged model turns)
+            $history = $request->session()->get('travel_ai_guest_history', []);
         }
 
         $result = $this->travelAiService->ask(
@@ -63,6 +65,10 @@ class TravelAiController extends Controller
                 'message' => $result['reply'],
                 'page_url' => $pageUrl,
             ]);
+        } else {
+            $history[] = ['role' => 'user', 'text' => $validated['message']];
+            $history[] = ['role' => 'model', 'text' => $result['reply']];
+            $request->session()->put('travel_ai_guest_history', array_slice($history, -12));
         }
 
         return response()->json([
@@ -80,7 +86,7 @@ class TravelAiController extends Controller
         if (! $user) {
             return response()->json([
                 'authenticated' => false,
-                'messages' => [],
+                'messages' => $request->session()->get('travel_ai_guest_history', []),
             ]);
         }
 
@@ -109,7 +115,9 @@ class TravelAiController extends Controller
         $user = $request->user();
 
         if (! $user) {
-            return response()->json(['cleared' => false], 401);
+            $request->session()->forget('travel_ai_guest_history');
+
+            return response()->json(['cleared' => true]);
         }
 
         TravelAiMessage::where('user_id', $user->id)->delete();

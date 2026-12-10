@@ -24,7 +24,7 @@ class DivisionSeeder extends Seeder
                     ['title' => 'Padma River & Char Villages', 'place' => 'Munshiganj / Faridpur', 'desc' => 'Traditional country-boat life, hilsa fishing, and scenic crossings across the mighty Padma.'],
                 ],
                 'destination_slugs' => [],
-                'tour_slugs' => ['bangladesh-cultural-discovery-tour', '12-days-village-culture-archaeology-heritage-tour'],
+                'tour_slugs' => ['bangladesh-cultural-discovery-tour', '12-days-village-culture-archaeology-heritage-tour', '10-days-archaeological-tour-of-bangladesh'],
                 'sort_order' => 1,
             ],
             [
@@ -42,8 +42,8 @@ class DivisionSeeder extends Seeder
                     ['title' => 'Kaptai Lake & Shuvolong Falls', 'place' => 'Rangamati', 'desc' => 'Turquoise hill-lake cruises, Chakma heritage markets, and the iconic Hanging Bridge.'],
                     ['title' => 'Sitakunda Chandranath Shaktipeeth', 'place' => 'Chattogram', 'desc' => 'Sacred hilltop shrine and historic coastal pilgrimage trail overlooking the Bay of Bengal.'],
                 ],
-                'destination_slugs' => ['coxs-bazar', 'bandarban-hill-district', 'kaptai-lake-rangamati'],
-                'tour_slugs' => ['10-days-bangladesh-standard-tour', '10-days-bangladesh-discovery-tour', 'bangladesh-shaktipeeth-pilgrimage-tour'],
+                'destination_slugs' => ['coxs-bazar', 'bandarban-hill-district', 'kaptai-lake-rangamati', 'saint-martins-island'],
+                'tour_slugs' => ['10-days-bangladesh-standard-tour', '10-days-bangladesh-discovery-tour', 'bangladesh-shaktipeeth-pilgrimage-tour', 'bandarban-cloud-peaks-nafakhum-waterfall-trek', '4-days-kaptai-lake-rangamati-family-retreat', 'saint-martins-coral-island-marine-drive-photography-tour'],
                 'sort_order' => 2,
             ],
             [
@@ -59,8 +59,8 @@ class DivisionSeeder extends Seeder
                     ['title' => 'Sixty Dome Mosque (Shat Gombuj)', 'place' => 'Bagerhat', 'desc' => '15th-century terracotta Islamic architectural masterpiece built during the Bengal Sultanate.'],
                     ['title' => 'Shilaidaha Kuthibari & Lalon Akhra', 'place' => 'Kushtia', 'desc' => 'Nobel Laureate Rabindranath Tagore’s riverside estate and the mystic Baul music shrine of Lalon Fakir.'],
                 ],
-                'destination_slugs' => ['the-sundarbans'],
-                'tour_slugs' => ['7-days-bangladesh-standard-tour', '10-days-bangladesh-discovery-tour', '12-days-village-culture-archaeology-heritage-tour'],
+                'destination_slugs' => ['the-sundarbans', 'sixty-dome-mosque'],
+                'tour_slugs' => ['7-days-bangladesh-standard-tour', '10-days-bangladesh-discovery-tour', '12-days-village-culture-archaeology-heritage-tour', 'bagerhat-sixty-dome-mosque-sundarbans-heritage-escape'],
                 'sort_order' => 3,
             ],
             [
@@ -77,7 +77,7 @@ class DivisionSeeder extends Seeder
                     ['title' => 'Lalakhal, Ratargul & Tanguar Haor', 'place' => 'Sylhet / Sunamganj', 'desc' => 'Freshwater swamp forest boat trails, emerald mountain river, and expansive haor wetlands.'],
                 ],
                 'destination_slugs' => ['srimangal-tea-garden'],
-                'tour_slugs' => ['bangladesh-cultural-discovery-tour', '10-days-bangladesh-standard-tour', 'bangladesh-shaktipeeth-pilgrimage-tour'],
+                'tour_slugs' => ['bangladesh-cultural-discovery-tour', '10-days-bangladesh-standard-tour', 'bangladesh-shaktipeeth-pilgrimage-tour', 'tanguar-haor-baikka-beel-bird-watching-expedition'],
                 'sort_order' => 4,
             ],
             [
@@ -93,8 +93,8 @@ class DivisionSeeder extends Seeder
                     ['title' => 'Mahasthangarh Citadel', 'place' => 'Bogura', 'desc' => 'Oldest known urban archaeological site in Bangladesh (3rd century BCE), ancient Pundranagar.'],
                     ['title' => 'Puthia Temple Complex & Rajshahi Silk', 'place' => 'Rajshahi', 'desc' => '19th-century Govinda terracotta temples, historic zamindar palaces, and artisanal silk weaving.'],
                 ],
-                'destination_slugs' => [],
-                'tour_slugs' => ['bangladesh-cultural-discovery-tour', '12-days-village-culture-archaeology-heritage-tour'],
+                'destination_slugs' => ['paharpur-buddhist-monastery'],
+                'tour_slugs' => ['bangladesh-cultural-discovery-tour', '12-days-village-culture-archaeology-heritage-tour', '10-days-archaeological-tour-of-bangladesh'],
                 'sort_order' => 5,
             ],
             [
@@ -110,8 +110,8 @@ class DivisionSeeder extends Seeder
                     ['title' => 'Bhimruli & Atghar Floating Guava Markets', 'place' => 'Jhalokathi / Pirojpur', 'desc' => 'Hundreds of wooden canoes laden with seasonal produce gliding along tranquil backwater canals.'],
                     ['title' => 'Guthia Mosque & Durga Sagar', 'place' => 'Barishal', 'desc' => 'Ornate architectural landmarks and serene heritage lakes in southern Bangladesh.'],
                 ],
-                'destination_slugs' => [],
-                'tour_slugs' => ['10-days-bangladesh-discovery-tour'],
+                'destination_slugs' => ['kuakata'],
+                'tour_slugs' => ['10-days-bangladesh-discovery-tour', 'kuakata-sun-coast-southern-river-documentary-trail'],
                 'sort_order' => 6,
             ],
             [

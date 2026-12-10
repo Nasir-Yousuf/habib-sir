@@ -22,6 +22,7 @@
          data-endpoint="{{ route('travel-ai.ask') }}"
          data-history-url="{{ route('travel-ai.history') }}"
          data-clear-url="{{ route('travel-ai.clear') }}"
+         data-brand="{{ $siteSettings['company_name'] ?? 'Bongo Tanbo Travels' }}"
          data-authenticated="{{ auth()->check() ? '1' : '0' }}"
          data-csrf="{{ csrf_token() }}">
     <div class="chat-header">
@@ -51,7 +52,7 @@
             <button type="button" class="quick-prompt-chip" data-prompt="Suggest a 7-day Bangladesh tour itinerary.">
                 7-Day Bangladesh Trip
             </button>
-            <button type="button" class="quick-prompt-chip" data-prompt="Tell me about Bongo Tanbo Travels and your Bangladesh–Japan joint venture.">
+            <button type="button" class="quick-prompt-chip" data-prompt="Tell me about {{ $siteSettings['company_name'] ?? 'Bongo Tanbo Travels' }} and your Bangladesh–Japan joint venture.">
                 About Our Agency
             </button>
             <button type="button" class="quick-prompt-chip" data-prompt="How can I request a tailor-made or custom tour package?">

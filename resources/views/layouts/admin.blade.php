@@ -4,10 +4,10 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <title>@yield('title', 'Admin Dashboard') | Bongo Tanbo Travels</title>
+    <title>@yield('title', 'Admin Dashboard') | {{ $siteSettings['company_name'] ?? 'Bongo Tanbo Travels' }}</title>
     
     <!-- Favicon -->
-    <link rel="shortcut icon" href="{{ asset('assets/images/logo.webp') }}" type="image/x-icon">
+    <link rel="shortcut icon" href="{{ asset($siteSettings['site_logo'] ?? 'assets/images/logo.webp') }}" type="image/x-icon">
 
     <!-- Bootstrap 5 & Icons -->
     <link rel="stylesheet" href="{{ asset('css/bootstrap.min.css') }}">
@@ -20,7 +20,7 @@
 
     <style>
         :root {
-            --admin-primary: #809e40;
+            --admin-primary: #006a4e;
             --admin-dark: #0e1b27;
             --admin-sidebar-bg: #121915;
             --admin-sidebar-width: 260px;
@@ -77,7 +77,7 @@
         .admin-sidebar .nav-link:hover, 
         .admin-sidebar .nav-link.active {
             color: #ffffff;
-            background-color: rgba(128, 158, 64, 0.25);
+            background-color: rgba(0, 106, 78, 0.35);
             border-left: 4px solid var(--admin-primary);
         }
         .admin-sidebar .nav-link i {
@@ -172,6 +172,16 @@
             gap: 4px;
             margin-bottom: 0;
         }
+        /* Utility extensions missing from Bootstrap 5.3 */
+        .fs-7 { font-size: 0.875rem !important; }
+        .fs-8 { font-size: 0.75rem !important; }
+        .leading-relaxed { line-height: 1.7; }
+        @media (min-width: 576px) { .w-sm-auto { width: auto !important; } }
+        @media (min-width: 768px) {
+            .w-md-auto { width: auto !important; }
+            .fs-md-5 { font-size: 1.25rem !important; }
+        }
+        @media (min-width: 992px) { .w-lg-auto { width: auto !important; } }
 
         /* ==========================================================================
            MOBILE & TABLET BREAKPOINTS (< 992px)
@@ -236,9 +246,9 @@
             <!-- Sidebar Header with Logo & Mobile Close Button -->
             <div class="d-flex align-items-center justify-content-between mb-3 px-2 pt-1">
                 <a href="{{ route('admin.dashboard') }}" class="d-flex align-items-center gap-2 text-white text-decoration-none">
-                    <img src="{{ asset('assets/images/logo.webp') }}" alt="Logo" width="38" height="38">
+                    <img src="{{ asset($siteSettings['site_logo'] ?? 'assets/images/logo.webp') }}" alt="Logo" width="38" height="38">
                     <div>
-                        <span class="fs-6 fw-bold d-block text-white" style="line-height: 1.1;">Bongo Tanbo</span>
+                        <span class="fs-6 fw-bold d-block text-white" style="line-height: 1.1;">{{ Str::limit($siteSettings['company_name'] ?? 'Bongo Tanbo', 18) }}</span>
                         <span class="text-success fw-semibold" style="font-size: 11px;">Administration</span>
                     </div>
                 </a>
@@ -400,7 +410,7 @@
 
             <!-- Admin Footer -->
             <footer class="p-3 text-center text-muted fs-8 bg-white border-top">
-                &copy; {{ date('Y') }} Bongo Tanbo Travels. Administrative Management System.
+                &copy; {{ date('Y') }} {{ $siteSettings['company_name'] ?? 'Bongo Tanbo Travels' }}. Administrative Management System.
             </footer>
         </div>
     </div>
@@ -448,6 +458,16 @@
                     link.addEventListener('click', closeSidebar);
                 });
             }
+
+            // Re-open the submitted modal after server-side validation failures
+            @if($errors->any() && old('_modal_target'))
+                const modalSelector = @json(old('_modal_target'));
+                const modalId = typeof modalSelector === 'string' ? modalSelector.replace(/^#/, '') : '';
+                const failedModalEl = modalId ? document.getElementById(modalId) : null;
+                if (failedModalEl && window.bootstrap && window.bootstrap.Modal) {
+                    window.bootstrap.Modal.getOrCreateInstance(failedModalEl).show();
+                }
+            @endif
         });
     </script>
     @yield('extra_js')

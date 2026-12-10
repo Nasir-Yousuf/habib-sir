@@ -7,6 +7,7 @@ use App\Models\Archive;
 use App\Models\Blog;
 use App\Models\Destination;
 use App\Models\Division;
+use App\Models\GalleryFolder;
 use App\Models\Service;
 use App\Models\Tour;
 use App\Services\SiteCacheService;
@@ -23,8 +24,9 @@ class SitemapController extends Controller
             $services = Service::where('is_active', true)->orderBy('sort_order')->get();
             $archives = Archive::where('is_active', true)->orderBy('sort_order')->get();
             $divisions = Division::orderBy('sort_order')->get();
+            $folders = GalleryFolder::where('is_active', true)->orderBy('sort_order')->get();
 
-            return view('pages.public.sitemap', compact('tours', 'destinations', 'blogs', 'services', 'archives', 'divisions'))->render();
+            return view('pages.public.sitemap', compact('tours', 'destinations', 'blogs', 'services', 'archives', 'divisions', 'folders'))->render();
         });
 
         return response($content, 200)->header('Content-Type', 'text/xml');

@@ -15,7 +15,7 @@ return [
 
     'default' => env('FILESYSTEM_DISK', 'local'),
 
-    'media_disk' => env('MEDIA_DISK', env('FILESYSTEM_DISK') === 's3' ? 's3' : 'public'),
+    'media_disk' => env('MEDIA_DISK') ?: (env('FILESYSTEM_DISK') === 's3' ? 's3' : 'public'),
 
     /*
     |--------------------------------------------------------------------------

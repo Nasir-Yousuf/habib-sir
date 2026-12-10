@@ -8,14 +8,21 @@
     <div class="row g-3 align-items-center">
         <div class="col-12 col-lg-8">
             <form action="{{ route('admin.blogs.index') }}" method="GET" class="row g-2 align-items-center">
-                <div class="col-9 col-sm-6">
+                <div class="col-12 col-sm-5">
                     <div class="input-group input-group-sm">
                         <input type="text" name="search" class="form-control" placeholder="Search blog articles..." value="{{ request('search') }}">
                         <button type="submit" class="btn btn-outline-secondary" aria-label="Search"><i class="fas fa-search"></i></button>
                     </div>
                 </div>
-                @if(request()->filled('search'))
-                    <div class="col-3 col-sm-2">
+                <div class="col-8 col-sm-4">
+                    <select name="is_published" class="form-select form-select-sm" onchange="this.form.submit()">
+                        <option value="">All Statuses</option>
+                        <option value="1" {{ request('is_published') === '1' ? 'selected' : '' }}>Published</option>
+                        <option value="0" {{ request('is_published') === '0' ? 'selected' : '' }}>Draft</option>
+                    </select>
+                </div>
+                @if(request()->anyFilled(['search', 'is_published']))
+                    <div class="col-4 col-sm-3">
                         <a href="{{ route('admin.blogs.index') }}" class="btn btn-sm btn-outline-danger w-100 btn-touch">Reset</a>
                     </div>
                 @endif
@@ -126,5 +133,11 @@
     @empty
         <div class="admin-mobile-card text-center text-muted py-5">No blog articles found.</div>
     @endforelse
+
+    @if($blogs->hasPages())
+        <div class="pt-2 d-flex justify-content-center">
+            {{ $blogs->links('pagination::bootstrap-5') }}
+        </div>
+    @endif
 </div>
 @endsection

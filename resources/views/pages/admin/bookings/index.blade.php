@@ -61,9 +61,9 @@
             <tbody class="small">
                 @forelse($bookings as $b)
                     @php
-                        $tourTitle = $b->destination_interest ?? ($b->tour->title ?? 'Custom Inquiry');
-                        $waPhone = preg_replace('/[^0-9]/', '', $b->customer_phone);
-                        $waText = urlencode("Hello {$b->customer_name}, thank you for your booking inquiry ({$b->booking_reference}) with Bongo Tanbo Travels regarding {$tourTitle}.");
+                        $tourTitle = $b->resolvedTourTitle();
+                        $waPhone = \App\Services\SiteCacheService::formatWhatsAppNumber($b->customer_phone);
+                        $waText = urlencode("Hello {$b->customer_name}, thank you for your booking inquiry ({$b->booking_reference}) with " . ($siteSettings['company_name'] ?? 'Bongo Tanbo Travels') . " regarding {$tourTitle}.");
                     @endphp
                     <tr>
                         <td class="fw-bold text-dark font-monospace">{{ $b->booking_reference }}</td>
@@ -158,9 +158,9 @@
 <div class="d-md-none d-flex flex-column gap-3">
     @forelse($bookings as $b)
         @php
-            $tourTitle = $b->destination_interest ?? ($b->tour->title ?? 'Custom Inquiry');
-            $waPhone = preg_replace('/[^0-9]/', '', $b->customer_phone);
-            $waText = urlencode("Hello {$b->customer_name}, thank you for your booking inquiry ({$b->booking_reference}) with Bongo Tanbo Travels regarding {$tourTitle}.");
+            $tourTitle = $b->resolvedTourTitle();
+            $waPhone = \App\Services\SiteCacheService::formatWhatsAppNumber($b->customer_phone);
+            $waText = urlencode("Hello {$b->customer_name}, thank you for your booking inquiry ({$b->booking_reference}) with " . ($siteSettings['company_name'] ?? 'Bongo Tanbo Travels') . " regarding {$tourTitle}.");
         @endphp
         <div class="admin-mobile-card">
             <!-- Card Top: Ref & Created Date -->

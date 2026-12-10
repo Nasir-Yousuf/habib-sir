@@ -30,7 +30,10 @@ class HomeController extends Controller
         });
 
         $destinations = Cache::remember(SiteCacheService::ALL_DESTINATIONS, 3600, function () {
-            return Destination::where('is_featured', true)->get();
+            return Destination::where('is_featured', true)
+                ->orderBy('sort_order')
+                ->orderBy('id')
+                ->get();
         });
 
         $latestBlogs = Cache::remember(SiteCacheService::HOME_LATEST_BLOGS, 3600, function () {

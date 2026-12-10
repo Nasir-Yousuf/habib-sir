@@ -27,11 +27,10 @@
                 <label for="filterDuration">Duration</label>
                 <select id="filterDuration" name="duration" class="form-select border-0 p-0 shadow-none">
                     <option value="">Select Duration</option>
-                    <option value="3-days" {{ request('duration') == '3-days' ? 'selected' : '' }}>Up to 3 Days</option>
-                    <option value="5-days" {{ request('duration') == '5-days' ? 'selected' : '' }}>5 Days</option>
-                    <option value="7-days" {{ request('duration') == '7-days' ? 'selected' : '' }}>7 Days</option>
-                    <option value="8-days" {{ request('duration') == '8-days' ? 'selected' : '' }}>8 Days</option>
-                    <option value="10-days" {{ request('duration') == '10-days' ? 'selected' : '' }}>10 Days</option>
+                    <option value="1-3-days" {{ in_array(request('duration'), ['1-3-days', '3-days'], true) ? 'selected' : '' }}>1–3 Days</option>
+                    <option value="4-6-days" {{ in_array(request('duration'), ['4-6-days', '5-days'], true) ? 'selected' : '' }}>4–6 Days</option>
+                    <option value="7-9-days" {{ in_array(request('duration'), ['7-9-days', '7-days', '8-days'], true) ? 'selected' : '' }}>7–9 Days</option>
+                    <option value="10-11-days" {{ in_array(request('duration'), ['10-11-days', '10-days'], true) ? 'selected' : '' }}>10–11 Days</option>
                     <option value="12-days" {{ request('duration') == '12-days' ? 'selected' : '' }}>12+ Days</option>
                 </select>
             </div>

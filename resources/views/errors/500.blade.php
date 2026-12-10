@@ -1,6 +1,6 @@
 @extends('layouts.public')
 
-@section('title', 'Server Error (500) | Bongo Tanbo Travels')
+@section('title', 'Server Error (500) | ' . ($siteSettings['company_name'] ?? 'Bongo Tanbo Travels'))
 
 @section('content')
 <section class="py-5 my-5 text-center">

@@ -32,7 +32,22 @@ class SecurityHeadersMiddleware
         // 5. Permissions Policy: Disable invasive browser hardware APIs
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(self)');
 
-        // 6. Strict Transport Security (HSTS): Enforce HTTPS in production
+        // 6. Content-Security-Policy baseline protecting against unexpected script/frame origins
+        $csp = implode('; ', [
+            "default-src 'self'",
+            "script-src 'self' 'unsafe-inline' https://translate.google.com https://translate.googleapis.com https://translate-pa.googleapis.com https://www.gstatic.com",
+            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://www.gstatic.com https://translate.googleapis.com",
+            "font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com",
+            "img-src 'self' data: blob: https:",
+            "frame-src 'self' https://www.google.com https://maps.google.com https://translate.google.com",
+            "connect-src 'self' https://translate.googleapis.com https://translate-pa.googleapis.com",
+            "object-src 'none'",
+            "base-uri 'self'",
+            "form-action 'self'",
+        ]);
+        $response->headers->set('Content-Security-Policy', $csp);
+
+        // 7. Strict Transport Security (HSTS): Enforce HTTPS in production
         if ($request->isSecure() || app()->environment('production')) {
             $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
         }

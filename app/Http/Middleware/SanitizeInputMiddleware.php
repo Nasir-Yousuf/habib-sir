@@ -27,7 +27,8 @@ class SanitizeInputMiddleware
      */
     public function handle(Request $request, Closure $next): Response
     {
-        $input = $request->all();
+        $fileKeys = array_keys($request->allFiles());
+        $input = $fileKeys !== [] ? $request->except($fileKeys) : $request->all();
 
         array_walk_recursive($input, function (&$value, $key) {
             if (! is_string($value) || in_array((string) $key, self::EXCLUDED_KEYS, true)) {

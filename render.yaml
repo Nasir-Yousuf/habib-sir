@@ -6,7 +6,7 @@ services:
     plan: free
     region: oregon
     branch: main
-    healthCheckPath: /
+    healthCheckPath: /up
     autoDeploy: true
     envVars:
       - key: APP_NAME
@@ -15,8 +15,9 @@ services:
         value: production
       - key: APP_DEBUG
         value: "false"
+      # Generate with: php artisan key:generate --show (must be base64:<32-bytes>)
       - key: APP_KEY
-        generateValue: true
+        sync: false
       - key: APP_URL
         sync: false
       - key: LOG_CHANNEL
@@ -36,11 +37,11 @@ services:
       - key: DB_PASSWORD
         sync: false
       - key: MYSQL_ATTR_SSL_CA
-        value: "true"
+        value: /etc/ssl/certs/ca-certificates.crt
       - key: MYSQL_ATTR_SSL_VERIFY_SERVER_CERT
-        value: "false"
+        value: "true"
       - key: SESSION_DRIVER
-        value: cookie
+        value: database
       - key: SESSION_ENCRYPT
         value: "true"
       - key: SESSION_SECURE_COOKIE
@@ -51,9 +52,12 @@ services:
         value: lax
       - key: CACHE_STORE
         value: file
-      # Persistent Media Storage (Render Free Tier has an ephemeral disk; set MEDIA_DISK=s3 with Cloudflare R2 / S3 credentials)
+      - key: QUEUE_CONNECTION
+        value: sync
+      # Persistent Media Storage: Render Free Tier uses an ephemeral disk.
+      # Set MEDIA_DISK=s3 and supply Cloudflare R2 / AWS S3 credentials in Render Dashboard.
       - key: MEDIA_DISK
-        value: public
+        sync: false
       - key: AWS_ACCESS_KEY_ID
         sync: false
       - key: AWS_SECRET_ACCESS_KEY
@@ -68,5 +72,28 @@ services:
         sync: false
       - key: AWS_USE_PATH_STYLE_ENDPOINT
         value: "true"
+      # Transactional Email (SMTP for verification, password resets, bookings, and inquiries)
+      # Use smtp for STARTTLS on port 587 or smtps for implicit TLS on port 465 (never tls)
+      - key: MAIL_MAILER
+        sync: false
+      - key: MAIL_SCHEME
+        value: smtp
+      - key: MAIL_HOST
+        sync: false
+      - key: MAIL_PORT
+        value: "587"
+      - key: MAIL_USERNAME
+        sync: false
+      - key: MAIL_PASSWORD
+        sync: false
+      - key: MAIL_FROM_ADDRESS
+        sync: false
+      - key: MAIL_FROM_NAME
+        value: "Bongo Tanbo Travels"
+      # Travel AI Assistant (Gemini API)
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-flash-latest
       - key: TRUSTED_PROXIES
         value: "*"

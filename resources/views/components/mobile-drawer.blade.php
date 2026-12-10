@@ -63,15 +63,15 @@
                     <li><a href="{{ route('admin.dashboard') }}" class="text-success fw-bold"><i class="fas fa-user-shield me-1"></i> Admin Dashboard</a></li>
                 @else
                     <li><a href="{{ route('my-bookings') }}" class="text-success fw-bold"><i class="fas fa-suitcase-rolling me-1"></i> My Bookings &amp; Trips</a></li>
-                    <li>
-                        <form action="{{ route('logout') }}" method="POST" class="d-inline">
-                            @csrf
-                            <button type="submit" class="btn btn-link text-danger p-0 fw-bold fs-7 text-decoration-none">
-                                <i class="fas fa-sign-out-alt me-1"></i> Logout ({{ Auth::user()->name }})
-                            </button>
-                        </form>
-                    </li>
                 @endif
+                <li>
+                    <form action="{{ route('logout') }}" method="POST" class="d-inline">
+                        @csrf
+                        <button type="submit" class="btn btn-link text-danger p-0 fw-bold fs-7 text-decoration-none">
+                            <i class="fas fa-sign-out-alt me-1"></i> Logout ({{ Auth::user()->name }})
+                        </button>
+                    </form>
+                </li>
             @else
                 <li><a href="{{ route('login') }}"><i class="far fa-user me-1"></i> Sign In</a></li>
                 <li><a href="{{ route('register') }}" class="text-success fw-bold"><i class="fas fa-user-plus me-1"></i> Create Account</a></li>
@@ -79,8 +79,16 @@
         </ul>
     </div>
 
-    <!-- Mobile Contact & Social Details -->
+    <!-- Mobile Language, Contact & Social Details -->
     <div class="mt-4 pt-3 border-top">
+        <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
+            <span class="text-muted fs-7 fw-semibold"><i class="fas fa-globe me-1 text-success"></i> Language</span>
+            <div class="d-flex gap-1">
+                <a href="#" class="btn btn-sm btn-outline-secondary rounded-pill px-2 py-0 fs-8 lang-option" data-lang="en">EN</a>
+                <a href="#" class="btn btn-sm btn-outline-secondary rounded-pill px-2 py-0 fs-8 lang-option" data-lang="bn">বাংলা</a>
+                <a href="#" class="btn btn-sm btn-outline-secondary rounded-pill px-2 py-0 fs-8 lang-option" data-lang="ja">日本語</a>
+            </div>
+        </div>
         <a href="{{ route('tailor-made') }}" class="theme-btn w-100 justify-content-center mb-3">
             Book Now <i class="far fa-calendar-check ms-1"></i>
         </a>

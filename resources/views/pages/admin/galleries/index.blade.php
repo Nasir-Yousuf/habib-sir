@@ -5,12 +5,39 @@
 
 @section('content')
 <div class="card border-0 shadow-sm rounded-4 p-3 p-md-4 bg-white mb-4">
-    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-3">
-        <div>
-            <h5 class="fw-bold mb-1">Travel Photo Archive</h5>
-            <p class="text-muted small mb-0">Upload and organize photos displayed on the public Gallery page.</p>
+    <div class="row g-3 align-items-center mb-3">
+        <div class="col-12 col-lg-8">
+            <form action="{{ route('admin.galleries.index') }}" method="GET" class="row g-2 align-items-center">
+                <div class="col-12 col-sm-4">
+                    <div class="input-group input-group-sm">
+                        <input type="text" name="search" class="form-control" placeholder="Search title or tag..." value="{{ request('search') }}">
+                        <button type="submit" class="btn btn-outline-secondary" aria-label="Search"><i class="fas fa-search"></i></button>
+                    </div>
+                </div>
+                <div class="col-6 col-sm-3">
+                    <select name="folder_id" class="form-select form-select-sm" onchange="this.form.submit()">
+                        <option value="">All Folders</option>
+                        @foreach(($folders ?? collect()) as $folder)
+                            <option value="{{ $folder->id }}" {{ request('folder_id') == $folder->id ? 'selected' : '' }}>{{ $folder->title }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-6 col-sm-3">
+                    <select name="destination_id" class="form-select form-select-sm" onchange="this.form.submit()">
+                        <option value="">All Destinations</option>
+                        @foreach($destinations as $dest)
+                            <option value="{{ $dest->id }}" {{ request('destination_id') == $dest->id ? 'selected' : '' }}>{{ $dest->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                @if(request()->anyFilled(['search', 'folder_id', 'destination_id']))
+                    <div class="col-12 col-sm-2">
+                        <a href="{{ route('admin.galleries.index') }}" class="btn btn-sm btn-outline-danger w-100 btn-touch">Reset</a>
+                    </div>
+                @endif
+            </form>
         </div>
-        <div class="d-flex flex-wrap gap-2 w-100 w-sm-auto">
+        <div class="col-12 col-lg-4 d-flex flex-wrap justify-content-lg-end gap-2">
             <button type="button" class="btn btn-outline-success rounded-pill px-4 btn-touch" data-bs-toggle="modal" data-bs-target="#addFolderModal">
                 <i class="fas fa-folder-plus me-1"></i> Add Folder
             </button>
@@ -109,6 +136,7 @@
         <div class="modal-content border-0 shadow-lg rounded-4">
             <form action="{{ route('admin.galleries.store') }}" method="POST" enctype="multipart/form-data">
                 @csrf
+                <input type="hidden" name="_modal_target" value="addGalleryModal">
                 <div class="modal-header border-bottom p-4">
                     <h5 class="modal-title fw-bold">Add Gallery Photo</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -116,7 +144,7 @@
                 <div class="modal-body p-4">
                     <div class="mb-3">
                         <label class="form-label small fw-bold text-muted">Photo Title *</label>
-                        <input type="text" name="title" class="form-control rounded-3" required placeholder="e.g. Sundarbans Sunrise">
+                        <input type="text" name="title" class="form-control rounded-3" required placeholder="e.g. Sundarbans Sunrise" value="{{ old('title') }}">
                     </div>
                     <div class="mb-3">
                         <label class="form-label small fw-bold text-muted">Upload Photo</label>
@@ -232,6 +260,7 @@
         <div class="modal-content border-0 shadow-lg rounded-4">
             <form action="{{ route('admin.gallery-folders.store') }}" method="POST" enctype="multipart/form-data">
                 @csrf
+                <input type="hidden" name="_modal_target" value="addFolderModal">
                 <div class="modal-header border-bottom p-4">
                     <h5 class="modal-title fw-bold">Create Gallery Folder</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>

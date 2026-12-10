@@ -6,6 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\CmsSection;
 use App\Services\SiteCacheService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
 
 class CmsController extends Controller
 {
@@ -19,6 +22,9 @@ class CmsController extends Controller
     {
         $pathRule = ['nullable', 'string', 'max:255', SiteCacheService::safeAssetPathRule()];
         $imgRule = 'nullable|image|mimes:jpeg,png,jpg,webp|max:4096';
+        $iconRule = ['nullable', 'string', 'max:80', 'regex:/^fa[srb]?\s+fa-[a-z0-9-]+$/i'];
+        $shortStr = 'nullable|string|max:255';
+        $longStr = 'nullable|string|max:15000';
 
         $request->validate([
             'about_image_file' => $imgRule,
@@ -42,11 +48,126 @@ class CmsController extends Controller
             'about_page_img_path' => $pathRule,
             'blogs_bg_path' => $pathRule,
             'promo_cards' => 'nullable|array',
+            'promo_cards.*.title' => $shortStr,
             'promo_cards.*.bg_image' => $pathRule,
             'promo_cards.*.badge_image' => $pathRule,
             'collage_items' => 'nullable|array',
+            'collage_items.*.tag' => 'nullable|string|max:80',
+            'collage_items.*.title' => 'nullable|string|max:100',
             'collage_items.*.image' => $pathRule,
+            'collage_items.*.query_key' => 'nullable|in:search,category,destination,duration,sort',
+            'collage_items.*.query_val' => 'nullable|string|max:120',
+            'riverine_badge' => $shortStr,
+            'riverine_title' => $shortStr,
+            'riverine_subtitle' => $shortStr,
+            'riverine_description' => $longStr,
+            'riverine_tags' => 'nullable|string|max:1000',
+            'home_about_subtitle' => $shortStr,
+            'home_about_title' => $shortStr,
+            'home_about_description' => $longStr,
+            'home_about_quote' => 'nullable|string|max:500',
+            'home_about_features' => $longStr,
+            'why_subtitle' => $shortStr,
+            'why_title' => $shortStr,
+            'why_intro' => 'nullable|string|max:1000',
+            'why_cards' => 'nullable|array',
+            'why_cards.*.icon' => $iconRule,
+            'why_cards.*.title' => $shortStr,
+            'why_cards.*.description' => 'nullable|string|max:1000',
+            'collage_title' => $shortStr,
+            'collage_subtitle' => $shortStr,
+            'cta_subtitle' => $shortStr,
+            'cta_title' => $shortStr,
+            'cta_button_text' => 'nullable|string|max:100',
+            'cta_button_url' => ['nullable', 'string', 'max:255', 'regex:~^(?:[#/][A-Za-z0-9/_\-?=&%.]*|https?://[^\s]+)$~i'],
+            'tours_sec_subtitle' => $shortStr,
+            'tours_sec_title' => $shortStr,
+            'cats_sec_subtitle' => $shortStr,
+            'cats_sec_title' => $shortStr,
+            'cats_sec_desc' => 'nullable|string|max:1000',
+            'blogs_sec_subtitle' => $shortStr,
+            'blogs_sec_title' => $shortStr,
+            'about_page_subtitle' => $shortStr,
+            'about_page_title' => $shortStr,
+            'about_page_p1' => $longStr,
+            'about_page_quote' => 'nullable|string|max:500',
+            'about_page_p2' => $longStr,
+            'about_commitment_subtitle' => $shortStr,
+            'about_commitment_title' => $shortStr,
+            'about_commitment_cards' => 'nullable|array',
+            'about_commitment_cards.*.icon' => $iconRule,
+            'about_commitment_cards.*.title' => $shortStr,
+            'about_commitment_cards.*.description' => 'nullable|string|max:1000',
+            'partners_hero_subtitle' => 'nullable|string|max:500',
+            'partners_quote' => 'nullable|string|max:500',
+            'privacy_title' => $shortStr,
+            'privacy_subtitle' => $shortStr,
+            'privacy_intro' => $longStr,
+            'privacy_collect' => $longStr,
+            'privacy_use' => $longStr,
+            'privacy_protection' => $longStr,
+            'privacy_rights' => $longStr,
+            'privacy_service_policy' => $longStr,
+            'privacy_commitment' => $longStr,
+            'terms_title' => $shortStr,
+            'terms_subtitle' => $shortStr,
+            'terms_notice' => $longStr,
+            'terms_list' => $longStr,
+            'terms_refund_list' => $longStr,
+            'terms_commitment' => $longStr,
+            'bd_hero_badge' => $shortStr,
+            'bd_hero_lead' => $longStr,
+            'bd_intro_subtitle' => $shortStr,
+            'bd_intro_title' => $shortStr,
+            'bd_intro_p1' => $longStr,
+            'bd_intro_p2' => $longStr,
+            'bd_stats_text' => $longStr,
+            'bd_fact_cards_text' => $longStr,
+            'bd_archaeology_text' => $longStr,
+            'bd_festivals_text' => $longStr,
+            'bd_landscapes_text' => $longStr,
+            'bd_seasons_text' => $longStr,
+            'jp_badge' => $shortStr,
+            'jp_page_title' => $shortStr,
+            'jp_page_subtitle' => $shortStr,
+            'jp_intro_subtitle' => $shortStr,
+            'jp_intro_title' => $shortStr,
+            'jp_intro_p1' => $longStr,
+            'jp_intro_p2' => $longStr,
+            'jp_highlights_text' => $longStr,
         ]);
+
+        // Pre-validate structured pipe fields (landscape asset paths & season hex colors against CSS injection)
+        $parsedLandscapes = null;
+        if ($request->has('bd_landscapes_text')) {
+            $parsedLandscapes = $this->parsePipeItems($request->input('bd_landscapes_text'), ['tag', 'title', 'icon', 'img', 'slug', 'desc']);
+            foreach ($parsedLandscapes as $idx => $row) {
+                if (!empty($row['img'])) {
+                    $v = Validator::make(['img' => $row['img']], ['img' => ['string', 'max:255', SiteCacheService::safeAssetPathRule()]]);
+                    if ($v->fails()) {
+                        throw ValidationException::withMessages([
+                            'bd_landscapes_text' => "Landscape row #" . ($idx + 1) . ": " . $v->errors()->first('img'),
+                        ]);
+                    }
+                }
+            }
+        }
+
+        $parsedSeasons = null;
+        if ($request->has('bd_seasons_text')) {
+            $parsedSeasons = $this->parsePipeItems($request->input('bd_seasons_text'), ['name', 'period', 'icon', 'bg', 'color', 'desc']);
+            foreach ($parsedSeasons as $idx => $row) {
+                $bg = $row['bg'] ?? '';
+                $color = $row['color'] ?? '';
+                if (($bg !== '' && !preg_match('/^#[0-9a-fA-F]{3,6}$/', $bg)) || ($color !== '' && !preg_match('/^#[0-9a-fA-F]{3,6}$/', $color))) {
+                    throw ValidationException::withMessages([
+                        'bd_seasons_text' => "Season row #" . ($idx + 1) . " background and text colors must be valid hex codes (e.g. #fff7ed).",
+                    ]);
+                }
+            }
+        }
+
+        DB::transaction(function () use ($request, $parsedLandscapes, $parsedSeasons): void {
 
         // 1. Home Riverine Section
         $this->saveSection($request, 'home_riverine', [
@@ -103,14 +224,24 @@ class CmsController extends Controller
         $dealCards = [];
         if ($request->has('promo_cards')) {
             foreach ($request->input('promo_cards', []) as $idx => $card) {
-                $bgPath = $card['bg_image'] ?? ($existingDeals[$idx]['bg_image'] ?? 'assets/images/deal-1.webp');
+                $oldBg = $existingDeals[$idx]['bg_image'] ?? null;
+                $bgPath = $card['bg_image'] ?? ($oldBg ?? 'assets/images/deal-1.webp');
                 if ($request->hasFile("promo_bg_files.{$idx}")) {
+                    SiteCacheService::deletePublicStorageFile($oldBg);
                     $bgPath = SiteCacheService::storeMediaFile($request->file("promo_bg_files.{$idx}"), 'cms', 'deal');
+                } elseif ($oldBg && $oldBg !== $bgPath) {
+                    SiteCacheService::deletePublicStorageFile($oldBg);
                 }
-                $badgePath = $card['badge_image'] ?? ($existingDeals[$idx]['badge_image'] ?? 'assets/images/badge-1.webp');
+
+                $oldBadge = $existingDeals[$idx]['badge_image'] ?? null;
+                $badgePath = $card['badge_image'] ?? ($oldBadge ?? 'assets/images/badge-1.webp');
                 if ($request->hasFile("promo_badge_files.{$idx}")) {
+                    SiteCacheService::deletePublicStorageFile($oldBadge);
                     $badgePath = SiteCacheService::storeMediaFile($request->file("promo_badge_files.{$idx}"), 'cms', 'badge');
+                } elseif ($oldBadge && $oldBadge !== $badgePath) {
+                    SiteCacheService::deletePublicStorageFile($oldBadge);
                 }
+
                 $dealCards[] = [
                     'title' => $card['title'] ?? '',
                     'bg_image' => $bgPath,
@@ -130,10 +261,15 @@ class CmsController extends Controller
         $collageItems = [];
         if ($request->has('collage_items')) {
             foreach ($request->input('collage_items', []) as $idx => $item) {
-                $imgPath = $item['image'] ?? ($existingCollage[$idx]['image'] ?? 'assets/images/gov-waterfalls.webp');
+                $oldColImg = $existingCollage[$idx]['image'] ?? null;
+                $imgPath = $item['image'] ?? ($oldColImg ?? 'assets/images/gov-waterfalls.webp');
                 if ($request->hasFile("collage_image_files.{$idx}")) {
+                    SiteCacheService::deletePublicStorageFile($oldColImg);
                     $imgPath = SiteCacheService::storeMediaFile($request->file("collage_image_files.{$idx}"), 'cms', 'collage');
+                } elseif ($oldColImg && $oldColImg !== $imgPath) {
+                    SiteCacheService::deletePublicStorageFile($oldColImg);
                 }
+
                 $collageItems[] = [
                     'tag' => $item['tag'] ?? '',
                     'title' => $item['title'] ?? '',
@@ -262,7 +398,7 @@ class CmsController extends Controller
         }
 
         // 11. About Bangladesh Page
-        if ($request->hasAny(['bd_hero_badge', 'bd_intro_title', 'bd_archaeology_text', 'bd_festivals_text', 'bd_seasons_text'])) {
+        if ($request->hasAny(['bd_hero_badge', 'bd_intro_title', 'bd_fact_cards_text', 'bd_archaeology_text', 'bd_festivals_text', 'bd_landscapes_text', 'bd_seasons_text'])) {
             $existingBd = CmsSection::where('key', 'about_bangladesh')->first();
             $this->saveSection($request, 'about_bangladesh', [
                 'title' => $request->input('bd_intro_title', $existingBd?->title ?? 'The Land of Rivers & Timeless Beauty'),
@@ -273,6 +409,9 @@ class CmsController extends Controller
                     'stats' => $request->has('bd_stats_text')
                         ? $this->parsePipeItems($request->input('bd_stats_text'), ['value', 'label'])
                         : ($existingBd?->content['stats'] ?? []),
+                    'fact_cards' => $request->has('bd_fact_cards_text')
+                        ? $this->parsePipeItems($request->input('bd_fact_cards_text'), ['icon', 'title', 'desc'])
+                        : ($existingBd?->content['fact_cards'] ?? []),
                     'intro_p1' => $request->input('bd_intro_p1', $existingBd?->content['intro_p1'] ?? ''),
                     'intro_p2' => $request->input('bd_intro_p2', $existingBd?->content['intro_p2'] ?? ''),
                     'archaeology' => $request->has('bd_archaeology_text')
@@ -281,12 +420,8 @@ class CmsController extends Controller
                     'festivals' => $request->has('bd_festivals_text')
                         ? $this->parsePipeItems($request->input('bd_festivals_text'), ['icon', 'title', 'desc'])
                         : ($existingBd?->content['festivals'] ?? []),
-                    'landscapes' => $request->has('bd_landscapes_text')
-                        ? $this->parsePipeItems($request->input('bd_landscapes_text'), ['tag', 'title', 'icon', 'img', 'slug', 'desc'])
-                        : ($existingBd?->content['landscapes'] ?? []),
-                    'seasons' => $request->has('bd_seasons_text')
-                        ? $this->parsePipeItems($request->input('bd_seasons_text'), ['name', 'period', 'icon', 'bg', 'color', 'desc'])
-                        : ($existingBd?->content['seasons'] ?? []),
+                    'landscapes' => $parsedLandscapes ?? ($existingBd?->content['landscapes'] ?? []),
+                    'seasons' => $parsedSeasons ?? ($existingBd?->content['seasons'] ?? []),
                 ],
             ]);
         }
@@ -309,6 +444,7 @@ class CmsController extends Controller
                 ],
             ]);
         }
+        });
 
         SiteCacheService::forgetCmsSections();
 
@@ -352,7 +488,17 @@ class CmsController extends Controller
             return SiteCacheService::storeMediaFile($request->file($fileField), $dir, $key);
         }
 
-        return $request->filled($pathField) ? $request->input($pathField) : $existing;
+        if ($request->has($pathField)) {
+            $newPath = trim((string) $request->input($pathField));
+            $resolved = $newPath !== '' ? $newPath : null;
+            if ($existing && $existing !== $resolved) {
+                SiteCacheService::deletePublicStorageFile($existing);
+            }
+
+            return $resolved;
+        }
+
+        return $existing;
     }
 
     private function parseLines(?string $raw): array

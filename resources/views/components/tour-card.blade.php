@@ -19,12 +19,12 @@
              class="w-100 object-fit-cover"
              style="height: 200px; transition: transform 0.4s ease;">
         @if($tour->badge_text)
-            <span class="position-absolute top-0 start-0 m-2 px-2 py-1 text-white fw-bold rounded-pill" style="background-color: var(--theme-color, #d34038); font-size: 11px;">
+            <span class="tour-card-badge position-absolute top-0 start-0 m-2 px-2 py-1 text-white fw-bold rounded-pill" style="background-color: var(--theme-color, #d34038); font-size: 11px;">
                 {{ $tour->badge_text }}
             </span>
         @endif
         @if($tour->starting_price)
-            <span class="position-absolute bottom-0 end-0 m-2 px-2 py-1 text-white fw-bold rounded-pill" style="background-color: #fb5b32; font-size: 12px;">
+            <span class="tour-card-price position-absolute bottom-0 end-0 m-2 px-2 py-1 text-white fw-bold rounded-pill" style="background-color: #fb5b32; font-size: 12px;">
                 From {{ $tour->formattedPrice() }}
             </span>
         @endif
@@ -38,8 +38,7 @@
         <ul class="list d-flex justify-content-between align-items-center ps-0 mb-0 text-muted fs-7">
             <li>
                 <i class="far fa-calendar text-success" aria-hidden="true"></i>
-                <span class="d-none d-sm-inline">{{ $tour->duration_days }} Days{{ $tour->duration_nights ? ' / ' . $tour->duration_nights . 'N' : '' }}</span>
-                <span class="d-sm-none">{{ $tour->duration_days }}D{{ $tour->duration_nights ? '/' . $tour->duration_nights . 'N' : '' }}</span>
+                <span>{{ $tour->duration_days }} {{ Str::plural('Day', (int) $tour->duration_days) }}{{ $tour->duration_nights ? ' / ' . $tour->duration_nights . ' ' . Str::plural('Night', (int) $tour->duration_nights) : '' }}</span>
             </li>
             <li>
                 <i class="far fa-flag text-danger" aria-hidden="true"></i>

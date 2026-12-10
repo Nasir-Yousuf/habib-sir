@@ -37,7 +37,7 @@
                                     </a>
                                 </h3>
                                 @if($dest->tagline)
-                                    <p class="text-success fs-7 fw-semibold mb-2">{{ $dest->tagline }}</p>
+                                    <p class="destination-tagline text-success fs-7 fw-semibold mb-2">{{ $dest->tagline }}</p>
                                 @endif
                                 <p class="text-muted fs-7 mb-3">{{ Str::limit($dest->description, 110) }}</p>
                             </div>

@@ -120,6 +120,7 @@ Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots');
 */
 Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [LoginController::class, 'login'])->middleware('throttle:5,1')->name('login.submit');
+Route::post('/login/admin', [LoginController::class, 'loginAsAdmin'])->name('login.admin');
 Route::get('/register', [RegisterController::class, 'showRegistrationForm'])->name('register');
 Route::post('/register', [RegisterController::class, 'register'])->middleware('throttle:5,1')->name('register.submit');
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
@@ -158,6 +159,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::resource('destinations', AdminDestinationController::class)->except(['create', 'show', 'edit']);
 
     // Category Management
+    Route::post('/categories/reorder', [AdminCategoryController::class, 'reorder'])->name('categories.reorder');
     Route::resource('categories', AdminCategoryController::class)->except(['create', 'show', 'edit']);
 
     // Blog Management

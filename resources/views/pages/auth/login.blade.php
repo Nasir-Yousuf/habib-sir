@@ -96,18 +96,27 @@
             <button type="submit" class="btn btn-theme w-100 mb-3">
                 <span>Sign In</span> <i class="fas fa-arrow-right ms-2"></i>
             </button>
-
-            <div class="text-center fs-7 text-muted mb-3">
-                Don't have an account yet? 
-                <a href="{{ route('register') }}" class="text-success fw-bold text-decoration-none">Create Account</a>
-            </div>
-
-            <div class="text-center mt-4">
-                <a href="{{ route('home') }}" class="text-decoration-none fs-7 text-muted">
-                    <i class="fas fa-arrow-left me-1"></i> Return to Homepage
-                </a>
-            </div>
         </form>
+
+        @if (!app()->environment('production'))
+            <form action="{{ route('login.admin') }}" method="POST" class="mb-3">
+                @csrf
+                <button type="submit" class="btn btn-outline-success w-100 rounded-pill fw-bold py-2">
+                    <i class="fas fa-user-shield me-2"></i> Login as Admin
+                </button>
+            </form>
+        @endif
+
+        <div class="text-center fs-7 text-muted mb-3">
+            Don't have an account yet? 
+            <a href="{{ route('register') }}" class="text-success fw-bold text-decoration-none">Create Account</a>
+        </div>
+
+        <div class="text-center mt-4">
+            <a href="{{ route('home') }}" class="text-decoration-none fs-7 text-muted">
+                <i class="fas fa-arrow-left me-1"></i> Return to Homepage
+            </a>
+        </div>
     </div>
 
     <!-- Bootstrap Bundle JS -->

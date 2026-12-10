@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -42,6 +43,29 @@ class LoginController extends Controller
         return back()->withErrors([
             'email' => 'The provided credentials do not match our records.',
         ])->onlyInput('email');
+    }
+
+    public function loginAsAdmin(Request $request)
+    {
+        if (app()->environment('production')) {
+            abort(403);
+        }
+
+        $adminEmail = env('ADMIN_SEED_EMAIL', 'admin@bongotanbo.com');
+        $admin = User::where('email', $adminEmail)->first()
+            ?? User::where('role', 'admin')->first();
+
+        if (! $admin) {
+            return back()->withErrors([
+                'email' => 'Admin account not found. Please run the user seeder first.',
+            ]);
+        }
+
+        Auth::login($admin);
+        $request->session()->regenerate();
+
+        return redirect()->intended(route('admin.dashboard'))
+            ->with('success', 'Logged in as ' . $admin->name . '!');
     }
 
     public function logout(Request $request)

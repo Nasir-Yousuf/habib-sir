@@ -22,6 +22,19 @@ class AboutController extends Controller
         return view('pages.public.about-bangladesh', compact('divisions', 'destinations'));
     }
 
+    public function japan(): View
+    {
+        $japanTours = Tour::with(['category', 'destination'])
+            ->where('is_active', true)
+            ->where(function ($q) {
+                $q->where('title', 'like', '%Japan%')
+                  ->orWhereHas('destination', fn ($dq) => $dq->where('country', 'Japan'));
+            })
+            ->get();
+
+        return view('pages.public.about-japan', compact('japanTours'));
+    }
+
     public function partners(): View
     {
         return view('pages.public.about-partners');

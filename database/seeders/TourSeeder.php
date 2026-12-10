@@ -19,12 +19,16 @@ class TourSeeder extends Seeder
         $sundarbanDest = Destination::where('slug', 'the-sundarbans')->first();
         $srimangalDest = Destination::where('slug', 'srimangal-tea-garden')->first();
         $coxsDest = Destination::where('slug', 'coxs-bazar')->first();
+        $villageHeritageDest = Destination::where('slug', 'village-heritage-tour')->first();
+        $paharpurDest = Destination::where('slug', 'paharpur-buddhist-monastery')->first();
+        $popularDest = Destination::where('slug', 'popular-tourist-place')->first();
 
         $outboundCat = Category::where('slug', 'outbound-tour-packages')->first();
         $inboundCat = Category::where('slug', 'inbound-tour-packages')->first();
         $specialCat = Category::where('slug', 'specialized-tour-package')->first();
         $festivalCat = Category::where('slug', 'festival-packages')->first();
         $domesticCat = Category::where('slug', 'domestic-tour-packages')->first();
+        $ancestralCat = Category::where('slug', 'ancestral-tours')->first();
 
         $toursData = [
             [
@@ -243,6 +247,184 @@ class TourSeeder extends Seeder
                     ['day' => 10, 'title' => 'Bagerhat Sixty Dome Mosque Complex', 'desc' => '15th-century brick mosque city of Khalifatabad, UNESCO World Heritage site.', 'hotel' => 'City Inn Khulna', 'meals' => 'Breakfast, Lunch, Dinner'],
                     ['day' => 11, 'title' => 'Paddle Steamer River Journey back to Dhaka', 'desc' => 'Relax on the upper deck watching riverine fishermen and lush green delta banks.', 'hotel' => 'Amari Dhaka', 'meals' => 'Breakfast, Lunch, Dinner'],
                     ['day' => 12, 'title' => 'Final Day in Dhaka & Departure', 'desc' => 'Morning leisure, farewell lunch, and transfer to airport.', 'hotel' => null, 'meals' => 'Breakfast, Lunch'],
+                ]
+            ],
+            [
+                'title' => '7 Days Bengali Village Homestay & Cultural Exchange Tour',
+                'slug' => '7-days-bengali-village-homestay-cultural-exchange-tour',
+                'category_id' => $ancestralCat?->id ?? $inboundCat?->id,
+                'destination_id' => $villageHeritageDest?->id ?? $srimangalDest?->id,
+                'duration_days' => 7,
+                'duration_nights' => 6,
+                'places_count' => 5,
+                'starting_price' => 42000,
+                'badge_text' => 'Cultural Exchange',
+                'overview' => "An educational journey into rural Bangladesh. Stay with local families in traditional village homes, share home-cooked Bengali meals prepared over clay ovens, participate in seasonal farming and fishing, and join hands-on workshops in nakshi kantha embroidery, pottery, and folk music.\n\nDesigned with safe, clean, well-prepared homestays and English/Japanese-speaking cultural coordinators for genuine mutual learning and community connection.",
+                'inclusions' => ['Airport Pick-up & Drop-off', 'All Transportation as per Itinerary', 'Safe & Clean Village Homestay + Dhaka Hotel', 'All Home-Cooked & Local Meals', 'All Sightseeing & Craft Workshops', 'One Litre of Mineral Water Daily'],
+                'exclusions' => ['International Airfare', 'Personal Shopping & Souvenirs', 'Travel Insurance'],
+                'difficulty' => 'Easy',
+                'featured_image' => 'assets/images/cat-ancestral.webp',
+                'is_featured' => false,
+                'itinerary' => [
+                    ['day' => 1, 'title' => 'Arrival in Dhaka', 'desc' => 'Meet & greet at the airport. Brief orientation on Bangladeshi culture and program schedule. Evening welcome dinner with traditional music.', 'hotel' => 'Hotel 71 Dhaka', 'meals' => 'Dinner'],
+                    ['day' => 2, 'title' => 'Dhaka – Transfer to Village Homestay', 'desc' => 'Drive to the host village (Tangail, Manikganj, or Kishoreganj region). Warm welcome by host families and orientation walk around traditional mud houses, ponds, and paddy fields.', 'hotel' => 'Village Homestay', 'meals' => 'Breakfast, Lunch, Dinner'],
+                    ['day' => 3, 'title' => 'Village Life & Agriculture Experience', 'desc' => 'Early morning walk to fields and riverbanks. Hands-on seasonal farming (rice planting, jute harvesting, net fishing), local bazaar visit, and evening Baul/Bhatiali folk songs.', 'hotel' => 'Village Homestay', 'meals' => 'Breakfast, Lunch, Dinner'],
+                    ['day' => 4, 'title' => 'Cooking & Handicrafts Workshop', 'desc' => 'Learn to cook pitha, dal, bharta, and fish curry with your host family. Afternoon handicraft session (nakshi kantha, pottery, weaving) and optional local school interaction.', 'hotel' => 'Village Homestay', 'meals' => 'Breakfast, Lunch, Dinner'],
+                    ['day' => 5, 'title' => 'Religious & Cultural Heritage', 'desc' => 'Visit a nearby historic temple, mosque, or traditional village fair. Learn about local rituals and join a storytelling session with village elders.', 'hotel' => 'Village Homestay', 'meals' => 'Breakfast, Lunch, Dinner'],
+                    ['day' => 6, 'title' => 'River Life & Farewell Festival', 'desc' => 'Country boat ride on local river/canal, traditional cast-net and bamboo-trap fishing, evening village cultural dance & song program, and gift exchange.', 'hotel' => 'Village Homestay', 'meals' => 'Breakfast, Lunch, Dinner'],
+                    ['day' => 7, 'title' => 'Return to Dhaka & Departure', 'desc' => 'Morning send-off from host families, return drive to Dhaka, last-minute handicraft shopping, and transfer to the airport for onward journey.', 'hotel' => null, 'meals' => 'Breakfast, Lunch'],
+                ]
+            ],
+            [
+                'title' => '10 Days Cultural & Festival Tour of Bangladesh',
+                'slug' => '10-days-cultural-festival-tour-of-bangladesh',
+                'category_id' => $festivalCat?->id,
+                'destination_id' => $srimangalDest?->id,
+                'duration_days' => 10,
+                'duration_nights' => 9,
+                'places_count' => 8,
+                'starting_price' => 62000,
+                'badge_text' => 'Festival Special',
+                'overview' => 'Experience the vibrant spirit of Bangladesh through its celebrations, folk music, art, and living traditions. From Old Dhaka rickshaw trails and Sonargaon’s artisan workshops to Manipuri dances in Sylhet, Tripura communities in Srimangal, Rajshahi silk weavers, Baul mystic music in Kushtia, and UNESCO Bagerhat.',
+                'inclusions' => ['Airport Pick-up & Drop-off', 'All Transportation as per Itinerary', 'Single-Occupancy Hotel Accommodation', 'All Meals & Sightseeing', 'Cultural & Folk Performance Sessions', 'One Litre of Mineral Water Daily'],
+                'exclusions' => ['International Airfare', 'Personal Expenses & Souvenirs'],
+                'difficulty' => 'Easy',
+                'featured_image' => 'assets/images/cat-festival.webp',
+                'is_featured' => false,
+                'itinerary' => [
+                    ['day' => 1, 'title' => 'Arrival in Dhaka', 'desc' => 'Welcome at Hazrat Shahjalal International Airport, tour briefing, and evening rickshaw ride through Old Dhaka for street food and culture.', 'hotel' => 'Hotel 71 Dhaka', 'meals' => 'Dinner'],
+                    ['day' => 2, 'title' => 'Dhaka City Cultural Highlights', 'desc' => 'Visit Lalbagh Fort, Ahsan Manzil (Pink Palace), Star Mosque, and Shakhari Bazaar. Evening folk music and dance performance.', 'hotel' => 'Hotel 71 Dhaka', 'meals' => 'Breakfast, Lunch, Dinner'],
+                    ['day' => 3, 'title' => 'Dhaka – Sonargaon – Dhaka', 'desc' => 'Excursion to Sonargaon: Panam City, Folk Art & Crafts Museum, Goaldi Mosque, and traditional Nakshi Kantha embroidery workshops.', 'hotel' => 'Hotel 71 Dhaka', 'meals' => 'Breakfast, Lunch, Dinner'],
+                    ['day' => 4, 'title' => 'Dhaka – Sylhet', 'desc' => 'Drive or fly to Sylhet. Visit tea gardens and Khasi and Manipuri tribal villages with an evening Manipuri dance cultural interaction.', 'hotel' => 'Rose View Hotel Sylhet', 'meals' => 'Breakfast, Lunch, Dinner'],
+                    ['day' => 5, 'title' => 'Sylhet – Srimangal', 'desc' => 'Drive to Srimangal, the Tea Capital of Bangladesh. Visit tea estates, lemon & pineapple gardens, and exchange with the Tripura ethnic community.', 'hotel' => 'Grand Sultan Tea Resort', 'meals' => 'Breakfast, Lunch, Dinner'],
+                    ['day' => 6, 'title' => 'Srimangal – Rajshahi', 'desc' => 'Transfer to Rajshahi and enjoy an evening visit to traditional Rajshahi silk weaving workshops.', 'hotel' => 'Grand Riverview Rajshahi', 'meals' => 'Breakfast, Lunch, Dinner'],
+                    ['day' => 7, 'title' => 'Rajshahi – Puthia – Rajshahi', 'desc' => 'Explore the ornate Puthia Hindu Temple Complex and palace, photograph local artisans, and enjoy a sunset walk along the Padma River.', 'hotel' => 'Grand Riverview Rajshahi', 'meals' => 'Breakfast, Lunch, Dinner'],
+                    ['day' => 8, 'title' => 'Rajshahi – Kushtia – Khulna', 'desc' => 'Visit Lalon Shah’s shrine in Kushtia for a live Baul mystic song performance before continuing to Khulna.', 'hotel' => 'City Inn Khulna', 'meals' => 'Breakfast, Lunch, Dinner'],
+                    ['day' => 9, 'title' => 'Khulna – Bagerhat – Dhaka', 'desc' => 'Morning tour of the UNESCO Historic Mosque City of Bagerhat including the Sixty Dome Mosque and Khan Jahan Ali’s tomb, then return to Dhaka.', 'hotel' => 'Hotel 71 Dhaka', 'meals' => 'Breakfast, Lunch, Dinner'],
+                    ['day' => 10, 'title' => 'Departure', 'desc' => 'Visit local handicraft markets for souvenirs (time permitting) and transfer to the airport for your onward journey.', 'hotel' => null, 'meals' => 'Breakfast'],
+                ]
+            ],
+            [
+                'title' => 'Bangladesh Village Tour Itinerary for 3 Nights and 4 Days',
+                'slug' => 'bangladesh-village-tour-itinerary-for-3-nights-and-4-days',
+                'category_id' => $domesticCat?->id,
+                'destination_id' => $villageHeritageDest?->id ?? $srimangalDest?->id,
+                'duration_days' => 4,
+                'duration_nights' => 3,
+                'places_count' => 4,
+                'starting_price' => 24000,
+                'badge_text' => 'Short Escape',
+                'overview' => 'A compact 4-day rural and heritage escape blending Dhaka city sightseeing, Tangail’s handloom weaving and artisan villages, and Sonargaon’s historic Panam City, Goaldi Mosque, and Folk Art & Craft Museum.',
+                'inclusions' => ['Airport Pick-up & Drop-off', 'All AC Transportation as per Itinerary', '3 Nights Hotel Accommodation (Single Occupancy)', 'All Meals & Sightseeing', 'One Litre of Mineral Water Daily'],
+                'exclusions' => ['International Airfare', 'Personal Expenses & Tips'],
+                'difficulty' => 'Easy',
+                'featured_image' => 'assets/images/divisions/dhaka.webp',
+                'is_featured' => false,
+                'itinerary' => [
+                    ['day' => 1, 'title' => 'Dhaka Arrival & City Tour', 'desc' => 'Meet and greet at the airport, transfer to Hotel Bengal Inn (Gulshan-1), enjoy lunch at a local restaurant, and take a short evening Dhaka sightseeing tour.', 'hotel' => 'Hotel Bengal Inn Gulshan', 'meals' => 'Lunch, Dinner'],
+                    ['day' => 2, 'title' => 'Tangail Village Experience', 'desc' => 'Early drive to Tangail (2.5–3 hrs). Warm village welcome with snacks, then explore handloom weaving, pottery, rice pounding, brass work, and pitha making before returning to Dhaka.', 'hotel' => 'Hotel Bengal Inn Gulshan', 'meals' => 'Breakfast, Lunch, Dinner'],
+                    ['day' => 3, 'title' => 'Sonargaon Heritage Day Trip', 'desc' => 'Start for Sonargaon, the historic capital of Bengal. Visit Panam City, Goaldi Mosque, and the Folk Art & Craft Museum, with an optional Meghna River boat ride.', 'hotel' => 'Hotel Bengal Inn Gulshan', 'meals' => 'Breakfast, Lunch, Dinner'],
+                    ['day' => 4, 'title' => 'Dhaka City Shopping & Departure', 'desc' => 'Breakfast at hotel, souvenir shopping, farewell lunch at a local restaurant, and airport drop-off.', 'hotel' => null, 'meals' => 'Breakfast, Lunch'],
+                ]
+            ],
+            [
+                'title' => '4 Days 3 Nights Village and Heritage Tour – Bangladesh',
+                'slug' => '4-days-3-nights-village-and-heritage-tour-bangladesh',
+                'category_id' => $ancestralCat?->id ?? $domesticCat?->id,
+                'destination_id' => $villageHeritageDest?->id ?? $srimangalDest?->id,
+                'duration_days' => 4,
+                'duration_nights' => 3,
+                'places_count' => 5,
+                'starting_price' => 26000,
+                'badge_text' => 'Village & Heritage',
+                'overview' => 'An immersive 4-day cultural and heritage itinerary featuring a full-day Tangail artisan trail—handloom saree weaving, silver jewelry crafting, Atia Jame Mosque, Kumar Para, and UBINIG’s 2,500-rice-variety center—paired with historic Sonargaon and Old Dhaka.',
+                'inclusions' => ['Airport Pick-up & Drop-off', 'All AC Transportation as per Itinerary', '3 Nights Hotel Accommodation', 'All Meals & Guided Artisan Visits', 'One Litre of Mineral Water Daily'],
+                'exclusions' => ['International Airfare', 'Personal Shopping & Gratuities'],
+                'difficulty' => 'Easy',
+                'featured_image' => 'assets/images/cat-family.webp',
+                'is_featured' => false,
+                'itinerary' => [
+                    ['day' => 1, 'title' => 'Arrival in Dhaka', 'desc' => 'Meet and greet at Hazrat Shahjalal International Airport, hotel check-in, local lunch, and evening Dhaka city sightseeing or shopping.', 'hotel' => 'Hotel Bengal Inn Gulshan', 'meals' => 'Lunch, Dinner'],
+                    ['day' => 2, 'title' => 'Full-Day Tangail Village Experience', 'desc' => 'Depart for Tangail for village breakfast, handloom saree weaving & silver jewelry workshops, Atia Jame Mosque, Kumar Para pottery, and the UBINIG Centre (dheki-pounded rice & 2,500 local rice varieties) before returning to Dhaka.', 'hotel' => 'Hotel Bengal Inn Gulshan', 'meals' => 'Breakfast, Lunch, Dinner'],
+                    ['day' => 3, 'title' => 'Sonargaon Heritage Day Trip', 'desc' => 'Explore Panam City, early Sultanate Goaldi Mosque, and the Folk Art & Craft Museum, with an optional Meghna River boat ride.', 'hotel' => 'Hotel Bengal Inn Gulshan', 'meals' => 'Breakfast, Lunch, Dinner'],
+                    ['day' => 4, 'title' => 'Dhaka City Tour & Departure', 'desc' => 'Morning sightseeing or shopping, farewell lunch at a local restaurant, and transfer to the airport for departure.', 'hotel' => null, 'meals' => 'Breakfast, Lunch'],
+                ]
+            ],
+            [
+                'title' => '10 Days Archaeological Tour of Bangladesh',
+                'slug' => '10-days-archaeological-tour-of-bangladesh',
+                'category_id' => $specialCat?->id ?? $inboundCat?->id,
+                'destination_id' => $paharpurDest?->id ?? $srimangalDest?->id,
+                'duration_days' => 10,
+                'duration_nights' => 9,
+                'places_count' => 10,
+                'starting_price' => 58000,
+                'badge_text' => 'UNESCO Archaeology',
+                'overview' => 'Journey through thousands of years of Bengal’s ancient civilizations—from the National Museum and Mainamati Buddhist ruins in Comilla to 3rd-century BC Mahasthangarh, UNESCO-listed Somapura Mahavihara at Paharpur, Puthia temples, medieval Gauda mosques, and the UNESCO Mosque City of Bagerhat.',
+                'inclusions' => ['Airport Pick-up & Drop-off', 'All AC Transportation as per Itinerary', 'Single-Occupancy Hotel Accommodation', 'All Meals & Museum/Site Entries', 'Specialized Heritage Guide', 'One Litre of Mineral Water Daily'],
+                'exclusions' => ['International Airfare', 'Camera/Drone Fees & Personal Expenses'],
+                'difficulty' => 'Moderate',
+                'featured_image' => 'assets/images/gov-history.webp',
+                'is_featured' => true,
+                'itinerary' => [
+                    ['day' => 1, 'title' => 'Arrival in Dhaka', 'desc' => 'Meet & greet at airport, hotel transfer, briefing, and evening visit to the National Museum archaeological galleries.', 'hotel' => 'Hotel 71 Dhaka', 'meals' => 'Dinner'],
+                    ['day' => 2, 'title' => 'Dhaka – Mainamati (Comilla) – Dhaka', 'desc' => 'Full-day excursion to Mainamati-Lalmai Hills Buddhist ruins: Salban Vihara, Kutila Mura, Charpatra Mura, and Mainamati Museum.', 'hotel' => 'Hotel 71 Dhaka', 'meals' => 'Breakfast, Lunch, Dinner'],
+                    ['day' => 3, 'title' => 'Dhaka – Bogura', 'desc' => 'Drive to Bogura and explore Mahasthangarh (3rd century BC), Govinda Bhita, Mankalir Kunda, and Behula Lakshindar’s Basor Ghor.', 'hotel' => 'Momo Inn Bogura', 'meals' => 'Breakfast, Lunch, Dinner'],
+                    ['day' => 4, 'title' => 'Bogura – Paharpur – Rajshahi', 'desc' => 'Visit UNESCO-listed Somapura Mahavihara at Paharpur before continuing to Rajshahi for an evening stroll along the Padma River.', 'hotel' => 'Grand Riverview Rajshahi', 'meals' => 'Breakfast, Lunch, Dinner'],
+                    ['day' => 5, 'title' => 'Rajshahi – Natore – Rajshahi', 'desc' => 'Morning visit to Varendra Research Museum, Uttara Ganabhaban palace in Natore, and the 16th–19th century Puthia Temple Complex.', 'hotel' => 'Grand Riverview Rajshahi', 'meals' => 'Breakfast, Lunch, Dinner'],
+                    ['day' => 6, 'title' => 'Rajshahi – Gauda – Rajshahi', 'desc' => 'Excursion to ancient Gauda (Gaur), visiting Choto Sona Mosque, Darasbari Mosque, and Kadam Rasul Mosque.', 'hotel' => 'Grand Riverview Rajshahi', 'meals' => 'Breakfast, Lunch, Dinner'],
+                    ['day' => 7, 'title' => 'Rajshahi – Khulna', 'desc' => 'Scenic drive south to Khulna with en-route stops at historic rural mosques and medieval ruins.', 'hotel' => 'City Inn Khulna', 'meals' => 'Breakfast, Lunch, Dinner'],
+                    ['day' => 8, 'title' => 'Khulna – Bagerhat – Khulna', 'desc' => 'Full-day UNESCO Bagerhat tour: Sixty Dome Mosque (Shat Gombuj Masjid), Khan Jahan Ali’s Tomb, Nine Dome Mosque, and Singair Mosque.', 'hotel' => 'City Inn Khulna', 'meals' => 'Breakfast, Lunch, Dinner'],
+                    ['day' => 9, 'title' => 'Khulna – Dhaka', 'desc' => 'Return journey to Dhaka by road (or optional train/flight) with free time for shopping and a cultural evening.', 'hotel' => 'Hotel 71 Dhaka', 'meals' => 'Breakfast, Lunch, Dinner'],
+                    ['day' => 10, 'title' => 'Departure', 'desc' => 'Transfer to Hazrat Shahjalal International Airport for your onward flight.', 'hotel' => null, 'meals' => 'Breakfast'],
+                ]
+            ],
+            [
+                'title' => '7 Days Bangladesh Highlights Tour',
+                'slug' => '7-days-bangladesh-highlights-tour',
+                'category_id' => $inboundCat?->id,
+                'destination_id' => $popularDest?->id ?? $sundarbanDest?->id,
+                'duration_days' => 7,
+                'duration_nights' => 6,
+                'places_count' => 8,
+                'starting_price' => 46000,
+                'badge_text' => 'First-Timer Favorite',
+                'overview' => 'Designed for first-time visitors, this 7-day highlights tour pairs Old Dhaka’s Mughal landmarks and a Buriganga boat ride with a Sundarbans mangrove cruise, UNESCO-listed Sixty Dome Mosque in Bagerhat, and Srimangal’s lush tea gardens and Lawachara National Park.',
+                'inclusions' => ['Airport Pick-up & Drop-off', 'All Transportation & Sundarbans Cruise Vessel', 'Single-Occupancy Hotel & Boat Cabins', 'All Meals & Forest/Heritage Permits', 'One Litre of Mineral Water Daily'],
+                'exclusions' => ['International Airfare', 'Personal Expenses & Tips'],
+                'difficulty' => 'Easy',
+                'featured_image' => 'assets/images/gov-green.webp',
+                'is_featured' => true,
+                'itinerary' => [
+                    ['day' => 1, 'title' => 'Arrival in Dhaka', 'desc' => 'Warm welcome at Hazrat Shahjalal International Airport, hotel transfer, orientation briefing, and welcome dinner.', 'hotel' => 'Hotel 71 Dhaka', 'meals' => 'Dinner'],
+                    ['day' => 2, 'title' => 'Dhaka Heritage Tour', 'desc' => 'Visit Lalbagh Fort, Ahsan Manzil (Pink Palace), Star Mosque, and Curzon Hall, plus an Old Dhaka rickshaw tour and Buriganga River boat ride.', 'hotel' => 'Hotel 71 Dhaka', 'meals' => 'Breakfast, Lunch, Dinner'],
+                    ['day' => 3, 'title' => 'Journey to Sundarbans', 'desc' => 'Travel to Khulna and board your riverboat into the Sundarbans mangrove forest for a sunset cruise.', 'hotel' => 'Sundarbans Cruise Vessel', 'meals' => 'Breakfast, Lunch, Dinner'],
+                    ['day' => 4, 'title' => 'Sundarbans Exploration', 'desc' => 'Guided forest walks, wildlife spotting (spotted deer, crocodiles, kingfishers, and Royal Bengal Tiger trails), and quiet canal boat trips.', 'hotel' => 'Sundarbans Cruise Vessel', 'meals' => 'Breakfast, Lunch, Dinner'],
+                    ['day' => 5, 'title' => 'Bagerhat & Khulna', 'desc' => 'Exit the forest to explore the UNESCO-listed 60-Dome Mosque and historic Bagerhat monuments before returning to Khulna.', 'hotel' => 'City Inn Khulna', 'meals' => 'Breakfast, Lunch, Dinner'],
+                    ['day' => 6, 'title' => 'Srimangal (Tea Capital)', 'desc' => 'Transfer to Srimangal to explore emerald tea estates, Lawachara National Park, tribal villages, and an evening cultural show.', 'hotel' => 'Grand Sultan Tea Resort', 'meals' => 'Breakfast, Lunch, Dinner'],
+                    ['day' => 7, 'title' => 'Departure', 'desc' => 'Return to Dhaka for leisure or last-minute shopping, followed by airport transfer for your onward journey.', 'hotel' => null, 'meals' => 'Breakfast'],
+                ]
+            ],
+            [
+                'title' => 'Bangladesh Village Tour Itinerary',
+                'slug' => 'bangladesh-village-tour-itinerary',
+                'category_id' => $domesticCat?->id,
+                'destination_id' => $villageHeritageDest?->id ?? $srimangalDest?->id,
+                'duration_days' => 3,
+                'duration_nights' => 2,
+                'places_count' => 3,
+                'starting_price' => 18500,
+                'badge_text' => 'Weekend Immersion',
+                'overview' => 'Theme: Village life, nature, culture, food, agriculture, and river life. Escape Dhaka for a 3-day countryside immersion featuring traditional homestays, mud-house walks, clay-oven village feasts, country boat rides, seasonal farming or cooking workshops, and early-morning fish markets.',
+                'inclusions' => ['Airport/Hotel Pick-up & Drop-off', 'All Transportation as per Itinerary', 'Rural Homestay / Eco Cottage Stay', 'All Traditional Village Meals', 'Boat Rides & Cultural Workshops', 'One Litre of Mineral Water Daily'],
+                'exclusions' => ['Optional Regional Extensions', 'Personal Purchases & Tips'],
+                'difficulty' => 'Easy',
+                'featured_image' => 'assets/images/tea-garden.webp',
+                'is_featured' => false,
+                'itinerary' => [
+                    ['day' => 1, 'title' => 'Dhaka → Village Arrival (Manikganj / Munshiganj / Narsingdi / Gazipur)', 'desc' => 'Morning drive to a nearby village, welcome with fresh coconut water and pitha, guided walk past mud houses and local bazaars, authentic village lunch, afternoon country boat ride, and evening folk music.', 'hotel' => 'Rural Homestay / Eco Cottage', 'meals' => 'Breakfast, Lunch, Dinner'],
+                    ['day' => 2, 'title' => 'Farming, Culture & Nature', 'desc' => 'Sunrise walk through rice paddies, hands-on agriculture, village cooking, or nakshi kantha craft workshop, afternoon heritage or orchard excursion, and evening bonfire storytelling.', 'hotel' => 'Rural Homestay / Eco Cottage', 'meals' => 'Breakfast, Lunch, Dinner'],
+                    ['day' => 3, 'title' => 'River Life & Return to Dhaka', 'desc' => 'Early morning boat ride and riverside fish market visit, rural bazaar shopping for organic honey, mustard oil, and crafts, farewell host-family lunch, and evening return to Dhaka.', 'hotel' => null, 'meals' => 'Breakfast, Lunch'],
                 ]
             ],
         ];

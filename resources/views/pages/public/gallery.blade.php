@@ -19,6 +19,17 @@
 
 <section class="section-padding bg-light">
     <div class="container">
+        <!-- Folder Collections -->
+        @if(!empty($folders))
+            <div class="d-flex flex-wrap justify-content-center gap-3 mb-4">
+                @foreach($folders as $folderId => $folder)
+                    <a href="{{ route('gallery.folder', $folderId) }}" class="btn btn-outline-dark rounded-pill px-4 py-2 fw-semibold">
+                        <i class="far fa-folder-open text-success me-2"></i> {{ $folder['title'] }}
+                    </a>
+                @endforeach
+            </div>
+        @endif
+
         <!-- Dynamic Filter Pills -->
         @if(($tags ?? collect())->isNotEmpty() || ($destinations ?? collect())->isNotEmpty())
             <div class="d-flex flex-wrap justify-content-center gap-2 mb-5" id="galleryFilters">

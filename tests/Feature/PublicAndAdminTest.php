@@ -45,8 +45,12 @@ class PublicAndAdminTest extends TestCase
         $response = $this->get('/tours?sort=price_asc');
         $response->assertStatus(200);
         $response->assertSee('Our Tour Packages');
-        $response->assertSee('Japan Standard Tour Itinerary');
+        $response->assertSee('Bangladesh Village Tour Itinerary');
         $response->assertSee('Price: Low to High');
+
+        $descResponse = $this->get('/tours?sort=price_desc');
+        $descResponse->assertStatus(200);
+        $descResponse->assertSee('Japan Standard Tour Itinerary');
     }
 
     public function test_single_tour_details_page_loads_with_itinerary_and_gallery(): void

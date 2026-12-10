@@ -15,7 +15,7 @@ class ServiceController extends Controller
             'title' => 'Air Ticketing & Flight Booking',
             'icon' => 'fas fa-plane-departure',
             'tagline' => 'Seamless Domestic & International Flight Reservations',
-            'description' => 'We arrange competitive domestic and international airfares between Bangladesh, Japan, and destinations worldwide, with flexible itinerary planning and dedicated support for schedule changes.',
+            'description' => 'Skip the stress of searching and comparing. We secure the best routes, convenient schedules, and competitive fares—ensuring your journey begins with comfort and confidence across Bangladesh, Japan, and destinations worldwide.',
             'highlights' => [
                 'Competitive fares for individuals, families, and corporate groups',
                 'Multi-city and international route optimization (Dhaka, Tokyo, Fukuoka & beyond)',
@@ -51,7 +51,7 @@ class ServiceController extends Controller
             'title' => 'Visa Assistance',
             'icon' => 'fas fa-passport',
             'tagline' => 'Expert Guidance & Documentation Review for Global Visas',
-            'description' => 'Our experienced visa desk guides you through embassy requirements, document checklists, cover letters, and interview preparation for tourist, business, and cultural travel.',
+            'description' => 'Navigating visa requirements can be overwhelming—we make it effortless. Our experts guide you through every step—from embassy checklists and cover letters to interview preparation—increasing your chances of approval with accuracy and care.',
             'highlights' => [
                 'Personalized document checklist and eligibility assessment',
                 'Invitation letters, travel itineraries, and hotel/flight reservation support',

@@ -44,6 +44,7 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/about', [AboutController::class, 'index'])->name('about');
 Route::get('/about-us', [AboutController::class, 'index'])->name('about.us');
 Route::get('/about-bangladesh', [AboutController::class, 'bangladesh'])->name('about.bangladesh');
+Route::get('/about-japan', [AboutController::class, 'japan'])->name('about.japan');
 Route::get('/about-partners', [AboutController::class, 'partners'])->name('about.partners');
 Route::get('/faq', [AboutController::class, 'faq'])->name('faq');
 Route::get('/privacy-policies', [AboutController::class, 'privacy'])->name('privacy');
@@ -75,10 +76,13 @@ Route::redirect('/news', '/blog', 301);
 Route::get('/archive', [ArchiveController::class, 'index'])->name('archive.index');
 Route::get('/archive/{slug}', [ArchiveController::class, 'show'])->name('archive.show');
 Route::get('/gallery', [GalleryController::class, 'index'])->name('gallery.index');
+Route::get('/gallery/folder/{id}', [GalleryController::class, 'folder'])->name('gallery.folder');
 
 // Services
 Route::get('/services', [ServiceController::class, 'index'])->name('services.index');
 Route::get('/services/{slug}', [ServiceController::class, 'show'])->name('services.show');
+Route::redirect('/air-ticketing-flight-booking', '/services/air-ticketing-flight-booking', 301);
+Route::redirect('/visa-assistance', '/services/visa-assistance', 301);
 
 // Contact
 Route::get('/contact', [ContactController::class, 'index'])->name('contact.index');

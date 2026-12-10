@@ -30,10 +30,22 @@ RUN { \
     echo 'opcache.fast_shutdown=1'; \
 } > /usr/local/etc/php/conf.d/opcache-prod.ini \
 && { \
-    echo 'upload_max_filesize=10M'; \
-    echo 'post_max_size=32M'; \
+    echo 'upload_max_filesize=20M'; \
+    echo 'post_max_size=64M'; \
     echo 'max_file_uploads=20'; \
-} > /usr/local/etc/php/conf.d/uploads.ini
+    echo 'max_execution_time=120'; \
+    echo 'max_input_time=120'; \
+    echo 'memory_limit=192M'; \
+} > /usr/local/etc/php/conf.d/uploads.ini \
+&& { \
+    echo '[www]'; \
+    echo 'pm = dynamic'; \
+    echo 'pm.max_children = 4'; \
+    echo 'pm.start_servers = 2'; \
+    echo 'pm.min_spare_servers = 1'; \
+    echo 'pm.max_spare_servers = 3'; \
+    echo 'pm.max_requests = 500'; \
+} > /usr/local/etc/php-fpm.d/zz-render-pool.conf
 
 # Get latest Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer

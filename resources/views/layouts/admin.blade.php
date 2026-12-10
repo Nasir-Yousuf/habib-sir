@@ -540,6 +540,68 @@
                 });
             });
 
+            // Auto-compress oversized smartphone photos (> 1.5MB) on admin file inputs before upload
+            async function compressImageIfLarge(file) {
+                if (!file || !file.type.startsWith('image/') || file.size <= 1500 * 1024 || typeof DataTransfer === 'undefined') {
+                    return file;
+                }
+                return new Promise((resolve) => {
+                    const img = new Image();
+                    const objectUrl = URL.createObjectURL(file);
+                    img.onload = () => {
+                        URL.revokeObjectURL(objectUrl);
+                        const maxDim = 1920;
+                        let { width, height } = img;
+                        if (width > maxDim || height > maxDim) {
+                            const ratio = Math.min(maxDim / width, maxDim / height);
+                            width = Math.round(width * ratio);
+                            height = Math.round(height * ratio);
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        if (!ctx) {
+                            resolve(file);
+                            return;
+                        }
+                        ctx.drawImage(img, 0, 0, width, height);
+                        const outType = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
+                        canvas.toBlob((blob) => {
+                            if (!blob || blob.size >= file.size) {
+                                resolve(file);
+                                return;
+                            }
+                            const ext = outType === 'image/png' ? 'png' : 'jpg';
+                            const safeName = file.name.replace(/\.[^.]+$/, '') + '.' + ext;
+                            resolve(new File([blob], safeName, { type: outType, lastModified: Date.now() }));
+                        }, outType, 0.85);
+                    };
+                    img.onerror = () => {
+                        URL.revokeObjectURL(objectUrl);
+                        resolve(file);
+                    };
+                    img.src = objectUrl;
+                });
+            }
+
+            document.querySelectorAll('input[type="file"][accept*="image"]').forEach((input) => {
+                input.addEventListener('change', async function () {
+                    if (!this.files || this.files.length === 0 || typeof DataTransfer === 'undefined') {
+                        return;
+                    }
+                    const hasLarge = Array.from(this.files).some(f => f.size > 1500 * 1024);
+                    if (!hasLarge) {
+                        return;
+                    }
+                    const dt = new DataTransfer();
+                    for (const file of Array.from(this.files)) {
+                        dt.items.add(await compressImageIfLarge(file));
+                    }
+                    this.files = dt.files;
+                });
+            });
+
             // Re-open the submitted modal after server-side validation failures
             @if($errors->any() && old('_modal_target'))
                 const modalSelector = @json(old('_modal_target'));

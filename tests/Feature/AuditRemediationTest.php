@@ -18,9 +18,12 @@ use App\Models\SiteSetting;
 use App\Models\Tour;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Log\Events\MessageLogged;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
@@ -563,5 +566,44 @@ class AuditRemediationTest extends TestCase
         // 5. GalleryController uses the same PUBLIC_DESTINATIONS_ALL sort order as AppServiceProvider/TourController
         $galleryControllerSource = file_get_contents(app_path('Http/Controllers/Public/GalleryController.php'));
         $this->assertStringContainsString("Destination::orderByDesc('is_featured')->orderBy('sort_order')->orderBy('name')->get()", $galleryControllerSource);
+    }
+
+    public function test_app_service_provider_isolates_failures_logs_errors_and_entrypoint_runs_migrations(): void
+    {
+        $entrypoint = file_get_contents(base_path('docker/entrypoint.sh'));
+        $this->assertStringNotContainsString("\r\n", $entrypoint);
+        $this->assertStringContainsString('php artisan migrate --force', $entrypoint);
+        $this->assertStringContainsString('php artisan db:seed --class=SiteSettingSeeder --force', $entrypoint);
+
+        Cache::flush();
+        $loggedErrors = [];
+        Log::listen(function (MessageLogged $event) use (&$loggedErrors): void {
+            if ($event->level === 'error') {
+                $loggedErrors[] = $event->message;
+            }
+        });
+
+        $failDestinations = true;
+        DB::connection()->beforeExecuting(function (string $query) use (&$failDestinations): void {
+            if ($failDestinations && str_contains($query, 'destinations')) {
+                throw new \RuntimeException("Unknown column 'sort_order' in 'order clause'");
+            }
+        });
+
+        try {
+            $response = $this->get('/contact');
+            $response->assertStatus(200)
+                ->assertSee('/services/visa-assistance')
+                ->assertSee('tours?category=')
+                ->assertViewHas('navDestinations', fn ($dests) => $dests->isEmpty());
+
+            $this->assertNotEmpty($loggedErrors);
+            $this->assertTrue(
+                collect($loggedErrors)->contains(fn (string $msg): bool => str_contains($msg, 'sort_order'))
+            );
+        } finally {
+            $failDestinations = false;
+            Cache::flush();
+        }
     }
 }

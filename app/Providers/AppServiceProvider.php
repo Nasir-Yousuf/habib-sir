@@ -52,15 +52,11 @@ class AppServiceProvider extends ServiceProvider
 
         // Share cached site settings with Admin layout & Error pages
         View::composer(['layouts.admin', 'errors.*'], function ($view) {
-            try {
-                $req = request();
-                $settings = $req->attributes->get('_shared_site_settings');
-                if ($settings === null) {
-                    $settings = SiteSetting::allCached();
-                    $req->attributes->set('_shared_site_settings', $settings);
-                }
-            } catch (\Throwable $e) {
-                $settings = [];
+            $req = request();
+            $settings = $req->attributes->get('_shared_site_settings');
+            if ($settings === null) {
+                $settings = $this->safeLoad(fn () => SiteSetting::allCached(), []);
+                $req->attributes->set('_shared_site_settings', $settings);
             }
 
             $view->with('siteSettings', $settings);
@@ -82,29 +78,30 @@ class AppServiceProvider extends ServiceProvider
             $shared = $req->attributes->get('_shared_public_view_data');
 
             if ($shared === null) {
-                try {
-                    $siteSettings = SiteSetting::allCached();
+                $siteSettings = $this->safeLoad(fn () => SiteSetting::allCached(), []);
 
-                    $navCategories = Cache::remember(SiteCacheService::ALL_CATEGORIES, 3600, function () {
+                $navCategories = $this->safeLoad(
+                    fn () => Cache::remember(SiteCacheService::ALL_CATEGORIES, 3600, function () {
                         return Category::where('is_active', true)->orderBy('sort_order')->get();
-                    });
+                    }),
+                    collect()
+                );
 
-                    $navDestinations = Cache::remember(SiteCacheService::PUBLIC_DESTINATIONS_ALL, 3600, function () {
+                $navDestinations = $this->safeLoad(
+                    fn () => Cache::remember(SiteCacheService::PUBLIC_DESTINATIONS_ALL, 3600, function () {
                         return Destination::orderByDesc('is_featured')->orderBy('sort_order')->orderBy('name')->get();
-                    });
+                    }),
+                    collect()
+                );
 
-                    $navServices = Cache::remember(SiteCacheService::PUBLIC_SERVICES, 3600, function () {
+                $navServices = $this->safeLoad(
+                    fn () => Cache::remember(SiteCacheService::PUBLIC_SERVICES, 3600, function () {
                         return Service::where('is_active', true)->orderBy('sort_order')->get();
-                    });
+                    }),
+                    collect()
+                );
 
-                    $cmsSections = CmsSection::allCached();
-                } catch (\Throwable $e) {
-                    $siteSettings = [];
-                    $navCategories = collect();
-                    $navDestinations = collect();
-                    $navServices = collect();
-                    $cmsSections = [];
-                }
+                $cmsSections = $this->safeLoad(fn () => CmsSection::allCached(), []);
 
                 $shared = compact('siteSettings', 'navCategories', 'navDestinations', 'navServices', 'cmsSections');
                 $req->attributes->set('_shared_public_view_data', $shared);
@@ -112,5 +109,19 @@ class AppServiceProvider extends ServiceProvider
 
             $view->with($shared);
         });
+    }
+
+    /**
+     * Load shared view data independently so a single query failure is logged and never wipes unrelated navigation data.
+     */
+    private function safeLoad(callable $callback, mixed $fallback): mixed
+    {
+        try {
+            return $callback();
+        } catch (\Throwable $e) {
+            report($e);
+
+            return $fallback;
+        }
     }
 }

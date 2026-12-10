@@ -14,6 +14,7 @@ class ServiceSeeder extends Seeder
                 'slug' => 'air-ticketing-flight-booking',
                 'title' => 'Air Ticketing & Flight Booking',
                 'icon' => 'fas fa-plane-departure',
+                'cover_image' => 'assets/images/services/air-ticketing.webp',
                 'tagline' => 'Seamless Domestic & International Flight Reservations',
                 'description' => 'Skip the stress of searching and comparing. We secure the best routes, convenient schedules, and competitive fares—ensuring your journey begins with comfort and confidence across Bangladesh, Japan, and destinations worldwide.',
                 'highlights' => [
@@ -29,6 +30,7 @@ class ServiceSeeder extends Seeder
                 'slug' => 'logistics-transportation-support',
                 'title' => 'Logistics & Transportation',
                 'icon' => 'fas fa-shuttle-van',
+                'cover_image' => 'assets/images/services/logistics-transportation.webp',
                 'tagline' => 'Reliable Ground Transfers, Private Coaches & Local Logistics',
                 'description' => 'From airport pick-ups to cross-country private coaches, riverine boats, and hill-tract 4x4 vehicles, we manage every mile of your ground transportation safely and punctually.',
                 'highlights' => [
@@ -44,6 +46,7 @@ class ServiceSeeder extends Seeder
                 'slug' => 'travel-insurance',
                 'title' => 'Travel Insurance',
                 'icon' => 'fas fa-shield-alt',
+                'cover_image' => 'assets/images/services/travel-insurance.webp',
                 'tagline' => 'Comprehensive Coverage for Peace of Mind Abroad',
                 'description' => 'Protect your journey against unexpected medical emergencies, trip cancellations, flight delays, and lost baggage with tailored travel insurance plans.',
                 'highlights' => [
@@ -59,6 +62,7 @@ class ServiceSeeder extends Seeder
                 'slug' => 'visa-assistance',
                 'title' => 'Visa Assistance',
                 'icon' => 'fas fa-passport',
+                'cover_image' => 'assets/images/services/visa-assistance.webp',
                 'tagline' => 'Expert Guidance & Documentation Review for Global Visas',
                 'description' => 'Navigating visa requirements can be overwhelming—we make it effortless. Our experts guide you through every step—from embassy checklists and cover letters to interview preparation—increasing your chances of approval with accuracy and care.',
                 'highlights' => [
@@ -74,6 +78,7 @@ class ServiceSeeder extends Seeder
                 'slug' => 'visa-processing',
                 'title' => 'Visa Processing',
                 'icon' => 'fas fa-file-signature',
+                'cover_image' => 'assets/images/services/visa-processing.webp',
                 'tagline' => 'End-to-End Application Handling & Appointment Coordination',
                 'description' => 'Let our team handle the end-to-end visa submission workflow—from form preparation and embassy appointment scheduling to status tracking and passport collection.',
                 'highlights' => [
@@ -89,6 +94,7 @@ class ServiceSeeder extends Seeder
                 'slug' => 'resort-stays',
                 'title' => 'Resort Stays',
                 'icon' => 'fas fa-hotel',
+                'cover_image' => 'assets/images/services/resort-stays.webp',
                 'tagline' => 'Handpicked Eco-Resorts, Heritage Hotels & Luxury Retreats',
                 'description' => 'Enjoy curated stays at Bangladesh’s finest eco-resorts, tea-estate bungalows, beachfront retreats, and trusted partner hotels in Japan.',
                 'highlights' => [

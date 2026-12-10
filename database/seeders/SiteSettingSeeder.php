@@ -39,13 +39,14 @@ class SiteSettingSeeder extends Seeder
             'gallery_banner' => 'assets/images/gov-bg.webp',
             'contact_banner' => 'assets/images/hero-coxs-bazar.jpg',
             'about_banner' => 'assets/images/sundorbon.webp',
-            'services_banner' => 'assets/images/sundorbon.webp',
+            'services_banner' => 'assets/images/services/services-overview.webp',
             'archive_banner' => 'assets/images/sundorbon.webp',
             'faq_banner' => 'assets/images/tea-garden.webp',
             'attractions_banner' => 'assets/images/hero-bandarban.webp',
             'tailor_made_banner' => 'assets/images/kaptai-lake.webp',
             'about_bangladesh_banner' => 'assets/images/sundorbon.webp',
-            'about_japan_banner' => 'assets/images/package-1.webp',
+            'about_japan_banner' => 'assets/images/japan-banner-collage.jpg',
+            'about_partners_banner' => 'assets/images/about-img.webp',
         ];
 
         foreach ($defaults as $key => $value) {

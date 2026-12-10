@@ -128,13 +128,14 @@
                 ['key' => 'gallery_banner', 'label' => 'Gallery Page Banner', 'default' => 'assets/images/gov-bg.webp'],
                 ['key' => 'contact_banner', 'label' => 'Contact Page Banner', 'default' => 'assets/images/hero-coxs-bazar.jpg'],
                 ['key' => 'about_banner', 'label' => 'About Page Banner', 'default' => 'assets/images/sundorbon.webp'],
-                ['key' => 'services_banner', 'label' => 'Services Page Banner', 'default' => 'assets/images/sundorbon.webp'],
+                ['key' => 'services_banner', 'label' => 'Services Page Banner', 'default' => 'assets/images/services/services-overview.webp'],
                 ['key' => 'archive_banner', 'label' => 'Archive Page Banner', 'default' => 'assets/images/sundorbon.webp'],
                 ['key' => 'faq_banner', 'label' => 'FAQ Page Banner', 'default' => 'assets/images/tea-garden.webp'],
                 ['key' => 'attractions_banner', 'label' => 'Tourist Attractions Banner', 'default' => 'assets/images/hero-bandarban.webp'],
                 ['key' => 'tailor_made_banner', 'label' => 'Tailor-Made Page Banner', 'default' => 'assets/images/kaptai-lake.webp'],
                 ['key' => 'about_bangladesh_banner', 'label' => 'About Bangladesh Banner', 'default' => 'assets/images/sundorbon.webp'],
-                ['key' => 'about_japan_banner', 'label' => 'About Japan Banner', 'default' => 'assets/images/package-1.webp'],
+                ['key' => 'about_japan_banner', 'label' => 'About Japan Banner', 'default' => 'assets/images/japan-banner-collage.jpg'],
+                ['key' => 'about_partners_banner', 'label' => 'About Partners Banner', 'default' => 'assets/images/about-img.webp'],
                 ['key' => 'my_bookings_banner', 'label' => 'My Bookings Banner', 'default' => 'assets/images/kaptai-lake.webp'],
             ] as $media)
                 <div class="col-md-6">

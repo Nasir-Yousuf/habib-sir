@@ -74,6 +74,7 @@
                                 data-action="{{ route('admin.services.update', $svc->id) }}"
                                 data-title="{{ $svc->title }}"
                                 data-icon="{{ $svc->icon }}"
+                                data-cover="{{ $svc->cover_image }}"
                                 data-tagline="{{ $svc->tagline }}"
                                 data-description="{{ $svc->description }}"
                                 data-highlights="{{ is_array($svc->highlights) ? implode("\n", $svc->highlights) : '' }}"
@@ -123,6 +124,7 @@
                     data-action="{{ route('admin.services.update', $svc->id) }}"
                     data-title="{{ $svc->title }}"
                     data-icon="{{ $svc->icon }}"
+                    data-cover="{{ $svc->cover_image }}"
                     data-tagline="{{ $svc->tagline }}"
                     data-description="{{ $svc->description }}"
                     data-highlights="{{ is_array($svc->highlights) ? implode("\n", $svc->highlights) : '' }}"
@@ -149,7 +151,7 @@
 <div class="modal fade" id="addServiceModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content border-0 shadow-lg rounded-4">
-            <form action="{{ route('admin.services.store') }}" method="POST">
+            <form action="{{ route('admin.services.store') }}" method="POST" enctype="multipart/form-data">
                 @csrf
                 <input type="hidden" name="_modal_target" value="addServiceModal">
                 <div class="modal-header border-bottom p-4">
@@ -165,6 +167,14 @@
                         <div class="col-md-4">
                             <label class="form-label small fw-bold text-muted">FontAwesome Icon</label>
                             <input type="text" name="icon" class="form-control rounded-3" value="fas fa-concierge-bell">
+                        </div>
+                        <div class="col-md-7">
+                            <label class="form-label small fw-bold text-muted">Cover Image Path (Optional)</label>
+                            <input type="text" name="cover_image" class="form-control rounded-3" placeholder="assets/images/services/...">
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label small fw-bold text-muted">Or Upload Cover Image</label>
+                            <input type="file" name="cover_image_file" class="form-control rounded-3" accept="image/jpeg,image/png,image/webp">
                         </div>
                         <div class="col-md-9">
                             <label class="form-label small fw-bold text-muted">Tagline</label>
@@ -203,7 +213,7 @@
 <div class="modal fade" id="editServiceModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content border-0 shadow-lg rounded-4">
-            <form id="editServiceForm" method="POST">
+            <form id="editServiceForm" method="POST" enctype="multipart/form-data">
                 @csrf
                 @method('PUT')
                 <div class="modal-header border-bottom p-4">
@@ -219,6 +229,14 @@
                         <div class="col-md-4">
                             <label class="form-label small fw-bold text-muted">FontAwesome Icon</label>
                             <input type="text" name="icon" id="editSvcIcon" class="form-control rounded-3">
+                        </div>
+                        <div class="col-md-7">
+                            <label class="form-label small fw-bold text-muted">Cover Image Path</label>
+                            <input type="text" name="cover_image" id="editSvcCover" class="form-control rounded-3" placeholder="assets/images/services/...">
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label small fw-bold text-muted">Upload New Cover</label>
+                            <input type="file" name="cover_image_file" class="form-control rounded-3" accept="image/jpeg,image/png,image/webp">
                         </div>
                         <div class="col-md-9">
                             <label class="form-label small fw-bold text-muted">Tagline</label>
@@ -262,6 +280,7 @@ document.addEventListener('DOMContentLoaded', function () {
             document.getElementById('editServiceForm').action = this.dataset.action;
             document.getElementById('editSvcTitle').value = this.dataset.title || '';
             document.getElementById('editSvcIcon').value = this.dataset.icon || '';
+            document.getElementById('editSvcCover').value = this.dataset.cover || '';
             document.getElementById('editSvcTagline').value = this.dataset.tagline || '';
             document.getElementById('editSvcDesc').value = this.dataset.description || '';
             document.getElementById('editSvcHighlights').value = this.dataset.highlights || '';

@@ -35,12 +35,19 @@ class ServiceController extends Controller
             'title' => 'required|string|max:150',
             'slug' => 'nullable|string|max:180',
             'icon' => 'nullable|string|max:100',
+            'cover_image' => ['nullable', 'string', 'max:255', SiteCacheService::safeAssetPathRule()],
+            'cover_image_file' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:4096',
             'tagline' => 'nullable|string|max:255',
             'description' => 'nullable|string',
             'highlights_text' => 'nullable|string',
             'sort_order' => 'nullable|integer|min:0',
             'is_active' => 'boolean',
         ]);
+
+        if ($request->hasFile('cover_image_file')) {
+            $validated['cover_image'] = SiteCacheService::storeMediaFile($request->file('cover_image_file'), 'services', 'svc');
+        }
+        unset($validated['cover_image_file']);
 
         $validated['slug'] = !empty($validated['slug'])
             ? SiteCacheService::uniqueSlug(Service::class, $validated['slug'])
@@ -65,12 +72,23 @@ class ServiceController extends Controller
             'title' => 'required|string|max:150',
             'slug' => 'nullable|string|max:180',
             'icon' => 'nullable|string|max:100',
+            'cover_image' => ['nullable', 'string', 'max:255', SiteCacheService::safeAssetPathRule()],
+            'cover_image_file' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:4096',
             'tagline' => 'nullable|string|max:255',
             'description' => 'nullable|string',
             'highlights_text' => 'nullable|string',
             'sort_order' => 'nullable|integer|min:0',
             'is_active' => 'boolean',
         ]);
+
+        if ($request->hasFile('cover_image_file')) {
+            $oldCover = $service->cover_image;
+            $validated['cover_image'] = SiteCacheService::storeMediaFile($request->file('cover_image_file'), 'services', 'svc');
+            if ($oldCover && $oldCover !== $validated['cover_image']) {
+                SiteCacheService::deletePublicStorageFile($oldCover);
+            }
+        }
+        unset($validated['cover_image_file']);
 
         $submittedSlug = trim((string) ($validated['slug'] ?? ''));
         $validated['slug'] = ($submittedSlug !== '' && $submittedSlug !== $service->slug)
@@ -91,7 +109,9 @@ class ServiceController extends Controller
     public function destroy($id)
     {
         $service = Service::findOrFail($id);
+        $oldCover = $service->cover_image;
         $service->delete();
+        SiteCacheService::deletePublicStorageFile($oldCover);
         SiteCacheService::forgetServices();
 
         return redirect()->back()->with('success', 'Service deleted successfully!');

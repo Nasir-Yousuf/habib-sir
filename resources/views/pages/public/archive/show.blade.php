@@ -1,7 +1,7 @@
 @extends('layouts.public')
 
-@section('title', $archive['title'] . ' | Tour Archive | Bongo Tanbo Travels')
-@section('meta_description', $archive['excerpt'])
+@section('title', $archive['title'] . ' | Tour Archive | ' . ($siteSettings['company_name'] ?? 'Bongo Tanbo Travels'))
+@section('meta_description', $archive['excerpt'] ?: ($archive['title'] . ' archived tour campaign by ' . ($siteSettings['company_name'] ?? 'Bongo Tanbo Travels')))
 
 @section('content')
 <div class="page-banner bg-dark text-white py-5 position-relative" style="background: linear-gradient(rgba(14,27,39,0.85), rgba(14,27,39,0.85)), url('{{ asset($archive['image']) }}') center/cover;">

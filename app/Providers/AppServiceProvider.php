@@ -58,6 +58,7 @@ class AppServiceProvider extends ServiceProvider
             'components.mobile-drawer',
             'components.booking-filter',
             'components.whatsapp-pill',
+            'components.travel-ai',
             'pages.public.*',
             'pages.auth.*',
         ], function ($view) {

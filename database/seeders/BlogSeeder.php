@@ -33,7 +33,7 @@ class BlogSeeder extends Seeder
             [
                 'title' => 'Outstanding Service Experience with Bongo Tanbo Travels',
                 'category' => 'Customer Stories',
-                'featured_image' => 'assets/images/blog-3.webp',
+                'featured_image' => 'assets/images/gov-history.webp',
                 'excerpt' => '“I am truly impressed by the level of service provided by Bongo Tanbo Travels.” From start to finish, our bespoke itinerary was carried out with extraordinary attention to detail.',
                 'content' => 'When international travel resumed, our 12-member cultural delegation booked the 12 Days Village Culture and Archaeology Tour. From airport arrival in Dhaka with smiling coordinators to the specialized guides at Paharpur Somapura Mahavihara and the peaceful houseboats of the Sundarbans, every single aspect exceeded our expectations. The meals were fresh, hygienic, and authentic, and emergency vehicle support was always on standby.',
                 'published_at' => now()->subDays(18),
@@ -49,7 +49,7 @@ class BlogSeeder extends Seeder
             [
                 'title' => 'A Memorable Travel Experience with Bongo Tanbo Travels',
                 'category' => 'Customer Stories',
-                'featured_image' => 'assets/images/blog-2.webp',
+                'featured_image' => 'assets/images/package-1.webp',
                 'excerpt' => 'I recently traveled abroad with the support of Bongo Tanbo Travels, and the entire experience was smooth, well-organized, and completely stress-free.',
                 'content' => "I recently traveled abroad with the support of Bongo Tanbo Travels, and I must say the entire experience was smooth, well-organized, and completely stress-free. From the very beginning, their team guided me through every step—from planning my itinerary to arranging travel insurance and documentation.\n\nWhat impressed me the most was their professionalism and attention to detail. Every part of my trip was perfectly managed, including flights, accommodation, and local arrangements. I didn’t have to worry about anything.\n\nDuring my trip, I felt completely secure knowing that I had 24/7 support available whenever needed. Their team was always responsive and helpful, which gave me great peace of mind. Thanks to Bongo Tanbo Travels, I was able to fully enjoy my journey and create unforgettable memories without any hassle.",
                 'published_at' => now()->subDays(30),
@@ -57,7 +57,7 @@ class BlogSeeder extends Seeder
             [
                 'title' => 'Choosing Bongo Tanbo Travels Was One of the Best Decisions I Made for My Trip',
                 'category' => 'Travel Insights',
-                'featured_image' => 'assets/images/blog-3.webp',
+                'featured_image' => 'assets/images/archive/japan-to-bd-2026.webp',
                 'excerpt' => 'From tailored itinerary design and visa guidance to seamless local ground support, discover what sets a Bangladesh–Japan specialist agency apart.',
                 'content' => "Choosing the right travel partner makes all the difference between a stressful checklist of bookings and an unforgettable cultural journey. From initial consultation and flight routing to visa documentation, handpicked hotels, and local bilingual guides, Bongo Tanbo Travels ensures every traveler feels cared for at each milestone.\n\nWhether exploring rural heritage villages across Bangladesh or navigating rail passes and city stays in Japan, having a responsive support desk on standby means you can focus entirely on discovery, cuisine, and meaningful connections.",
                 'published_at' => now()->subDays(35),

@@ -2,9 +2,13 @@
 
 namespace App\Services;
 
+use App\Models\Archive;
 use App\Models\Blog;
 use App\Models\Category;
 use App\Models\Destination;
+use App\Models\Division;
+use App\Models\Faq;
+use App\Models\Service;
 use App\Models\SiteSetting;
 use App\Models\Tour;
 use Illuminate\Support\Facades\Cache;
@@ -100,7 +104,7 @@ class TravelAiService
      */
     public function buildSystemContext(?string $currentPage = null): string
     {
-        $siteContext = Cache::remember('travel_ai_site_context', 600, function (): string {
+        $siteContext = Cache::remember(SiteCacheService::TRAVEL_AI_SITE_CONTEXT, 600, function (): string {
             $settings = SiteSetting::pluck('value', 'key')->toArray();
 
             $tours = Tour::with(['destination:id,name', 'category:id,name'])
@@ -113,7 +117,23 @@ class TravelAiService
                 ->orderBy('name')
                 ->get(['name', 'slug', 'country', 'tagline', 'description']);
 
-            $categories = Category::orderBy('name')->pluck('name')->all();
+            $categories = Category::where('is_active', true)->orderBy('sort_order')->pluck('name')->all();
+
+            $services = Service::where('is_active', true)
+                ->orderBy('sort_order')
+                ->get(['title', 'slug', 'tagline']);
+
+            $faqs = Faq::where('is_active', true)
+                ->orderBy('sort_order')
+                ->limit(12)
+                ->get(['question', 'answer']);
+
+            $archives = Archive::where('is_active', true)
+                ->orderBy('sort_order')
+                ->limit(6)
+                ->get(['title', 'slug', 'dates', 'duration']);
+
+            $divisions = Division::orderBy('sort_order')->pluck('name')->all();
 
             $blogs = Blog::where('is_published', true)
                 ->orderByDesc('published_at')
@@ -137,12 +157,25 @@ class TravelAiService
                 return "- **{$dest->name}** ({$dest->country}, URL: /destinations/{$dest->slug}): {$desc}";
             })->implode("\n");
 
+            $serviceLines = $services->map(function (Service $svc): string {
+                return "- **{$svc->title}** (URL: /services/{$svc->slug}): " . Str::limit((string) $svc->tagline, 100);
+            })->implode("\n");
+
+            $faqLines = $faqs->map(function (Faq $faq): string {
+                return "- Q: {$faq->question} A: " . Str::limit(strip_tags((string) $faq->answer), 140);
+            })->implode("\n");
+
+            $archiveLines = $archives->map(function (Archive $arch): string {
+                return "- **{$arch->title}** ({$arch->dates}, {$arch->duration}, URL: /archive/{$arch->slug})";
+            })->implode("\n");
+
             $blogLines = $blogs->map(function (Blog $blog): string {
                 $excerpt = Str::limit(strip_tags((string) $blog->excerpt), 100);
 
                 return "- **{$blog->title}** (URL: /blog/{$blog->slug}): {$excerpt}";
             })->implode("\n");
 
+            $companyName = $settings['company_name'] ?? 'Bongo Tanbo Travels';
             $bdAddress = $settings['bd_office_address'] ?? 'Nipobon (1st Floor), House No. 6, Road No. 8, Sector 11, Uttara, Dhaka 1230, Bangladesh';
             $bdPhone = $settings['bd_phone'] ?? '+88028991482';
             $bdWhatsapp = $settings['bd_whatsapp_number'] ?? '+8801577509112';
@@ -152,11 +185,11 @@ class TravelAiService
             $jpEmail = $settings['jp_email'] ?? 'hyderlemon@gmail.com';
 
             return <<<CONTEXT
-You are the official **Bongo Tanbo Travels AI Assistant** on the Bongo Tanbo Travels website.
-Your role is to help visitors with everything about Bongo Tanbo Travels: tour packages, destinations, itineraries, tailor-made trips, travel services, Bangladesh & Japan heritage, booking steps, and office contact details.
+You are the official **{$companyName} AI Assistant** on the {$companyName} website.
+Your role is to help visitors with everything about {$companyName}: tour packages, destinations, itineraries, tailor-made trips, travel services, Bangladesh & Japan heritage, booking steps, and office contact details.
 
 ## Company Identity
-- **Agency**: Bongo Tanbo Travels — a Bangladesh–Japan Joint Venture Travel & Tourism Operator.
+- **Agency**: {$companyName} — a Bangladesh–Japan Joint Venture Travel & Tourism Operator.
 - **License**: Registered with the Bangladesh Tourism Board (BTB).
 - **Bangladesh Liaison Office**: {$bdAddress} | Phone: {$bdPhone} | WhatsApp: {$bdWhatsapp} | Email: {$bdEmail}
 - **Japan Headquarters**: {$jpAddress} | Phone: {$jpPhone} | Email: {$jpEmail}
@@ -167,8 +200,8 @@ Your role is to help visitors with everything about Bongo Tanbo Travels: tour pa
 - Destinations: /destinations
 - Bangladesh Tourist Attractions (Divisions & Districts): /tourist-attractions
 - Tailor-Made / Custom Tour Request: /tailor-made-package
-- Travel Services (Inbound/Outbound tours, Hotel & Flight Ticketing, Visa Assistance, Guide & Transport): /services
-- About Us: /about | About Bangladesh: /about-bangladesh | Our Partners: /about-partners
+- Travel Services: /services
+- About Us: /about | About Bangladesh: /about-bangladesh | About Japan: /about-japan | Our Partners: /about-partners
 - Travel Blog & Insights: /blog
 - Photo Gallery: /gallery | Cultural Archive: /archive
 - FAQ: /faq | Contact Us: /contact | My Bookings: /my-bookings
@@ -176,11 +209,23 @@ Your role is to help visitors with everything about Bongo Tanbo Travels: tour pa
 ## Tour Categories
 {$this->joinOrFallback($categories, 'Cultural, Heritage, Adventure, Nature, Inbound, Outbound, Family, Pilgrimage')}
 
+## Services Offered
+{$this->nonEmptyOrFallback($serviceLines, 'Explore /services for travel services.')}
+
 ## Active Tour Packages
 {$this->nonEmptyOrFallback($tourLines, 'No active tour packages listed yet.')}
 
 ## Destinations
 {$this->nonEmptyOrFallback($destLines, 'Bangladesh, Japan, Singapore.')}
+
+## Bangladesh Divisions Covered
+{$this->joinOrFallback($divisions, 'Dhaka, Chattogram, Khulna, Sylhet, Rajshahi, Barisal, Rangpur, Mymensingh')}
+
+## Archived Campaigns
+{$this->nonEmptyOrFallback($archiveLines, 'Explore /archive for past delegations.')}
+
+## Frequently Asked Questions
+{$this->nonEmptyOrFallback($faqLines, 'Visit /faq for common booking questions.')}
 
 ## Recent Travel Blog Posts
 {$this->nonEmptyOrFallback($blogLines, 'Explore /blog for travel stories and guides.')}

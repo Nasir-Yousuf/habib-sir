@@ -19,6 +19,12 @@
         <priority>0.9</priority>
     </url>
     <url>
+        <loc>{{ url('/about-japan') }}</loc>
+        <lastmod>{{ date('Y-m-d') }}</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
         <loc>{{ url('/about-partners') }}</loc>
         <lastmod>{{ date('Y-m-d') }}</lastmod>
         <changefreq>monthly</changefreq>
@@ -109,6 +115,33 @@
             <lastmod>{{ $b->updated_at->format('Y-m-d') }}</lastmod>
             <changefreq>monthly</changefreq>
             <priority>0.6</priority>
+        </url>
+    @endforeach
+
+    @foreach($services as $svc)
+        <url>
+            <loc>{{ route('services.show', $svc->slug) }}</loc>
+            <lastmod>{{ $svc->updated_at->format('Y-m-d') }}</lastmod>
+            <changefreq>monthly</changefreq>
+            <priority>0.7</priority>
+        </url>
+    @endforeach
+
+    @foreach($archives as $arch)
+        <url>
+            <loc>{{ route('archive.show', $arch->slug) }}</loc>
+            <lastmod>{{ $arch->updated_at->format('Y-m-d') }}</lastmod>
+            <changefreq>monthly</changefreq>
+            <priority>0.6</priority>
+        </url>
+    @endforeach
+
+    @foreach($divisions as $div)
+        <url>
+            <loc>{{ route('attractions.show', $div->slug) }}</loc>
+            <lastmod>{{ $div->updated_at->format('Y-m-d') }}</lastmod>
+            <changefreq>monthly</changefreq>
+            <priority>0.7</priority>
         </url>
     @endforeach
 </urlset>

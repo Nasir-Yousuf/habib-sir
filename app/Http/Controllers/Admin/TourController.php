@@ -52,6 +52,7 @@ class TourController extends Controller
             $data['featured_image'] = SiteCacheService::storeMediaFile($request->file('featured_image_file'), 'tours', 'tour');
         }
 
+        $data['currency'] = strtoupper($data['currency'] ?? 'BDT') ?: 'BDT';
         $data['inclusions'] = $this->parseLines($request->input('inclusions_text'));
         $data['exclusions'] = $this->parseLines($request->input('exclusions_text'));
         $data['is_featured'] = $request->boolean('is_featured');
@@ -92,6 +93,7 @@ class TourController extends Controller
         }
 
         // Always update inclusions/exclusions so clearing lines persists cleanly
+        $data['currency'] = strtoupper($data['currency'] ?? ($tour->currency ?: 'BDT')) ?: 'BDT';
         $data['inclusions'] = $this->parseLines($request->input('inclusions_text'));
         $data['exclusions'] = $this->parseLines($request->input('exclusions_text'));
         $data['is_featured'] = $request->boolean('is_featured');

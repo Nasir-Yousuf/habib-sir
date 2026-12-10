@@ -26,6 +26,7 @@ class SiteSettingSeeder extends Seeder
             'jp_email' => 'hyderlemon@gmail.com',
             'facebook_url' => 'https://www.facebook.com/profile.php?id=61590056545286',
             'instagram_url' => 'https://www.instagram.com/bongotanbo.1952991',
+            'dhaka_map_embed_url' => 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3648.3378415712175!2d90.38459467605923!3d23.87760638387088!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3755c4779836a991%3A0xc34579d4791a82d7!2sSector%2011%2C%20Uttara%2C%20Dhaka%201230!5e0!3m2!1sen!2sbd!4v1700000000000!5m2!1sen!2sbd',
             'bd_area' => '147,570 km²',
             'bd_population' => '170 Million+',
             'bd_capital' => 'Dhaka',
@@ -37,6 +38,13 @@ class SiteSettingSeeder extends Seeder
             'gallery_banner' => 'assets/images/gov-bg.webp',
             'contact_banner' => 'assets/images/hero-coxs-bazar.jpg',
             'about_banner' => 'assets/images/sundorbon.webp',
+            'services_banner' => 'assets/images/sundorbon.webp',
+            'archive_banner' => 'assets/images/sundorbon.webp',
+            'faq_banner' => 'assets/images/tea-garden.webp',
+            'attractions_banner' => 'assets/images/hero-bandarban.webp',
+            'tailor_made_banner' => 'assets/images/kaptai-lake.webp',
+            'about_bangladesh_banner' => 'assets/images/sundorbon.webp',
+            'about_japan_banner' => 'assets/images/package-1.webp',
         ];
 
         foreach ($defaults as $key => $value) {

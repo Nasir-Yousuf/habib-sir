@@ -35,6 +35,8 @@
                         data-description="{{ $div->description }}"
                         data-districts="{{ implode(', ', $div->districts ?? []) }}"
                         data-highlights="{{ $highlightsText }}"
+                        data-destinations='@json($div->destination_slugs ?? [])'
+                        data-tours='@json($div->tour_slugs ?? [])'
                         data-sort="{{ $div->sort_order }}">
                         <i class="fas fa-edit me-1"></i> Edit Division
                     </button>
@@ -51,6 +53,7 @@
             <form id="editDivisionForm" method="POST" enctype="multipart/form-data">
                 @csrf
                 @method('PUT')
+                <input type="hidden" name="sync_links" value="1">
                 <div class="modal-header border-bottom p-4">
                     <h5 class="modal-title fw-bold">Edit Division</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -93,6 +96,28 @@
                             <label class="form-label small fw-bold text-muted">Highlights (Title | Place | Description per line)</label>
                             <textarea name="highlights_text" id="editDivHighlights" class="form-control rounded-3" rows="4"></textarea>
                         </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold text-muted">Linked Destinations</label>
+                            <div class="border rounded-3 p-2 bg-light" style="max-height: 150px; overflow-y: auto;">
+                                @foreach($destinations as $dest)
+                                    <div class="form-check small">
+                                        <input class="form-check-input edit-div-dest-cb" type="checkbox" name="destination_slugs[]" value="{{ $dest->slug }}" id="divDest_{{ $dest->slug }}">
+                                        <label class="form-check-label" for="divDest_{{ $dest->slug }}">{{ $dest->name }} ({{ $dest->country }})</label>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold text-muted">Linked Tour Packages</label>
+                            <div class="border rounded-3 p-2 bg-light" style="max-height: 150px; overflow-y: auto;">
+                                @foreach($tours as $tour)
+                                    <div class="form-check small">
+                                        <input class="form-check-input edit-div-tour-cb" type="checkbox" name="tour_slugs[]" value="{{ $tour->slug }}" id="divTour_{{ $tour->slug }}">
+                                        <label class="form-check-label" for="divTour_{{ $tour->slug }}">{{ $tour->title }}</label>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
                     </div>
                 </div>
                 <div class="modal-footer border-top p-3">
@@ -119,6 +144,16 @@ document.addEventListener('DOMContentLoaded', function () {
             document.getElementById('editDivDistricts').value = this.dataset.districts || '';
             document.getElementById('editDivHighlights').value = this.dataset.highlights || '';
             document.getElementById('editDivSort').value = this.dataset.sort || 0;
+
+            const destSlugs = JSON.parse(this.dataset.destinations || '[]');
+            document.querySelectorAll('.edit-div-dest-cb').forEach(cb => {
+                cb.checked = destSlugs.includes(cb.value);
+            });
+
+            const tourSlugs = JSON.parse(this.dataset.tours || '[]');
+            document.querySelectorAll('.edit-div-tour-cb').forEach(cb => {
+                cb.checked = tourSlugs.includes(cb.value);
+            });
         });
     });
 });

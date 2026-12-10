@@ -4,7 +4,7 @@
 @section('meta_description', 'Design your personalized Bangladesh or Japan tour itinerary with Bongo Tanbo Travels. Choose dates, hotel category, meal plan, and destinations.')
 
 @section('content')
-<div class="page-banner bg-dark text-white py-5 position-relative" style="background: linear-gradient(rgba(14,27,39,0.85), rgba(14,27,39,0.85)), url('{{ asset('assets/images/kaptai-lake.webp') }}') center/cover;">
+<div class="page-banner bg-dark text-white py-5 position-relative" style="background: linear-gradient(rgba(14,27,39,0.85), rgba(14,27,39,0.85)), url('{{ asset($siteSettings['tailor_made_banner'] ?? 'assets/images/kaptai-lake.webp') }}') center/cover;">
     <div class="container py-4 text-center">
         <span class="badge bg-success px-3 py-2 rounded-pill mb-2">Bespoke Travel Planning</span>
         <h1 class="display-5 fw-bold text-white mb-2">Customized Tour Just for You</h1>

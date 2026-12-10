@@ -5,7 +5,7 @@
 
 @section('content')
 <!-- Page Banner -->
-<div class="page-banner bg-dark text-white py-5 position-relative" style="background: linear-gradient(rgba(14,27,39,0.84), rgba(14,27,39,0.84)), url('{{ asset('assets/images/tea-garden.webp') }}') center/cover;">
+<div class="page-banner bg-dark text-white py-5 position-relative" style="background: linear-gradient(rgba(14,27,39,0.84), rgba(14,27,39,0.84)), url('{{ asset($siteSettings['faq_banner'] ?? 'assets/images/tea-garden.webp') }}') center/cover;">
     <div class="container py-4 text-center">
         <h1 class="display-5 fw-bold text-white mb-2">Frequently Asked Questions</h1>
         <p class="lead text-white-50 mb-0">Transforming Vision into Reality Together</p>

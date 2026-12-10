@@ -29,7 +29,7 @@
             <span class="chat-avatar"><i class="fas fa-robot" aria-hidden="true"></i></span>
             <div>
                 <div class="chat-title">Travel AI Assistant</div>
-                <div class="chat-subtitle"><span class="chat-online-dot"></span> <span id="chat-status-text">Bongo Tanbo Guide</span></div>
+                <div class="chat-subtitle"><span class="chat-online-dot"></span> <span id="chat-status-text">{{ $siteSettings['company_name'] ?? 'Bongo Tanbo' }} Guide</span></div>
             </div>
         </div>
         <div class="d-flex align-items-center gap-2">
@@ -42,7 +42,7 @@
 
     <div id="chat-body" class="chat-body">
         <div class="ai-msg">
-            Hello! I'm the <strong>Bongo Tanbo Travels AI</strong>. Ask me anything about our tour packages, destinations, Bangladesh–Japan services, or custom trips!
+            Hello! I'm the <strong>{{ $siteSettings['company_name'] ?? 'Bongo Tanbo Travels' }} AI</strong>. Ask me anything about our tour packages, destinations, Bangladesh–Japan services, or custom trips!
         </div>
         <div id="chat-quick-prompts" class="chat-quick-prompts" aria-label="Suggested questions">
             <button type="button" class="quick-prompt-chip" data-prompt="What are your most popular tour packages?">

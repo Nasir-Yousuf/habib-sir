@@ -34,6 +34,7 @@ class SettingController extends Controller
             'jp_email' => 'nullable|email|max:191',
             'facebook_url' => 'nullable|url|max:255',
             'instagram_url' => 'nullable|url|max:255',
+            'dhaka_map_embed_url' => 'nullable|url|max:1000',
             'bd_area' => 'nullable|string|max:50',
             'bd_population' => 'nullable|string|max:50',
             'bd_capital' => 'nullable|string|max:50',
@@ -45,6 +46,13 @@ class SettingController extends Controller
             'gallery_banner' => ['nullable', 'string', 'max:255', SiteCacheService::safeAssetPathRule()],
             'contact_banner' => ['nullable', 'string', 'max:255', SiteCacheService::safeAssetPathRule()],
             'about_banner' => ['nullable', 'string', 'max:255', SiteCacheService::safeAssetPathRule()],
+            'services_banner' => ['nullable', 'string', 'max:255', SiteCacheService::safeAssetPathRule()],
+            'archive_banner' => ['nullable', 'string', 'max:255', SiteCacheService::safeAssetPathRule()],
+            'faq_banner' => ['nullable', 'string', 'max:255', SiteCacheService::safeAssetPathRule()],
+            'attractions_banner' => ['nullable', 'string', 'max:255', SiteCacheService::safeAssetPathRule()],
+            'tailor_made_banner' => ['nullable', 'string', 'max:255', SiteCacheService::safeAssetPathRule()],
+            'about_bangladesh_banner' => ['nullable', 'string', 'max:255', SiteCacheService::safeAssetPathRule()],
+            'about_japan_banner' => ['nullable', 'string', 'max:255', SiteCacheService::safeAssetPathRule()],
         ]);
 
         $mediaFields = [
@@ -56,6 +64,13 @@ class SettingController extends Controller
             'gallery_banner' => 'gallery_banner_file',
             'contact_banner' => 'contact_banner_file',
             'about_banner' => 'about_banner_file',
+            'services_banner' => 'services_banner_file',
+            'archive_banner' => 'archive_banner_file',
+            'faq_banner' => 'faq_banner_file',
+            'attractions_banner' => 'attractions_banner_file',
+            'tailor_made_banner' => 'tailor_made_banner_file',
+            'about_bangladesh_banner' => 'about_bangladesh_banner_file',
+            'about_japan_banner' => 'about_japan_banner_file',
         ];
 
         foreach ($mediaFields as $key => $fileInput) {

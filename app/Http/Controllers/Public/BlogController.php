@@ -15,7 +15,7 @@ class BlogController extends Controller
 
     public function show($slug)
     {
-        $blog = Blog::where('slug', $slug)->where('is_published', true)->firstOrFail();
+        $blog = Blog::with('user')->where('slug', $slug)->where('is_published', true)->firstOrFail();
         $recentBlogs = Blog::where('id', '!=', $blog->id)->where('is_published', true)->latest('published_at')->take(4)->get();
 
         return view('pages.public.blog.show', compact('blog', 'recentBlogs'));

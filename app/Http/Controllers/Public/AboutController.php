@@ -21,7 +21,10 @@ class AboutController extends Controller
     public function bangladesh(): View
     {
         $divisions = TouristAttractionController::divisions();
-        $destinations = Destination::where('country', 'Bangladesh')->withCount('tours')->get()->keyBy('slug');
+        $destinations = Destination::where('country', 'Bangladesh')
+            ->withCount(['tours' => fn ($q) => $q->where('is_active', true)])
+            ->get()
+            ->keyBy('slug');
 
         return view('pages.public.about-bangladesh', compact('divisions', 'destinations'));
     }

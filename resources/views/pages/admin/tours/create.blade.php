@@ -40,25 +40,34 @@
                 </select>
             </div>
 
-            <!-- Duration, Places, Price -->
-            <div class="col-md-3">
+            <!-- Duration, Places, Price, Currency -->
+            <div class="col-md-2">
                 <label class="form-label fs-7 fw-bold text-muted">Duration (Days) *</label>
                 <input type="number" name="duration_days" class="form-control rounded-3" min="1" required value="{{ old('duration_days', 7) }}">
             </div>
 
-            <div class="col-md-3">
+            <div class="col-md-2">
                 <label class="form-label fs-7 fw-bold text-muted">Duration (Nights)</label>
                 <input type="number" name="duration_nights" class="form-control rounded-3" min="0" value="{{ old('duration_nights', 6) }}">
             </div>
 
-            <div class="col-md-3">
-                <label class="form-label fs-7 fw-bold text-muted">Places Visited Count</label>
+            <div class="col-md-2">
+                <label class="form-label fs-7 fw-bold text-muted">Places Count</label>
                 <input type="number" name="places_count" class="form-control rounded-3" min="1" value="{{ old('places_count', 4) }}">
             </div>
 
             <div class="col-md-3">
-                <label class="form-label fs-7 fw-bold text-muted">Starting Price (BDT)</label>
+                <label class="form-label fs-7 fw-bold text-muted">Starting Price</label>
                 <input type="number" step="0.01" name="starting_price" class="form-control rounded-3" placeholder="35000" value="{{ old('starting_price') }}">
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label fs-7 fw-bold text-muted">Currency</label>
+                <select name="currency" class="form-select rounded-3">
+                    <option value="BDT" {{ old('currency', 'BDT') === 'BDT' ? 'selected' : '' }}>BDT (৳)</option>
+                    <option value="USD" {{ old('currency') === 'USD' ? 'selected' : '' }}>USD ($)</option>
+                    <option value="JPY" {{ old('currency') === 'JPY' ? 'selected' : '' }}>JPY (¥)</option>
+                </select>
             </div>
 
             <div class="col-md-6">

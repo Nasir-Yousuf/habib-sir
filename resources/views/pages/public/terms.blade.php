@@ -40,19 +40,26 @@
                     <hr class="my-4">
 
                     <h2 class="h4 fw-bold mb-3">Refund Policy</h2>
+                    @php
+                        $refundItems = !empty($tContent['refund_policy_items']) ? $tContent['refund_policy_items'] : [
+                            'General Refund Terms: Refund eligibility depends on the policies of airlines, hotels, and local service providers communicated at booking.',
+                            'Cancellation & Refund Process: Requests must be submitted within the applicable timeframe; refunds are processed after confirmation from service providers.',
+                            'Deductions & Charges: Administrative fees, service charges, and processing costs may be deducted. Promotional or non-refundable fares are excluded.',
+                            'Flight Ticket Refunds: Subject to airline fare rules and airline processing timelines.',
+                            'Visa-Related Cases: Visa processing fees and associated administrative charges are non-refundable.',
+                            'No-Show & Unused Services: No refunds apply for no-shows or unused services once a trip has commenced.',
+                            'Processing Time: Refund timelines depend on banks, payment gateways, and third-party providers.',
+                        ];
+                    @endphp
                     <ol class="text-muted d-flex flex-column gap-2 mb-4">
-                        <li><strong>General Refund Terms:</strong> Refund eligibility depends on the policies of airlines, hotels, and local service providers communicated at booking.</li>
-                        <li><strong>Cancellation &amp; Refund Process:</strong> Requests must be submitted within the applicable timeframe; refunds are processed after confirmation from service providers.</li>
-                        <li><strong>Deductions &amp; Charges:</strong> Administrative fees, service charges, and processing costs may be deducted. Promotional or non-refundable fares are excluded.</li>
-                        <li><strong>Flight Ticket Refunds:</strong> Subject to airline fare rules and airline processing timelines.</li>
-                        <li><strong>Visa-Related Cases:</strong> Visa processing fees and associated administrative charges are non-refundable.</li>
-                        <li><strong>No-Show &amp; Unused Services:</strong> No refunds apply for no-shows or unused services once a trip has commenced.</li>
-                        <li><strong>Processing Time:</strong> Refund timelines depend on banks, payment gateways, and third-party providers.</li>
+                        @foreach($refundItems as $rItem)
+                            <li>{{ $rItem }}</li>
+                        @endforeach
                     </ol>
 
                     <div class="p-4 rounded-3" style="background: #f1f7f1;">
                         <strong class="d-block text-success mb-1">Our Commitment</strong>
-                        <p class="text-muted small mb-0">At Bongo Tanbo Travels, we are dedicated to delivering honest, transparent, and customer-focused travel services. Reach out via our <a href="{{ route('contact.index') }}" class="text-success fw-bold">Contact page</a> for any booking questions.</p>
+                        <p class="text-muted small mb-0">{{ !empty($tContent['commitment_text']) ? $tContent['commitment_text'] : 'At ' . ($siteSettings['company_name'] ?? 'Bongo Tanbo Travels') . ', we are dedicated to delivering honest, transparent, and customer-focused travel services.' }} Reach out via our <a href="{{ route('contact.index') }}" class="text-success fw-bold">Contact page</a> for any booking questions.</p>
                     </div>
                 </div>
             </div>

@@ -131,6 +131,14 @@
                             <label class="form-label small fw-bold text-muted">Or Image Asset Path</label>
                             <input type="text" name="image" class="form-control rounded-3" value="assets/images/sundorbon.webp">
                         </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold text-muted">Highlight Callout</label>
+                            <input type="text" name="highlight" class="form-control rounded-3" placeholder="e.g. Cultural Delegation">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold text-muted">Additional Gallery Photos (Multiple)</label>
+                            <input type="file" name="gallery_files[]" class="form-control rounded-3" accept="image/*" multiple>
+                        </div>
                         <div class="col-12">
                             <label class="form-label small fw-bold text-muted">Short Excerpt</label>
                             <textarea name="excerpt" class="form-control rounded-3" rows="2"></textarea>
@@ -209,6 +217,14 @@
                             <label class="form-label small fw-bold text-muted">Or Image Asset Path</label>
                             <input type="text" name="image" id="editArchImage" class="form-control rounded-3">
                         </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold text-muted">Highlight Callout</label>
+                            <input type="text" name="highlight" id="editArchHighlight" class="form-control rounded-3">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold text-muted">Add More Gallery Photos (Multiple)</label>
+                            <input type="file" name="gallery_files[]" class="form-control rounded-3" accept="image/*" multiple>
+                        </div>
                         <div class="col-12">
                             <label class="form-label small fw-bold text-muted">Short Excerpt</label>
                             <textarea name="excerpt" id="editArchExcerpt" class="form-control rounded-3" rows="2"></textarea>
@@ -259,6 +275,7 @@ document.addEventListener('DOMContentLoaded', function () {
             document.getElementById('editArchDates').value = this.dataset.dates || '';
             document.getElementById('editArchDuration').value = this.dataset.duration || '';
             document.getElementById('editArchImage').value = this.dataset.image || '';
+            document.getElementById('editArchHighlight').value = this.dataset.highlight || '';
             document.getElementById('editArchExcerpt').value = this.dataset.excerpt || '';
             document.getElementById('editArchOverview').value = this.dataset.overview || '';
             document.getElementById('editArchHighlights').value = this.dataset.highlights || '';

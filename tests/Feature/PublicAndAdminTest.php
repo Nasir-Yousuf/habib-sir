@@ -1111,4 +1111,184 @@ class PublicAndAdminTest extends TestCase
         $this->get('/privacy-policies')->assertSee('Privacy Policy Dynamic');
         $this->get('/terms-and-conditions')->assertSee('Terms Dynamic');
     }
+
+    public function test_deep_front_back_sync_fixes_work_end_to_end(): void
+    {
+        $admin = User::where('role', 'admin')->firstOrFail();
+
+        // 1. Gallery folder create, update, and empty folder fallback
+        $this->actingAs($admin)->post('/admin/gallery-folders', [
+            'title' => 'Winter Expedition 2026',
+            'subtitle' => 'Initial folder subtitle',
+            'banner_image' => 'assets/images/gov-bg.webp',
+            'sort_order' => 5,
+            'is_active' => '1',
+        ])->assertRedirect();
+
+        $folder = \App\Models\GalleryFolder::where('title', 'Winter Expedition 2026')->firstOrFail();
+        $this->get('/gallery')->assertStatus(200)->assertSee('Winter Expedition 2026');
+        $this->get('/gallery/folder/' . $folder->id)->assertStatus(200)->assertSee('No Photos in This Folder Yet');
+
+        $this->actingAs($admin)->put('/admin/gallery-folders/' . $folder->id, [
+            'title' => 'Winter Expedition Updated',
+            'subtitle' => 'Updated folder subtitle',
+            'banner_image' => 'assets/images/tea-garden.webp',
+            'sort_order' => 2,
+            'is_active' => '1',
+        ])->assertRedirect();
+
+        $this->get('/gallery')->assertSee('Winter Expedition Updated');
+        $this->get('/gallery/folder/' . $folder->id)->assertSee('Updated folder subtitle');
+
+        // 2. Archive cover update replaces stale cover path inside gallery array
+        $this->actingAs($admin)->post('/admin/archives', [
+            'title' => 'Spring Archive Sync',
+            'image' => 'assets/images/sundorbon.webp',
+            'is_active' => '1',
+        ])->assertRedirect();
+
+        $archive = \App\Models\Archive::where('title', 'Spring Archive Sync')->firstOrFail();
+        $this->actingAs($admin)->put('/admin/archives/' . $archive->id, [
+            'title' => 'Spring Archive Sync',
+            'image' => 'assets/images/kaptai-lake.webp',
+            'highlight' => 'Highlighted Trip',
+            'is_active' => '1',
+        ])->assertRedirect();
+
+        $archive->refresh();
+        $this->assertContains('assets/images/kaptai-lake.webp', $archive->gallery);
+        $this->assertNotContains('assets/images/sundorbon.webp', $archive->gallery);
+        $this->get('/archive/' . $archive->slug)->assertSee('assets/images/kaptai-lake.webp');
+        $this->get('/sitemap.xml')->assertSee('/archive/' . $archive->slug);
+
+        // 3. Tour currency & inactive tour exclusion on /destinations
+        $dest = Destination::firstOrFail();
+        $initialCountRes = $this->get('/destinations');
+        $initialCountRes->assertStatus(200);
+
+        $this->actingAs($admin)->post('/admin/tours', [
+            'title' => 'Tokyo USD Luxury Tour',
+            'destination_id' => $dest->id,
+            'duration_days' => 6,
+            'places_count' => 4,
+            'starting_price' => 2400,
+            'currency' => 'USD',
+            'difficulty' => 'Easy',
+            'featured_image' => 'assets/images/package-1.webp',
+            'is_active' => '1',
+        ])->assertRedirect('/admin/tours');
+
+        $usdTour = Tour::where('title', 'Tokyo USD Luxury Tour')->firstOrFail();
+        $this->get('/tours/' . $usdTour->slug)->assertSee('$2,400');
+
+        // Draft tour must NOT inflate destination active tour count
+        $activeCountBeforeDraft = Destination::withCount(['tours' => fn ($q) => $q->where('is_active', true)])
+            ->findOrFail($dest->id)->tours_count;
+        $this->actingAs($admin)->post('/admin/tours', [
+            'title' => 'Hidden Draft Tour',
+            'destination_id' => $dest->id,
+            'duration_days' => 3,
+            'places_count' => 2,
+            'difficulty' => 'Easy',
+            // is_active omitted => false
+        ])->assertRedirect('/admin/tours');
+        $this->get('/destinations')->assertSee($activeCountBeforeDraft . ' Tour Packages');
+
+        // 4. Division sync_links updates linked destinations and tours
+        $sylhet = \App\Models\Division::where('slug', 'sylhet')->firstOrFail();
+        $this->actingAs($admin)->put('/admin/divisions/' . $sylhet->id, [
+            'name' => 'Sylhet',
+            'tagline' => $sylhet->tagline,
+            'sync_links' => '1',
+            'destination_slugs' => [$dest->slug],
+            'tour_slugs' => [$usdTour->slug],
+        ])->assertRedirect();
+
+        $this->get('/tourist-attractions/sylhet')
+            ->assertStatus(200)
+            ->assertSee($dest->name)
+            ->assertSee('Tokyo USD Luxury Tour');
+
+        // 5. CMS extended sections & validation
+        $this->actingAs($admin)->put('/admin/cms', [
+            'about_image_path' => '../.env',
+        ])->assertSessionHasErrors('about_image_path');
+
+        $this->actingAs($admin)->put('/admin/cms', [
+            'riverine_badge' => 'Bangladesh',
+            'riverine_title' => 'A Riverine',
+            'riverine_subtitle' => 'Country',
+            'tours_sec_subtitle' => 'Custom Tours Sub',
+            'tours_sec_title' => 'Custom Tours Heading',
+            'cats_sec_subtitle' => 'Cats Sub',
+            'cats_sec_title' => 'Cats Heading',
+            'blogs_sec_subtitle' => 'Blogs Sub',
+            'blogs_sec_title' => 'Blogs Heading',
+            'about_page_title' => 'About Heritage',
+            'about_commitment_title' => 'Dynamic Commitment Heading',
+            'about_commitment_cards' => [
+                ['icon' => 'fas fa-star', 'title' => 'Dynamic Card One', 'description' => 'Card one text'],
+            ],
+            'partners_hero_subtitle' => 'Dynamic Partners Subtitle',
+            'partners_quote' => 'Dynamic Partner Quote',
+            'privacy_title' => 'Privacy Title',
+            'privacy_service_policy' => "Dynamic Policy Rule A\nDynamic Policy Rule B",
+            'terms_title' => 'Terms Title',
+            'terms_refund_list' => "Dynamic Refund Rule 1\nDynamic Refund Rule 2",
+            'bd_hero_badge' => 'Dynamic BD Hero Badge',
+            'bd_intro_title' => 'Dynamic BD Intro Title',
+            'bd_archaeology_text' => 'UNESCO | Dynamic Temple | fas fa-university | Temple desc',
+            'jp_page_title' => 'Dynamic Japan Title',
+            'jp_intro_title' => 'Dynamic Japan Intro',
+            'jp_highlights_text' => 'Kyoto: | Ancient shrines and bamboo groves.',
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $this->get('/')->assertSee('Custom Tours Heading')->assertSee('Cats Heading')->assertSee('Blogs Heading');
+        $this->get('/about')->assertSee('Dynamic Commitment Heading')->assertSee('Dynamic Card One');
+        $this->get('/about-partners')->assertSee('Dynamic Partners Subtitle')->assertSee('Dynamic Partner Quote');
+        $this->get('/privacy-policies')->assertSee('Dynamic Policy Rule A');
+        $this->get('/terms-and-conditions')->assertSee('Dynamic Refund Rule 1');
+        $this->get('/about-bangladesh')->assertSee('Dynamic BD Hero Badge')->assertSee('Dynamic Temple');
+        $this->get('/about-japan')->assertSee('Dynamic Japan Title')->assertSee('Dynamic Japan Intro');
+
+        // 6. Site settings logo, map, and Travel AI cache invalidation
+        \Illuminate\Support\Facades\Cache::put(\App\Services\SiteCacheService::TRAVEL_AI_SITE_CONTEXT, 'stale-ai-context', 600);
+        $this->actingAs($admin)->put('/admin/settings', [
+            'company_name' => 'Synced Agency Name',
+            'bd_office_address' => 'New Dhaka HQ',
+            'bd_phone' => '+88028991482',
+            'bd_whatsapp_number' => '+8801577509112',
+            'bd_email' => 'bongotanbo@gmail.com',
+            'jp_office_address' => 'Fukuoka HQ',
+            'site_logo' => 'assets/images/cat-specialized.webp',
+            'dhaka_map_embed_url' => 'https://www.google.com/maps/embed?pb=test',
+            'services_banner' => 'assets/images/tea-garden.webp',
+        ])->assertRedirect();
+
+        $this->assertNull(\Illuminate\Support\Facades\Cache::get(\App\Services\SiteCacheService::TRAVEL_AI_SITE_CONTEXT));
+        $this->get('/')->assertSee('assets/images/cat-specialized.webp', false);
+        $this->get('/contact')->assertSee('https://www.google.com/maps/embed?pb=test', false);
+        $this->get('/services')->assertSee('assets/images/tea-garden.webp', false);
+    }
+
+    public function test_parity_audit_ux_font_login_and_blog_media_fixes(): void
+    {
+        // Noto Sans Bengali fallback font, Language Switcher, and Book Now -> /tailor-made-package
+        $homeRes = $this->get('/');
+        $homeRes->assertStatus(200);
+        $homeRes->assertSee('Noto+Sans+Bengali', false);
+        $homeRes->assertSee('id="langDropdownBtn"', false);
+        $homeRes->assertSee(route('tailor-made'), false);
+
+        // Login page uses traveler-friendly heading instead of "Administrative Control Panel"
+        $loginRes = $this->get('/login');
+        $loginRes->assertStatus(200);
+        $loginRes->assertSee('Traveler &amp; Partner Portal', false);
+        $loginRes->assertDontSee('Administrative Control Panel');
+
+        // Seeded blog posts have unique, non-duplicate images
+        $blogImages = Blog::pluck('featured_image')->all();
+        $this->assertCount(count(array_unique($blogImages)), $blogImages);
+        $this->assertNotContains('assets/images/blog-3.webp', $blogImages);
+    }
 }

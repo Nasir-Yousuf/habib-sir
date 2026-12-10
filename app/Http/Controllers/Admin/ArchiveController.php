@@ -24,10 +24,18 @@ class ArchiveController extends Controller
         }
         unset($validated['image_file']);
 
+        $gallery = array_values(array_filter([$validated['image'] ?? null]));
+        foreach ($request->file('gallery_files', []) as $file) {
+            if ($file && $file->isValid()) {
+                $gallery[] = SiteCacheService::storeMediaFile($file, 'archives/gallery', 'arch_gal');
+            }
+        }
+        unset($validated['gallery_files']);
+
         $validated['slug'] = SiteCacheService::uniqueSlug(Archive::class, $validated['title']);
         $validated['highlights'] = $this->parseLines($request->input('highlights_text'));
         $validated['details'] = $this->parseDetails($request->input('details_text'));
-        $validated['gallery'] = array_values(array_filter([$validated['image'] ?? null]));
+        $validated['gallery'] = array_values(array_unique($gallery));
         $validated['sort_order'] = $validated['sort_order'] ?? 0;
         $validated['is_active'] = $request->boolean('is_active');
         unset($validated['highlights_text'], $validated['details_text']);
@@ -41,20 +49,43 @@ class ArchiveController extends Controller
     public function update(Request $request, $id)
     {
         $archive = Archive::findOrFail($id);
+        $oldImage = $archive->image;
         $validated = $this->validateRequest($request);
 
         if ($request->hasFile('image_file')) {
-            SiteCacheService::deletePublicStorageFile($archive->image);
+            SiteCacheService::deletePublicStorageFile($oldImage);
             $validated['image'] = SiteCacheService::storeMediaFile($request->file('image_file'), 'archives', 'arch');
         } elseif (empty($validated['image'])) {
-            $validated['image'] = $archive->image;
+            $validated['image'] = $oldImage;
         }
         unset($validated['image_file']);
+
+        $newImage = $validated['image'] ?? null;
+        $existingGallery = is_array($archive->gallery) ? $archive->gallery : [];
+        if ($oldImage && $newImage && $oldImage !== $newImage) {
+            // Replace the old cover path in gallery so no deleted file path lingers
+            $existingGallery = array_map(
+                fn ($path) => $path === $oldImage ? $newImage : $path,
+                $existingGallery
+            );
+            if (!in_array($newImage, $existingGallery, true)) {
+                array_unshift($existingGallery, $newImage);
+            }
+        } elseif (empty($existingGallery) && $newImage) {
+            $existingGallery = [$newImage];
+        }
+
+        foreach ($request->file('gallery_files', []) as $file) {
+            if ($file && $file->isValid()) {
+                $existingGallery[] = SiteCacheService::storeMediaFile($file, 'archives/gallery', 'arch_gal');
+            }
+        }
+        unset($validated['gallery_files']);
 
         $validated['slug'] = SiteCacheService::uniqueSlug(Archive::class, $validated['title'], $archive->id);
         $validated['highlights'] = $this->parseLines($request->input('highlights_text'));
         $validated['details'] = $this->parseDetails($request->input('details_text'));
-        $validated['gallery'] = $archive->gallery ?: array_values(array_filter([$validated['image'] ?? null]));
+        $validated['gallery'] = array_values(array_unique(array_filter($existingGallery)));
         $validated['sort_order'] = $validated['sort_order'] ?? 0;
         $validated['is_active'] = $request->boolean('is_active');
         unset($validated['highlights_text'], $validated['details_text']);
@@ -69,6 +100,11 @@ class ArchiveController extends Controller
     {
         $archive = Archive::findOrFail($id);
         SiteCacheService::deletePublicStorageFile($archive->image);
+        foreach (($archive->gallery ?? []) as $galPath) {
+            if ($galPath !== $archive->image) {
+                SiteCacheService::deletePublicStorageFile($galPath);
+            }
+        }
         $archive->delete();
         SiteCacheService::forgetArchives();
 
@@ -86,6 +122,8 @@ class ArchiveController extends Controller
             'highlight' => 'nullable|string|max:200',
             'image' => ['nullable', 'string', 'max:255', SiteCacheService::safeAssetPathRule()],
             'image_file' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:4096',
+            'gallery_files' => 'nullable|array',
+            'gallery_files.*' => 'image|mimes:jpeg,png,jpg,webp|max:4096',
             'excerpt' => 'nullable|string|max:500',
             'overview' => 'nullable|string',
             'highlights_text' => 'nullable|string',

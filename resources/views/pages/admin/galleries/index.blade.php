@@ -26,7 +26,20 @@
             <div class="d-flex flex-wrap gap-2">
                 @foreach($folders as $folder)
                     <div class="d-inline-flex align-items-center gap-2 bg-light border rounded-pill px-3 py-1 small">
-                        <span class="fw-semibold text-dark">{{ $folder->title }}</span>
+                        <span class="fw-semibold text-dark {{ $folder->is_active ? '' : 'text-decoration-line-through text-muted' }}">{{ $folder->title }}</span>
+                        <button type="button"
+                                class="btn btn-link text-primary p-0 border-0 lh-1 edit-folder-btn"
+                                data-bs-toggle="modal"
+                                data-bs-target="#editFolderModal"
+                                data-action="{{ route('admin.gallery-folders.update', $folder->id) }}"
+                                data-title="{{ $folder->title }}"
+                                data-subtitle="{{ $folder->subtitle }}"
+                                data-banner="{{ $folder->banner_image }}"
+                                data-sort="{{ $folder->sort_order }}"
+                                data-active="{{ $folder->is_active ? '1' : '0' }}"
+                                title="Edit folder">
+                            <i class="fas fa-edit" style="font-size: 11px;"></i>
+                        </button>
                         <form action="{{ route('admin.gallery-folders.destroy', $folder->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this folder? Photos inside will remain in main gallery.');">
                             @csrf
                             @method('DELETE')
@@ -253,6 +266,56 @@
         </div>
     </div>
 </div>
+
+<!-- Edit Folder Modal -->
+<div class="modal fade" id="editFolderModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <form id="editFolderForm" method="POST" enctype="multipart/form-data">
+                @csrf
+                @method('PUT')
+                <div class="modal-header border-bottom p-4">
+                    <h5 class="modal-title fw-bold">Edit Gallery Folder</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-muted">Folder Title *</label>
+                        <input type="text" name="title" id="editFolderTitle" class="form-control rounded-3" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-muted">Subtitle</label>
+                        <input type="text" name="subtitle" id="editFolderSubtitle" class="form-control rounded-3">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-muted">Upload New Banner Image</label>
+                        <input type="file" name="banner_image_file" class="form-control rounded-3" accept="image/*">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-muted">Or Banner Path</label>
+                        <input type="text" name="banner_image" id="editFolderBanner" class="form-control rounded-3">
+                    </div>
+                    <div class="row g-2 align-items-center">
+                        <div class="col-6">
+                            <label class="form-label small fw-bold text-muted">Sort Order</label>
+                            <input type="number" name="sort_order" id="editFolderSort" class="form-control rounded-3" min="0">
+                        </div>
+                        <div class="col-6 pt-4">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" name="is_active" id="editFolderActive" value="1">
+                                <label class="form-check-label small fw-bold" for="editFolderActive">Active</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-top p-3">
+                    <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4">Save Folder</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 @endsection
 
 @section('extra_js')
@@ -267,6 +330,17 @@ document.addEventListener('DOMContentLoaded', function () {
             document.getElementById('editGalPath').value = this.dataset.path || '';
             document.getElementById('editGalDest').value = this.dataset.destination || '';
             document.getElementById('editGalFolder').value = this.dataset.folder || '';
+        });
+    });
+
+    document.querySelectorAll('.edit-folder-btn').forEach(btn => {
+        btn.addEventListener('click', function () {
+            document.getElementById('editFolderForm').action = this.dataset.action;
+            document.getElementById('editFolderTitle').value = this.dataset.title || '';
+            document.getElementById('editFolderSubtitle').value = this.dataset.subtitle || '';
+            document.getElementById('editFolderBanner').value = this.dataset.banner || '';
+            document.getElementById('editFolderSort').value = this.dataset.sort || 0;
+            document.getElementById('editFolderActive').checked = this.dataset.active === '1';
         });
     });
 });

@@ -5,35 +5,42 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
 
-    <title>@yield('title', 'Discover Unique Travel Experiences | Bongo Tanbo Travels')</title>
-    <meta name="description" content="@yield('meta_description', 'Bongo Tanbo Travels is a premier Bangladesh-Japan joint venture travel agency offering tailor-made inbound, outbound, cultural, and eco tours.')">
+    @php
+        $siteBrandName = $siteSettings['company_name'] ?? 'Bongo Tanbo Travels';
+        $siteLogoUrl = asset($siteSettings['site_logo'] ?? 'assets/images/logo.webp');
+        $heroPreloadImg = (isset($destinations) && $destinations->isNotEmpty())
+            ? ($destinations->first()->banner_image ?? 'assets/images/sundorbon.webp')
+            : ($navDestinations?->where('is_featured', true)->first()?->banner_image ?? 'assets/images/sundorbon.webp');
+    @endphp
+    <title>@yield('title', 'Discover Unique Travel Experiences | ' . $siteBrandName)</title>
+    <meta name="description" content="@yield('meta_description', $siteBrandName . ' is a premier Bangladesh-Japan joint venture travel agency offering tailor-made inbound, outbound, cultural, and eco tours.')">
     <meta name="robots" content="@yield('meta_robots', 'index, follow')">
     <meta name="theme-color" content="#d34038">
 
     <!-- Open Graph / Facebook / WhatsApp -->
     <meta property="og:type" content="@yield('og_type', 'website')">
-    <meta property="og:site_name" content="{{ $siteSettings['company_name'] ?? 'Bongo Tanbo Travels' }}">
+    <meta property="og:site_name" content="{{ $siteBrandName }}">
     <meta property="og:locale" content="en_US">
     <meta property="og:url" content="{{ url()->current() }}">
-    <meta property="og:title" content="@yield('title', 'Bongo Tanbo Travels | Bangladesh & Japan Tour Specialist')">
+    <meta property="og:title" content="@yield('title', $siteBrandName . ' | Bangladesh & Japan Tour Specialist')">
     <meta property="og:description" content="@yield('meta_description', 'Discover unique tailor-made travel packages across Bangladesh and Japan.')">
-    <meta property="og:image" content="@yield('meta_image', asset('assets/images/logo.webp'))">
+    <meta property="og:image" content="@yield('meta_image', $siteLogoUrl)">
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="@yield('title', 'Bongo Tanbo Travels | Bangladesh & Japan Tour Specialist')">
+    <meta name="twitter:title" content="@yield('title', $siteBrandName . ' | Bangladesh & Japan Tour Specialist')">
     <meta name="twitter:description" content="@yield('meta_description', 'Discover unique tailor-made travel packages across Bangladesh and Japan.')">
-    <meta name="twitter:image" content="@yield('meta_image', asset('assets/images/logo.webp'))">
+    <meta name="twitter:image" content="@yield('meta_image', $siteLogoUrl)">
 
     <!-- Canonical URL -->
     <link rel="canonical" href="{{ url()->current() }}">
 
     <!-- Favicon -->
-    <link rel="shortcut icon" href="{{ asset('assets/images/logo.webp') }}" type="image/x-icon">
+    <link rel="shortcut icon" href="{{ $siteLogoUrl }}" type="image/x-icon">
 
     <!-- Preload LCP Hero Image on Homepage -->
     @if(request()->routeIs('home'))
-        <link rel="preload" as="image" href="{{ asset('assets/images/sundorbon.webp') }}" fetchpriority="high">
+        <link rel="preload" as="image" href="{{ asset($heroPreloadImg) }}" fetchpriority="high">
     @endif
 
     <!-- CSS Frameworks & Google Fonts -->
@@ -42,7 +49,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,400;0,600;0,700;0,800;0,900;1,400&family=Outfit:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,400;1,600&family=Prompt:wght@400;600;700;900&family=Seaweed+Script&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700;800&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;0,900;1,400&family=Outfit:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,400;1,600&family=Prompt:wght@400;600;700;900&family=Seaweed+Script&display=swap" rel="stylesheet">
 
     <!-- Custom Brand Stylesheet (Cache-busted) -->
     <link rel="stylesheet" href="{{ asset('css/style.css') }}?v={{ filemtime(public_path('css/style.css')) }}">
@@ -57,6 +64,14 @@
 </head>
 <body>
     @include('components.preloader')
+    <script>
+        try {
+            if (sessionStorage.getItem('bt_preloader_seen') === '1') {
+                var pl = document.getElementById('preloader');
+                if (pl) pl.classList.add('loaded');
+            }
+        } catch (e) {}
+    </script>
 
     <!-- Plane Cursor SVG (Bangladesh-Japan Joint Venture Livery, nose pointing +X) -->
     <svg id="plane-cursor-svg" width="54" height="54" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" style="left:0;top:0;display:none;">

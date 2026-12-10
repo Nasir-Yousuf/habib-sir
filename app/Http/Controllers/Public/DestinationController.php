@@ -12,7 +12,9 @@ class DestinationController extends Controller
     public function index()
     {
         $destinations = Cache::remember('destinations_with_count', 3600, function () {
-            return Destination::withCount('tours')->get();
+            return Destination::withCount(['tours' => function ($q) {
+                $q->where('is_active', true);
+            }])->get();
         });
 
         return view('pages.public.destinations.index', compact('destinations'));

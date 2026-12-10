@@ -39,7 +39,7 @@
         <h1 class="display-6 fw-bold text-white mb-2" style="max-width: 850px;">{{ $blog->title }}</h1>
         <div class="text-white-50 fs-7 mt-2">
             <span><i class="far fa-calendar-alt text-success me-1"></i> {{ $blog->published_at ? $blog->published_at->format('F d, Y') : 'Recent' }}</span>
-            <span class="ms-3"><i class="far fa-user text-success me-1"></i> Bongo Tanbo Editorial</span>
+            <span class="ms-3"><i class="far fa-user text-success me-1"></i> {{ $blog->user?->name ?? ($siteSettings['company_name'] ?? 'Bongo Tanbo Editorial') }}</span>
         </div>
         <nav aria-label="breadcrumb" class="mt-3">
             <ol class="breadcrumb text-white-50">

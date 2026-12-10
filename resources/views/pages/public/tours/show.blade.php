@@ -57,7 +57,7 @@
                 @if($tour->starting_price)
                     <div class="bg-white p-3 rounded-4 shadow-sm d-inline-block text-dark text-center">
                         <span class="text-muted fs-7 d-block">Starting from</span>
-                        <span class="fs-4 fw-bold text-success">৳{{ number_format($tour->starting_price) }}</span>
+                        <span class="fs-4 fw-bold text-success">{{ $tour->formattedPrice() }}</span>
                         <span class="fs-8 text-muted d-block">per person</span>
                     </div>
                 @endif

@@ -47,22 +47,29 @@
                     <p class="text-muted">{{ $pContent['protection_text'] ?? 'We never sell or rent your personal information to third parties.' }}</p>
 
                     <h3 class="h5 fw-bold mt-4 mb-2">Your Rights &amp; User Responsibility</h3>
-                    <p class="text-muted">You have the right to request access to your personal data, ask for corrections, or request deletion where applicable. Travelers are responsible for providing accurate personal and passport information during booking.</p>
+                    <p class="text-muted">{{ !empty($pContent['rights_text']) ? $pContent['rights_text'] : 'You have the right to request access to your personal data, ask for corrections, or request deletion where applicable. Travelers are responsible for providing accurate personal and passport information during booking.' }}</p>
 
                     <hr class="my-4">
 
                     <h2 class="h4 fw-bold mb-3">Service Policy (General Policies)</h2>
+                    @php
+                        $servicePolicies = !empty($pContent['service_policy_items']) ? $pContent['service_policy_items'] : [
+                            'All services are subject to availability and final confirmation.',
+                            'Prices may change based on availability and external providers.',
+                            'Valid travel documents (passport, visa, permits) are the responsibility of the traveler.',
+                            'Delays or disruptions caused by airlines, weather, or external factors are beyond our control.',
+                            'Customers must follow international and local travel rules and regulations.',
+                        ];
+                    @endphp
                     <ul class="text-muted mb-4">
-                        <li>All services are subject to availability and final confirmation.</li>
-                        <li>Prices may change based on availability and external providers.</li>
-                        <li>Valid travel documents (passport, visa, permits) are the responsibility of the traveler.</li>
-                        <li>Delays or disruptions caused by airlines, weather, or external factors are beyond our control.</li>
-                        <li>Customers must follow international and local travel rules and regulations.</li>
+                        @foreach($servicePolicies as $sp)
+                            <li>{{ $sp }}</li>
+                        @endforeach
                     </ul>
 
                     <div class="p-4 rounded-3" style="background: #f1f7f1;">
                         <strong class="d-block text-success mb-1">Our Commitment</strong>
-                        <p class="text-muted small mb-0">At Bongo Tanbo Travels, we are dedicated to maintaining trust, transparency, and customer satisfaction in every service we provide. <a href="{{ route('contact.index') }}" class="text-success fw-bold">Contact us</a> with any privacy questions.</p>
+                        <p class="text-muted small mb-0">{{ !empty($pContent['commitment_text']) ? $pContent['commitment_text'] : 'At ' . ($siteSettings['company_name'] ?? 'Bongo Tanbo Travels') . ', we are dedicated to maintaining trust, transparency, and customer satisfaction in every service we provide.' }} <a href="{{ route('contact.index') }}" class="text-success fw-bold">Contact us</a> with any privacy questions.</p>
                     </div>
                 </div>
             </div>

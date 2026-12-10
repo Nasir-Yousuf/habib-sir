@@ -75,7 +75,7 @@
                         </td>
                         <td>
                             @if($tour->starting_price)
-                                <span class="fw-bold text-success">৳{{ number_format($tour->starting_price) }}</span>
+                                <span class="fw-bold text-success">{{ $tour->formattedPrice() }}</span>
                             @else
                                 <span class="text-muted">Contact</span>
                             @endif
@@ -147,7 +147,7 @@
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 py-2 px-3 bg-light rounded-3 small mb-3">
                 <span class="text-muted"><i class="far fa-clock me-1"></i> {{ $tour->duration_days }} Days ({{ $tour->places_count }} Places)</span>
                 @if($tour->starting_price)
-                    <strong class="text-success">৳{{ number_format($tour->starting_price) }}</strong>
+                    <strong class="text-success">{{ $tour->formattedPrice() }}</strong>
                 @else
                     <span class="text-muted">Custom Price</span>
                 @endif

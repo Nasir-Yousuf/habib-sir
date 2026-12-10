@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tour Voucher #{{ $booking->booking_reference }} | Bongo Tanbo Travels</title>
+    <title>Tour Voucher #{{ $booking->booking_reference }} | {{ $siteSettings['company_name'] ?? 'Bongo Tanbo Travels' }}</title>
     <link rel="stylesheet" href="{{ asset('css/bootstrap.min.css') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
@@ -93,10 +93,10 @@
             <div class="row align-items-center">
                 <div class="col-sm-7">
                     <div class="d-flex align-items-center gap-3">
-                        <img src="{{ asset('assets/images/logo.webp') }}" alt="Logo" width="48" height="48" class="bg-white rounded-circle p-1">
+                        <img src="{{ asset($siteSettings['site_logo'] ?? 'assets/images/logo.webp') }}" alt="Logo" width="48" height="48" class="bg-white rounded-circle p-1">
                         <div>
-                            <h4 class="fw-bold mb-0 text-white">Bongo Tanbo Travels</h4>
-                            <p class="small text-white-50 mb-0">Bangladesh & Japan Tour Specialist</p>
+                            <h4 class="fw-bold mb-0 text-white">{{ $siteSettings['company_name'] ?? 'Bongo Tanbo Travels' }}</h4>
+                            <p class="small text-white-50 mb-0">{{ $siteSettings['company_tagline'] ?? 'Bangladesh & Japan Tour Specialist' }}</p>
                         </div>
                     </div>
                 </div>
@@ -170,7 +170,7 @@
                     <div class="info-label">Estimated Price</div>
                     <div class="info-value text-dark">
                         @if($booking->tour && $booking->tour->starting_price)
-                            ৳{{ number_format($booking->tour->starting_price * max(1, $booking->adults_count)) }} BDT
+                            {{ $booking->tour->formattedPrice(max(1, $booking->adults_count)) }} {{ $booking->tour->currency ?? 'BDT' }}
                         @else
                             Custom Quote
                         @endif
@@ -204,7 +204,7 @@
             </div>
 
             <div class="text-center mt-4 text-muted small">
-                <em>Thank you for traveling with Bongo Tanbo Travels! Please present this voucher or reference ID upon trip coordination.</em>
+                <em>Thank you for traveling with {{ $siteSettings['company_name'] ?? 'Bongo Tanbo Travels' }}! Please present this voucher or reference ID upon trip coordination.</em>
             </div>
         </div>
     </div>

@@ -135,7 +135,7 @@
                                             @endif
                                             <span><i class="fas fa-user-friends text-primary me-1"></i> {{ $booking->adults_count }} Adult{{ $booking->adults_count > 1 ? 's' : '' }} @if($booking->children_count > 0), {{ $booking->children_count }} Child{{ $booking->children_count > 1 ? 'ren' : '' }} @endif</span>
                                             @if($booking->tour && $booking->tour->starting_price)
-                                                <span><i class="fas fa-tag text-warning me-1"></i> ৳{{ number_format($booking->tour->starting_price * max(1, $booking->adults_count)) }} est.</span>
+                                                <span><i class="fas fa-tag text-warning me-1"></i> {{ $booking->tour->formattedPrice(max(1, $booking->adults_count)) }} est.</span>
                                             @endif
                                         </div>
 

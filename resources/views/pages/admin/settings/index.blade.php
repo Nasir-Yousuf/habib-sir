@@ -99,6 +99,10 @@
                 <label class="form-label fs-7 fw-bold text-muted">Capital City Stat</label>
                 <input type="text" name="bd_capital" class="form-control rounded-3" value="{{ old('bd_capital', $settings['bd_capital'] ?? 'Dhaka') }}">
             </div>
+            <div class="col-12">
+                <label class="form-label fs-7 fw-bold text-muted">Dhaka Office Google Maps Embed URL</label>
+                <input type="url" name="dhaka_map_embed_url" class="form-control rounded-3" value="{{ old('dhaka_map_embed_url', $settings['dhaka_map_embed_url'] ?? 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3648.3378415712175!2d90.38459467605923!3d23.87760638387088!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3755c4779836a991%3A0xc34579d4791a82d7!2sSector%2011%2C%20Uttara%2C%20Dhaka%201230!5e0!3m2!1sen!2sbd!4v1700000000000!5m2!1sen!2sbd') }}">
+            </div>
         </div>
 
         <h5 class="fw-bold mb-3 text-success pt-3 border-top"><i class="fas fa-photo-video me-2"></i> Brand Media &amp; Page Banners</h5>
@@ -112,6 +116,13 @@
                 ['key' => 'gallery_banner', 'label' => 'Gallery Page Banner', 'default' => 'assets/images/gov-bg.webp'],
                 ['key' => 'contact_banner', 'label' => 'Contact Page Banner', 'default' => 'assets/images/hero-coxs-bazar.jpg'],
                 ['key' => 'about_banner', 'label' => 'About Page Banner', 'default' => 'assets/images/sundorbon.webp'],
+                ['key' => 'services_banner', 'label' => 'Services Page Banner', 'default' => 'assets/images/sundorbon.webp'],
+                ['key' => 'archive_banner', 'label' => 'Archive Page Banner', 'default' => 'assets/images/sundorbon.webp'],
+                ['key' => 'faq_banner', 'label' => 'FAQ Page Banner', 'default' => 'assets/images/tea-garden.webp'],
+                ['key' => 'attractions_banner', 'label' => 'Tourist Attractions Banner', 'default' => 'assets/images/hero-bandarban.webp'],
+                ['key' => 'tailor_made_banner', 'label' => 'Tailor-Made Page Banner', 'default' => 'assets/images/kaptai-lake.webp'],
+                ['key' => 'about_bangladesh_banner', 'label' => 'About Bangladesh Banner', 'default' => 'assets/images/sundorbon.webp'],
+                ['key' => 'about_japan_banner', 'label' => 'About Japan Banner', 'default' => 'assets/images/package-1.webp'],
             ] as $media)
                 <div class="col-md-6">
                     <div class="p-3 border rounded-3 bg-light">

@@ -4,7 +4,7 @@
 @section('meta_description', 'Discover Bangladesh across all 8 divisions and 64 districts: Dhaka, Chattogram, Khulna, Sylhet, Rajshahi, Barisal, Rangpur, and Mymensingh.')
 
 @section('content')
-<div class="page-banner bg-dark text-white py-5 position-relative" style="background: linear-gradient(rgba(14,27,39,0.85), rgba(14,27,39,0.85)), url('{{ asset('assets/images/hero-bandarban.webp') }}') center/cover;">
+<div class="page-banner bg-dark text-white py-5 position-relative" style="background: linear-gradient(rgba(14,27,39,0.85), rgba(14,27,39,0.85)), url('{{ asset($siteSettings['attractions_banner'] ?? 'assets/images/hero-bandarban.webp') }}') center/cover;">
     <div class="container py-4 text-center">
         <span class="badge bg-success px-3 py-2 rounded-pill mb-2">Explore Bangladesh</span>
         <h1 class="display-5 fw-bold text-white mb-2">Tourist Attractions by Division</h1>
@@ -49,7 +49,7 @@
                                     @endif
                                 </div>
                             </div>
-                            <a href="{{ route('attractions.show', $slug) }}" class="theme-btn w-100 justify-content-center py-2">
+                            <a href="{{ route('attractions.show', $slug) }}" class="theme-btn w-100 justify-content-center py-2 px-3 fs-7 text-nowrap">
                                 <span>Explore {{ $div['name'] }}</span> <i class="fas fa-arrow-right ms-1"></i>
                             </a>
                         </div>

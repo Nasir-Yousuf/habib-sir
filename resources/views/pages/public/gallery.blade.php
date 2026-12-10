@@ -41,6 +41,13 @@
                         {{ $tag }}
                     </button>
                 @endforeach
+                @foreach(($destinations ?? collect()) as $dest)
+                    @if($galleries->contains('destination_id', $dest->id))
+                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 gallery-filter-btn" data-filter="dest:{{ $dest->id }}">
+                            <i class="fas fa-map-marker-alt me-1"></i>{{ $dest->name }}
+                        </button>
+                    @endif
+                @endforeach
             </div>
         @endif
 
@@ -49,8 +56,9 @@
             @forelse($galleries as $photo)
                 @php
                     $tagSlug = $photo->tag ? Str::slug($photo->tag) : 'general';
+                    $destFilterVal = $photo->destination_id ? 'dest:' . $photo->destination_id : '';
                 @endphp
-                <div class="col-sm-6 col-md-4 col-lg-3 gallery-card-col" data-tag="tag:{{ $tagSlug }}">
+                <div class="col-sm-6 col-md-4 col-lg-3 gallery-card-col" data-tag="tag:{{ $tagSlug }}" data-dest="{{ $destFilterVal }}">
                     <div class="card border-0 shadow-sm rounded-4 overflow-hidden h-100 bg-white">
                         <a href="#" class="d-block overflow-hidden gallery-lightbox-trigger"
                            data-bs-toggle="modal"
@@ -129,7 +137,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             const filter = this.dataset.filter;
             items.forEach(item => {
-                if (filter === 'all' || item.dataset.tag === filter) {
+                if (filter === 'all' || item.dataset.tag === filter || item.dataset.dest === filter) {
                     item.classList.remove('d-none');
                 } else {
                     item.classList.add('d-none');

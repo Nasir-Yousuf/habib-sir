@@ -4,11 +4,21 @@
 @section('meta_description', 'Discover Japan with Bongo Tanbo Travels: Tokyo, Kyoto, Mount Fuji, Osaka, and our Fukuoka branch office—seamless Shinkansen travel and authentic Japanese hospitality.')
 
 @section('content')
-<div class="page-banner bg-dark text-white py-5 position-relative" style="background: linear-gradient(135deg, rgba(14,27,39,0.88), rgba(14,27,39,0.80)), url('{{ asset('assets/images/package-1.webp') }}') center/cover;">
+@php
+    $jpCms = $cmsSections['about_japan'] ?? null;
+    $jpContent = $jpCms?->content ?? [];
+    $jpHighlights = !empty($jpContent['highlights']) ? $jpContent['highlights'] : [
+        ['title' => 'Tokyo & Mt. Fuji:', 'desc' => 'Senso-ji, Shibuya, Skytree, and Lake Kawaguchi views.'],
+        ['title' => 'Kyoto & Nara:', 'desc' => 'Fushimi Inari torii gates, Kinkaku-ji, and Arashiyama Bamboo Grove.'],
+        ['title' => 'Fukuoka & Kyushu:', 'desc' => 'Kushida Shrine, Ohori Park, Canal City, and our local support desk.'],
+        ['title' => 'Four Distinct Seasons:', 'desc' => 'Spring Sakura blossoms, summer festivals, autumn Momiji foliage, and winter snowscapes.'],
+    ];
+@endphp
+<div class="page-banner bg-dark text-white py-5 position-relative" style="background: linear-gradient(135deg, rgba(14,27,39,0.88), rgba(14,27,39,0.80)), url('{{ asset($siteSettings['about_japan_banner'] ?? 'assets/images/package-1.webp') }}') center/cover;">
     <div class="container py-4 text-center">
-        <span class="badge bg-success px-3 py-2 rounded-pill mb-2">Bangladesh–Japan Joint Venture</span>
-        <h1 class="display-5 fw-bold text-white mb-2">About Japan</h1>
-        <p class="lead text-white-50 mb-0">Timeless Shrines, Bullet Trains &amp; Our Fukuoka Home Base</p>
+        <span class="badge bg-success px-3 py-2 rounded-pill mb-2">{{ $jpContent['badge'] ?? 'Bangladesh–Japan Joint Venture' }}</span>
+        <h1 class="display-5 fw-bold text-white mb-2">{{ $jpCms?->title ?? 'About Japan' }}</h1>
+        <p class="lead text-white-50 mb-0">{{ $jpCms?->subtitle ?? 'Timeless Shrines, Bullet Trains & Our Fukuoka Home Base' }}</p>
         <nav aria-label="breadcrumb" class="mt-3">
             <ol class="breadcrumb justify-content-center text-white-50">
                 <li class="breadcrumb-item"><a href="{{ route('home') }}" class="text-white-50 text-decoration-none">Home</a></li>
@@ -24,13 +34,13 @@
         <div class="row g-4 align-items-stretch mb-5">
             <div class="col-lg-7">
                 <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white h-100">
-                    <span class="text-uppercase fw-bold small mb-2" style="color: var(--theme-color);">Where Tradition Meets Innovation</span>
-                    <h2 class="fw-bold mb-3">Why Travel to Japan with Bongo Tanbo Travels?</h2>
+                    <span class="text-uppercase fw-bold small mb-2" style="color: var(--theme-color);">{{ $jpContent['intro_subtitle'] ?? 'Where Tradition Meets Innovation' }}</span>
+                    <h2 class="fw-bold mb-3">{{ $jpContent['intro_title'] ?? ('Why Travel to Japan with ' . ($siteSettings['company_name'] ?? 'Bongo Tanbo Travels') . '?') }}</h2>
                     <p class="text-muted mb-3" style="line-height: 1.75;">
-                        As a Bangladesh–Japan joint venture with an active branch office in <strong>Fukuoka City (Chuo-ku, Kego)</strong>, Bongo Tanbo Travels connects travelers directly to Japan’s cultural heartlands with local precision and bilingual care.
+                        {{ $jpContent['intro_p1'] ?? ('As a Bangladesh–Japan joint venture with an active branch office in ' . ($siteSettings['jp_office_address'] ?? 'Fukuoka City') . ', ' . ($siteSettings['company_name'] ?? 'Bongo Tanbo Travels') . ' connects travelers directly to Japan’s cultural heartlands with local precision and bilingual care.') }}
                     </p>
                     <p class="text-muted mb-0" style="line-height: 1.75;">
-                        From Tokyo’s neon skylines and Asakusa’s Senso-ji Temple to Mount Fuji’s volcanic panoramas, Kyoto’s golden pavilions, and Fukuoka’s celebrated culinary streets, every itinerary is coordinated with seamless Shinkansen passes, curated hotels or traditional ryokans, and dedicated ground support.
+                        {{ $jpContent['intro_p2'] ?? 'From Tokyo’s neon skylines and Asakusa’s Senso-ji Temple to Mount Fuji’s volcanic panoramas, Kyoto’s golden pavilions, and Fukuoka’s celebrated culinary streets, every itinerary is coordinated with seamless Shinkansen passes, curated hotels or traditional ryokans, and dedicated ground support.' }}
                     </p>
                 </div>
             </div>
@@ -38,22 +48,12 @@
                 <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
                     <h3 class="h5 fw-bold mb-3"><i class="fas fa-compass text-success me-2"></i> Key Japan Highlights</h3>
                     <ul class="list-unstyled d-flex flex-column gap-3 mb-0">
-                        <li class="d-flex align-items-start gap-2">
-                            <i class="fas fa-check-circle text-success mt-1"></i>
-                            <span><strong>Tokyo &amp; Mt. Fuji:</strong> Senso-ji, Shibuya, Skytree, and Lake Kawaguchi views.</span>
-                        </li>
-                        <li class="d-flex align-items-start gap-2">
-                            <i class="fas fa-check-circle text-success mt-1"></i>
-                            <span><strong>Kyoto &amp; Nara:</strong> Fushimi Inari torii gates, Kinkaku-ji, and Arashiyama Bamboo Grove.</span>
-                        </li>
-                        <li class="d-flex align-items-start gap-2">
-                            <i class="fas fa-check-circle text-success mt-1"></i>
-                            <span><strong>Fukuoka &amp; Kyushu:</strong> Kushida Shrine, Ohori Park, Canal City, and our local support desk.</span>
-                        </li>
-                        <li class="d-flex align-items-start gap-2">
-                            <i class="fas fa-check-circle text-success mt-1"></i>
-                            <span><strong>Four Distinct Seasons:</strong> Spring Sakura blossoms, summer festivals, autumn Momiji foliage, and winter snowscapes.</span>
-                        </li>
+                        @foreach($jpHighlights as $hl)
+                            <li class="d-flex align-items-start gap-2">
+                                <i class="fas fa-check-circle text-success mt-1"></i>
+                                <span><strong>{{ $hl['title'] ?? '' }}</strong> {{ $hl['desc'] ?? '' }}</span>
+                            </li>
+                        @endforeach
                     </ul>
                 </div>
             </div>

@@ -10,7 +10,7 @@
         '@type' => 'TravelAgency',
         'name' => $siteSettings['company_name'] ?? 'Bongo Tanbo Travels',
         'url' => url('/'),
-        'logo' => asset('assets/images/logo.webp'),
+        'logo' => asset($siteSettings['site_logo'] ?? 'assets/images/logo.webp'),
         'email' => $siteSettings['bd_email'] ?? 'bongotanbo@gmail.com',
         'telephone' => $siteSettings['bd_phone'] ?? '+88028991482',
         'address' => [
@@ -50,6 +50,7 @@
     $cmsPromo = $cmsSections['home_promo_deals'] ?? null;
     $cmsCollage = $cmsSections['home_popular_collage'] ?? null;
     $cmsCta = $cmsSections['home_cta_highlight'] ?? null;
+    $cmsHeaders = $cmsSections['home_section_headers'] ?? null;
 @endphp
 
 <!-- ==========================================================================
@@ -306,8 +307,8 @@
 <section class="tour-section section-padding" id="tour-packages">
     <div class="container-fluid px-lg-5">
         <div class="section-title text-center mb-5">
-            <span class="sub-title">Explore Best Offers</span>
-            <h2>Our Tour Packages</h2>
+            <span class="sub-title">{{ $cmsHeaders?->subtitle ?? 'Explore Best Offers' }}</span>
+            <h2>{{ $cmsHeaders?->title ?? 'Our Tour Packages' }}</h2>
         </div>
 
         <div class="row g-4">
@@ -359,9 +360,9 @@
     <div class="container">
         <div class="section-title-area d-flex justify-content-between align-items-end flex-wrap gap-3 mb-4">
             <div class="section-title mb-0">
-                <span class="sub-title">Our Top Destination Packages</span>
-                <h2>Inspiration For Future Travel</h2>
-                <p class="text-muted mt-2 mb-0">Our curated destination passes save you more than individual tickets for your tailored holiday experience.</p>
+                <span class="sub-title">{{ $cmsHeaders?->content['categories_subtitle'] ?? 'Our Top Destination Packages' }}</span>
+                <h2>{{ $cmsHeaders?->content['categories_title'] ?? 'Inspiration For Future Travel' }}</h2>
+                <p class="text-muted mt-2 mb-0">{{ $cmsHeaders?->content['categories_desc'] ?? 'Our curated destination passes save you more than individual tickets for your tailored holiday experience.' }}</p>
             </div>
             <a href="{{ route('tailor-made') }}" class="theme-btn theme-btn-2">
                 <span>Tailor-made Packages</span> <i class="fas fa-long-arrow-alt-right ms-1"></i>
@@ -433,11 +434,11 @@
 <!-- ==========================================================================
    SECTION 7: LATEST TRAVEL INSIGHTS & BLOG
 ========================================================================== -->
-<section class="news-section section-padding" id="blog-section" style="background-image: url('{{ asset('assets/images/blog-bg.webp') }}');">
+<section class="news-section section-padding" id="blog-section" style="background-image: url('{{ asset($cmsHeaders?->image_path ?? 'assets/images/blog-bg.webp') }}');">
     <div class="container-fluid px-lg-5">
         <div class="section-title text-center mb-5">
-            <span class="sub-title">Latest Blog &amp; Experience</span>
-            <h2>Latest Travel Insights and<br />Destination Guides</h2>
+            <span class="sub-title">{{ $cmsHeaders?->content['blogs_subtitle'] ?? 'Latest Blog & Experience' }}</span>
+            <h2>{!! nl2br(e($cmsHeaders?->content['blogs_title'] ?? "Latest Travel Insights and\nDestination Guides")) !!}</h2>
         </div>
 
         <div class="row g-4">

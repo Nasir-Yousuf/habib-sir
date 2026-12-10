@@ -51,7 +51,9 @@ class TouristAttractionController extends Controller
         $current = $divisions[$division];
 
         $destinations = !empty($current['destination_slugs'])
-            ? Destination::whereIn('slug', $current['destination_slugs'])->withCount('tours')->get()
+            ? Destination::whereIn('slug', $current['destination_slugs'])
+                ->withCount(['tours' => fn ($q) => $q->where('is_active', true)])
+                ->get()
             : collect();
 
         $tours = !empty($current['tour_slugs'])

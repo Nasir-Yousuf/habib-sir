@@ -48,6 +48,7 @@
                         <li><i class="fas fa-chevron-right me-1"></i><a href="{{ route('tours.index') }}">Tour Packages</a></li>
                         <li><i class="fas fa-chevron-right me-1"></i><a href="{{ route('tailor-made') }}">Tailor-Made Packages</a></li>
                         <li><i class="fas fa-chevron-right me-1"></i><a href="{{ route('about.bangladesh') }}">About Bangladesh</a></li>
+                        <li><i class="fas fa-chevron-right me-1"></i><a href="{{ route('about.japan') }}">About Japan</a></li>
                         <li><i class="fas fa-chevron-right me-1"></i><a href="{{ route('about.partners') }}">Our Partners</a></li>
                         <li><i class="fas fa-chevron-right me-1"></i><a href="{{ route('faq') }}">FAQ</a></li>
                         <li><i class="fas fa-chevron-right me-1"></i><a href="{{ route('privacy') }}">Privacy Policy</a></li>

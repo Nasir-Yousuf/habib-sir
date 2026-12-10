@@ -25,8 +25,20 @@
                     </li>
                 </ul>
 
-                <!-- Right Info: Social Links -->
+                <!-- Right Info: Social Links & Language Switcher -->
                 <div class="header-top-right d-flex align-items-center gap-3">
+                    <div class="dropdown language-dropdown">
+                        <a class="dropdown-toggle d-inline-flex align-items-center gap-1" href="#" role="button" id="langDropdownBtn" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Select Language">
+                            <i class="fas fa-globe" aria-hidden="true"></i>
+                            <span id="currentLangLabel">EN</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="langDropdownBtn">
+                            <li><a class="dropdown-item lang-option" href="#" data-lang="en">English (EN)</a></li>
+                            <li><a class="dropdown-item lang-option" href="#" data-lang="bn">বাংলা (BN)</a></li>
+                            <li><a class="dropdown-item lang-option" href="#" data-lang="ja">日本語 (JA)</a></li>
+                        </ul>
+                    </div>
+                    <div id="google_translate_element" class="d-none" aria-hidden="true"></div>
                     <div class="social-icon d-flex align-items-center gap-2">
                         <a href="{{ $fbUrl }}" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
                         <a href="{{ $igUrl }}" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
@@ -66,6 +78,7 @@
                                     <ul class="submenu shadow-lg">
                                         <li><a href="{{ route('about') }}">About {{ $companyName }}</a></li>
                                         <li><a href="{{ route('about.bangladesh') }}">About Bangladesh</a></li>
+                                        <li><a href="{{ route('about.japan') }}">About Japan</a></li>
                                         <li><a href="{{ route('attractions.index') }}">Bangladesh Divisions &amp; Districts</a></li>
                                         <li><a href="{{ route('about.partners') }}">About Partners</a></li>
                                         <li><a href="{{ route('faq') }}">FAQ</a></li>
@@ -123,7 +136,7 @@
 
                     <!-- Action Controls -->
                     <div class="header-actions d-flex align-items-center gap-3">
-                        <a href="{{ route('tours.index') }}" class="book-btn" title="Book your tailored tour">
+                        <a href="{{ route('tailor-made') }}" class="book-btn" title="Request a tailor-made tour">
                             <i class="far fa-calendar-check me-2"></i> Book Now
                         </a>
 

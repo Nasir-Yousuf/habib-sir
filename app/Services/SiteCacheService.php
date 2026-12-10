@@ -27,12 +27,15 @@ class SiteCacheService
     public const SITE_SETTINGS_MAP = 'site_settings_map';
     public const SITEMAP_XML = 'sitemap_xml';
     public const ADMIN_SIDEBAR_COUNTS = 'admin_sidebar_counts';
+    public const TRAVEL_AI_SITE_CONTEXT = 'travel_ai_site_context';
 
     public static function forgetTour(string $slug, int $id, ?string $oldSlug = null): void
     {
         Cache::forget(self::HOME_FEATURED_TOURS);
         Cache::forget(self::DESTINATIONS_WITH_COUNT);
+        Cache::forget(self::PUBLIC_DIVISIONS);
         Cache::forget(self::SITEMAP_XML);
+        Cache::forget(self::TRAVEL_AI_SITE_CONTEXT);
         Cache::forget("tour_detail_{$slug}");
         Cache::forget("tour_related_{$id}");
 
@@ -48,7 +51,9 @@ class SiteCacheService
         Cache::forget(self::PUBLIC_DESTINATIONS_ALL);
         Cache::forget(self::HOME_FEATURED_TOURS);
         Cache::forget(self::PUBLIC_GALLERIES);
+        Cache::forget(self::PUBLIC_DIVISIONS);
         Cache::forget(self::SITEMAP_XML);
+        Cache::forget(self::TRAVEL_AI_SITE_CONTEXT);
         Cache::forget("destination_detail_{$slug}");
 
         if ($oldSlug && $oldSlug !== $slug) {
@@ -61,12 +66,14 @@ class SiteCacheService
         Cache::forget(self::ALL_CATEGORIES);
         Cache::forget(self::HOME_FEATURED_TOURS);
         Cache::forget(self::SITEMAP_XML);
+        Cache::forget(self::TRAVEL_AI_SITE_CONTEXT);
     }
 
     public static function forgetBlogs(): void
     {
         Cache::forget(self::HOME_LATEST_BLOGS);
         Cache::forget(self::SITEMAP_XML);
+        Cache::forget(self::TRAVEL_AI_SITE_CONTEXT);
     }
 
     public static function forgetGalleries(): void
@@ -78,36 +85,46 @@ class SiteCacheService
     public static function forgetServices(): void
     {
         Cache::forget(self::PUBLIC_SERVICES);
+        Cache::forget(self::SITEMAP_XML);
+        Cache::forget(self::TRAVEL_AI_SITE_CONTEXT);
     }
 
     public static function forgetArchives(): void
     {
         Cache::forget(self::PUBLIC_ARCHIVES);
+        Cache::forget(self::SITEMAP_XML);
+        Cache::forget(self::TRAVEL_AI_SITE_CONTEXT);
     }
 
     public static function forgetFaqs(): void
     {
         Cache::forget(self::PUBLIC_FAQS);
+        Cache::forget(self::TRAVEL_AI_SITE_CONTEXT);
     }
 
     public static function forgetPartners(): void
     {
         Cache::forget(self::PUBLIC_PARTNERS);
+        Cache::forget(self::TRAVEL_AI_SITE_CONTEXT);
     }
 
     public static function forgetDivisions(): void
     {
         Cache::forget(self::PUBLIC_DIVISIONS);
+        Cache::forget(self::SITEMAP_XML);
+        Cache::forget(self::TRAVEL_AI_SITE_CONTEXT);
     }
 
     public static function forgetCmsSections(): void
     {
         Cache::forget(self::CMS_SECTIONS_MAP);
+        Cache::forget(self::TRAVEL_AI_SITE_CONTEXT);
     }
 
     public static function forgetSettings(): void
     {
         Cache::forget(self::SITE_SETTINGS_MAP);
+        Cache::forget(self::TRAVEL_AI_SITE_CONTEXT);
     }
 
     public static function forgetAdminCounts(): void
@@ -136,6 +153,32 @@ class SiteCacheService
         }
 
         return $slug;
+    }
+
+    /**
+     * Resolve display symbol for a currency code.
+     */
+    public static function currencySymbol(?string $currency = 'BDT'): string
+    {
+        return match (strtoupper(trim((string) ($currency ?: 'BDT')))) {
+            'USD' => '$',
+            'JPY' => '¥',
+            'EUR' => '€',
+            'GBP' => '£',
+            default => '৳',
+        };
+    }
+
+    /**
+     * Format a tour price with its currency symbol.
+     */
+    public static function formatPrice(float|int|string|null $amount, ?string $currency = 'BDT'): string
+    {
+        if ($amount === null || $amount === '') {
+            return '';
+        }
+
+        return self::currencySymbol($currency) . number_format((float) $amount);
     }
 
     /**

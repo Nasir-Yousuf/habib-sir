@@ -22,8 +22,9 @@
             <li>
                 <a href="#" class="mobile-dropdown-toggle">About Us <i class="fas fa-chevron-down"></i></a>
                 <ul class="mobile-submenu">
-                    <li><a href="{{ route('about') }}">About Bongo Tanbo</a></li>
+                    <li><a href="{{ route('about') }}">About {{ $siteSettings['company_name'] ?? 'Bongo Tanbo' }}</a></li>
                     <li><a href="{{ route('about.bangladesh') }}">About Bangladesh</a></li>
+                    <li><a href="{{ route('about.japan') }}">About Japan</a></li>
                     <li><a href="{{ route('attractions.index') }}">Bangladesh Divisions &amp; Districts</a></li>
                     <li><a href="{{ route('about.partners') }}">About Partners</a></li>
                     <li><a href="{{ route('faq') }}">FAQ</a></li>
@@ -80,7 +81,7 @@
 
     <!-- Mobile Contact & Social Details -->
     <div class="mt-4 pt-3 border-top">
-        <a href="{{ route('tours.index') }}" class="theme-btn w-100 justify-content-center mb-3">
+        <a href="{{ route('tailor-made') }}" class="theme-btn w-100 justify-content-center mb-3">
             Book Now <i class="far fa-calendar-check ms-1"></i>
         </a>
         <div class="d-flex flex-column gap-2 text-muted fs-7">

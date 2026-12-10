@@ -4,7 +4,7 @@
 @section('meta_description', 'Comprehensive travel services by Bongo Tanbo Travels: air ticketing, ground logistics, travel insurance, visa assistance & processing, and eco-resort stays.')
 
 @section('content')
-<div class="page-banner bg-dark text-white py-5 position-relative" style="background: linear-gradient(rgba(14,27,39,0.84), rgba(14,27,39,0.84)), url('{{ asset('assets/images/sundorbon.webp') }}') center/cover;">
+<div class="page-banner bg-dark text-white py-5 position-relative" style="background: linear-gradient(rgba(14,27,39,0.84), rgba(14,27,39,0.84)), url('{{ asset($siteSettings['services_banner'] ?? 'assets/images/sundorbon.webp') }}') center/cover;">
     <div class="container py-4 text-center">
         <h1 class="display-5 fw-bold text-white mb-2">Our Travel Services</h1>
         <p class="lead text-white-50 mb-0">End-to-End Logistics &amp; Support Across Bangladesh, Japan &amp; Beyond</p>

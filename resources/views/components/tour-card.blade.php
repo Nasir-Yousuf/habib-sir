@@ -27,7 +27,7 @@
         @endif
         @if($tour->starting_price)
             <span class="position-absolute bottom-0 end-0 m-2 px-2 py-1 text-white fw-bold rounded-pill" style="background-color: #fb5b32; font-size: 12px;">
-                From ৳{{ number_format($tour->starting_price) }}
+                From {{ $tour->formattedPrice() }}
             </span>
         @endif
     </div>

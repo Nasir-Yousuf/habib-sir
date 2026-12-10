@@ -448,12 +448,15 @@
 @endsection
 
 @section('content')
+@php
+    $partnersCms = $cmsSections['partners_page'] ?? null;
+@endphp
 <div class="btt-partners">
     <!-- HERO -->
     <section class="btt-partners__hero">
         <div class="btt-partners__hero-badge">✦ {{ $siteSettings['company_name'] ?? 'Bongo Tanbo Travels' }} ✦</div>
         <h1>About Our <span>Partners</span></h1>
-        <p>Trusted partnerships built on years of experience, delivering exceptional travel experiences across Bangladesh and beyond.</p>
+        <p>{{ $partnersCms?->subtitle ?: 'Trusted partnerships built on years of experience, delivering exceptional travel experiences across Bangladesh and beyond.' }}</p>
         <div class="btt-partners__divider">
             <span></span><i></i><span></span>
         </div>
@@ -461,7 +464,7 @@
 
     <!-- CONTENT -->
     <div class="btt-partners__section">
-        @foreach($partners as $idx => $p)
+        @forelse($partners as $idx => $p)
             <article class="btt-partners__card">
                 <div class="btt-partners__card-header">
                     <div class="btt-partners__avatar">
@@ -532,11 +535,15 @@
                     @endif
                 </div>
             </article>
-        @endforeach
+        @empty
+            <div class="card border-0 shadow-sm rounded-4 p-5 text-center bg-white mb-5">
+                <p class="text-muted mb-0">Leadership &amp; partner profiles will appear here once published from the Admin panel.</p>
+            </div>
+        @endforelse
 
         <!-- QUOTE -->
         <div class="btt-partners__quote">
-            <p>“Travel is not an escape, but a return to the earth—more aware, more accountable, and more alive.”</p>
+            <p>{{ $partnersCms?->content['quote'] ?? '“Travel is not an escape, but a return to the earth—more aware, more accountable, and more alive.”' }}</p>
             <span>— {{ $siteSettings['company_name'] ?? 'Bongo Tanbo Travels' }}</span>
         </div>
     </div>

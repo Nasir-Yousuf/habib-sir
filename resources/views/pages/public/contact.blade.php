@@ -154,16 +154,16 @@
                 <div class="card border-0 shadow-sm rounded-4 overflow-hidden h-100 bg-white">
                     <div class="p-4 border-bottom">
                         <h4 class="fw-bold mb-1">Our Location in Dhaka</h4>
-                        <p class="text-muted fs-7 mb-0">Sector 11, Uttara, Dhaka 1230</p>
+                        <p class="text-muted fs-7 mb-0">{{ $siteSettings['bd_office_address'] ?? 'Sector 11, Uttara, Dhaka 1230' }}</p>
                     </div>
                     <div class="ratio ratio-4x3 h-100">
                         <iframe 
-                            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3648.3378415712175!2d90.38459467605923!3d23.87760638387088!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3755c4779836a991%3A0xc34579d4791a82d7!2sSector%2011%2C%20Uttara%2C%20Dhaka%201230!5e0!3m2!1sen!2sbd!4v1700000000000!5m2!1sen!2sbd" 
+                            src="{{ $siteSettings['dhaka_map_embed_url'] ?? 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3648.3378415712175!2d90.38459467605923!3d23.87760638387088!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3755c4779836a991%3A0xc34579d4791a82d7!2sSector%2011%2C%20Uttara%2C%20Dhaka%201230!5e0!3m2!1sen!2sbd!4v1700000000000!5m2!1sen!2sbd' }}" 
                             style="border:0;" 
                             allowfullscreen="" 
                             loading="lazy" 
                             referrerpolicy="no-referrer-when-downgrade"
-                            title="Bongo Tanbo Travels Dhaka Office Location">
+                            title="{{ $siteSettings['company_name'] ?? 'Bongo Tanbo Travels' }} Dhaka Office Location">
                         </iframe>
                     </div>
                 </div>

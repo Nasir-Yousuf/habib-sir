@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\SiteCacheService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -60,5 +61,14 @@ class Tour extends Model
     public function bookings()
     {
         return $this->hasMany(Booking::class);
+    }
+
+    public function formattedPrice(int $multiplier = 1): string
+    {
+        if ($this->starting_price === null) {
+            return '';
+        }
+
+        return SiteCacheService::formatPrice((float) $this->starting_price * max(1, $multiplier), $this->currency);
     }
 }

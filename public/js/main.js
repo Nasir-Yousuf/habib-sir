@@ -33,22 +33,34 @@ document.addEventListener("DOMContentLoaded", function () {
       if (preloaderHidden) return;
       preloaderHidden = true;
       preloader.classList.add("loaded");
+      try {
+        sessionStorage.setItem("bt_preloader_seen", "1");
+      } catch (_) {}
     };
 
-    if (document.readyState === "complete") {
-      setTimeout(hidePreloader, 250);
-    } else {
-      window.addEventListener(
-        "load",
-        () => {
-          setTimeout(hidePreloader, 250);
-        },
-        { once: true }
-      );
-    }
+    let alreadySeen = false;
+    try {
+      alreadySeen = sessionStorage.getItem("bt_preloader_seen") === "1";
+    } catch (_) {}
 
-    // Safety fallback so slow external assets never block the screen
-    setTimeout(hidePreloader, 2200);
+    if (alreadySeen) {
+      hidePreloader();
+    } else {
+      if (document.readyState === "complete") {
+        setTimeout(hidePreloader, 250);
+      } else {
+        window.addEventListener(
+          "load",
+          () => {
+            setTimeout(hidePreloader, 250);
+          },
+          { once: true }
+        );
+      }
+
+      // Safety fallback so slow external assets never block the screen
+      setTimeout(hidePreloader, 2200);
+    }
 
     // Ensure browser back/forward cache restores the page cleanly
     window.addEventListener("pageshow", (event) => {
@@ -739,7 +751,7 @@ document.addEventListener("DOMContentLoaded", function () {
         '<a href="$2">$1</a>'
       );
       safe = safe.replace(
-        /(^|[\s(>])((?:https?:\/\/[^\s<)]+|\/(?:tours|destinations|blog|archive|services|about|about-bangladesh|about-partners|tailor-made-package|tourist-attractions|gallery|contact|faq|my-bookings)(?:\/[a-zA-Z0-9\-_]+)*))/g,
+        /(^|[\s(>])((?:https?:\/\/[^\s<)]+|\/(?:tours|destinations|blog|archive|services|about|about-bangladesh|about-japan|about-partners|tailor-made-package|tourist-attractions|gallery|contact|faq|my-bookings)(?:\/[a-zA-Z0-9\-_]+)*))/g,
         (match, prefix, url) => `${prefix}<a href="${url}">${url}</a>`
       );
       return safe.replace(/\n/g, "<br>");
@@ -952,4 +964,56 @@ document.addEventListener("DOMContentLoaded", function () {
       }
     });
   }
+
+  /* ==========================================================================
+     12. HEADER LANGUAGE SWITCHER (EN / BN / JA via Google Translate)
+     ========================================================================== */
+  const langLabel = document.getElementById("currentLangLabel");
+  const langOptions = document.querySelectorAll(".lang-option");
+  const langNames = { en: "EN", bn: "বাংলা", ja: "日本語" };
+
+  const getActiveLang = () => {
+    const match = document.cookie.match(/(?:^|;\s*)googtrans=\/en\/([a-z]+)/i);
+    return match && langNames[match[1]] ? match[1] : "en";
+  };
+
+  const loadGoogleTranslate = () => {
+    if (document.getElementById("gt-script-loader")) return;
+    window.googleTranslateElementInit = function () {
+      if (window.google && window.google.translate) {
+        new window.google.translate.TranslateElement(
+          { pageLanguage: "en", includedLanguages: "en,bn,ja", autoDisplay: false },
+          "google_translate_element"
+        );
+      }
+    };
+    const script = document.createElement("script");
+    script.id = "gt-script-loader";
+    script.src = "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
+    script.async = true;
+    document.body.appendChild(script);
+  };
+
+  const initialLang = getActiveLang();
+  if (langLabel) {
+    langLabel.textContent = langNames[initialLang] || "EN";
+  }
+  if (initialLang !== "en") {
+    loadGoogleTranslate();
+  }
+
+  langOptions.forEach((opt) => {
+    opt.addEventListener("click", (e) => {
+      e.preventDefault();
+      const targetLang = opt.getAttribute("data-lang") || "en";
+      if (targetLang === "en") {
+        document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+        document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=" + window.location.hostname + ";";
+      } else {
+        document.cookie = "googtrans=/en/" + targetLang + "; path=/;";
+        document.cookie = "googtrans=/en/" + targetLang + "; path=/; domain=" + window.location.hostname + ";";
+      }
+      window.location.reload();
+    });
+  });
 });

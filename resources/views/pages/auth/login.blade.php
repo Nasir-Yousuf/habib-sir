@@ -4,10 +4,10 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
-    <title>Sign In | Bongo Tanbo Travels</title>
+    <title>Sign In | {{ $siteSettings['company_name'] ?? 'Bongo Tanbo Travels' }}</title>
     
     <!-- Favicon -->
-    <link rel="shortcut icon" href="{{ asset('assets/images/logo.webp') }}" type="image/x-icon">
+    <link rel="shortcut icon" href="{{ asset($siteSettings['site_logo'] ?? 'assets/images/logo.webp') }}" type="image/x-icon">
 
     <!-- Bootstrap 5 & Font Awesome -->
     <link rel="stylesheet" href="{{ asset('css/bootstrap.min.css') }}">
@@ -55,10 +55,10 @@
         <!-- Logo & Branding -->
         <div class="text-center mb-4">
             <a href="{{ route('home') }}">
-                <img src="{{ asset('assets/images/logo.webp') }}" alt="Bongo Tanbo Logo" width="65" height="65" class="mb-2">
+                <img src="{{ asset($siteSettings['site_logo'] ?? 'assets/images/logo.webp') }}" alt="{{ $siteSettings['company_name'] ?? 'Bongo Tanbo' }} Logo" width="65" height="65" class="mb-2">
             </a>
-            <h3 class="fw-bold mb-1" style="font-family: 'Outfit', sans-serif; color: #004d38;">Bongo Tanbo Travels</h3>
-            <p class="text-muted fs-7">Administrative Control Panel</p>
+            <h3 class="fw-bold mb-1" style="font-family: 'Outfit', sans-serif; color: #004d38;">{{ $siteSettings['company_name'] ?? 'Bongo Tanbo Travels' }}</h3>
+            <p class="text-muted fs-7">Traveler &amp; Partner Portal</p>
         </div>
 
         @include('components.alert')

@@ -1,7 +1,7 @@
 @extends('layouts.public')
 
-@section('title', $division['name'] . ' Division Attractions & Districts | Bongo Tanbo Travels')
-@section('meta_description', $division['description'])
+@section('title', $division['name'] . ' Division Attractions & Districts | ' . ($siteSettings['company_name'] ?? 'Bongo Tanbo Travels'))
+@section('meta_description', $division['description'] ?: ($division['name'] . ' Division tourist attractions and districts.'))
 
 @section('content')
 <div class="page-banner bg-dark text-white py-5 position-relative" style="background: linear-gradient(rgba(14,27,39,0.82), rgba(14,27,39,0.82)), url('{{ asset($division['image']) }}') center/cover;">

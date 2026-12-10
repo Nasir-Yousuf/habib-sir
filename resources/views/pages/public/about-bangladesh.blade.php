@@ -7,7 +7,7 @@
 <style>
     .bd-hero {
         background: linear-gradient(135deg, rgba(0, 56, 38, 0.90) 0%, rgba(14, 27, 39, 0.86) 60%, rgba(128, 158, 64, 0.78) 100%),
-                    url('{{ asset('assets/images/sundorbon.webp') }}') center/cover no-repeat;
+                    url('{{ asset($siteSettings['about_bangladesh_banner'] ?? 'assets/images/sundorbon.webp') }}') center/cover no-repeat;
         padding: 48px 0 42px;
     }
     .bd-stat-pill {
@@ -82,46 +82,68 @@
 @endsection
 
 @section('content')
+@php
+    $bdCms = $cmsSections['about_bangladesh'] ?? null;
+    $bdContent = $bdCms?->content ?? [];
+    $bdStats = !empty($bdContent['stats']) ? $bdContent['stats'] : [
+        ['value' => '120 km+', 'label' => 'Longest Sea Beach'],
+        ['value' => '6', 'label' => 'Unique Seasons'],
+        ['value' => '700+', 'label' => 'Rivers'],
+        ['value' => '2', 'label' => 'UNESCO Heritage Sites'],
+    ];
+    $bdArch = !empty($bdContent['archaeology']) ? $bdContent['archaeology'] : [
+        ['badge' => 'UNESCO World Heritage', 'title' => 'Somapura Mahavihara — Paharpur', 'icon' => 'fas fa-university', 'desc' => 'One of the largest Buddhist monasteries south of the Himalayas, dating to the 8th century CE. Renowned for intricate terracotta artwork and architectural brilliance.'],
+        ['badge' => '3rd Century BCE', 'title' => 'Mahasthangarh — Bogura', 'icon' => 'fas fa-gopuram', 'desc' => 'One of the oldest known urban archaeological sites in South Asia, bearing witness to ancient Pundranagar and centuries of empires.'],
+        ['badge' => 'UNESCO World Heritage', 'title' => 'Sixty Dome Mosque — Bagerhat', 'icon' => 'fas fa-mosque', 'desc' => 'A breathtaking 15th-century masterpiece of Islamic brick and terracotta architecture reflecting the golden era of the Bengal Sultanate.'],
+        ['badge' => 'Mughal Era — 17th Century', 'title' => 'Lalbagh Fort — Old Dhaka', 'icon' => 'fas fa-fort-awesome', 'desc' => 'A magnificent 17th-century Mughal fortress complex begun in 1678, featuring serene Persian-inspired gardens, a mosque, and the tomb of Bibi Pari.'],
+    ];
+    $bdFestivals = !empty($bdContent['festivals']) ? $bdContent['festivals'] : [
+        ['icon' => 'fas fa-gift', 'title' => 'Pohela Boishakh', 'desc' => 'Celebrated with vibrant processions, traditional music, and festive fairs across the nation every April 14th.'],
+        ['icon' => 'fas fa-music', 'title' => 'Baul & Folk Music', 'desc' => 'Rooted in mystical Sufi and Bengali spiritual traditions, performed by wandering minstrels with ektara and dotara.'],
+        ['icon' => 'fas fa-th', 'title' => 'Jamdani Weaving', 'desc' => 'A UNESCO-recognized intangible cultural heritage — handloom muslin art among the finest textiles ever crafted.'],
+        ['icon' => 'fas fa-palette', 'title' => 'Nakshi Kantha', 'desc' => 'Intricately hand-stitched embroidered quilts rich with rural folk motifs, poetry, and generational storytelling.'],
+    ];
+    $bdLandscapes = !empty($bdContent['landscapes']) ? $bdContent['landscapes'] : [
+        ['tag' => 'World Record', 'title' => "Cox's Bazar", 'icon' => 'fas fa-umbrella-beach', 'img' => 'assets/images/hero-coxs-bazar.jpg', 'slug' => 'coxs-bazar', 'desc' => "The world's longest unbroken natural sandy sea beach, stretching over 120 kilometers along the Bay of Bengal."],
+        ['tag' => 'UNESCO Site', 'title' => 'The Sundarbans', 'icon' => 'fas fa-tree', 'img' => 'assets/images/sundorbon.webp', 'slug' => 'the-sundarbans', 'desc' => 'The largest mangrove forest on Earth, home to the Royal Bengal Tiger, spotted deer, and extraordinary birdlife.'],
+        ['tag' => 'Hill Tracts', 'title' => 'Bandarban', 'icon' => 'fas fa-mountain', 'img' => 'assets/images/hero-bandarban.webp', 'slug' => 'bandarban-hill-district', 'desc' => 'A dramatic landscape of cloud-kissed rolling hills, cascading waterfalls, and indigenous tribal cultures.'],
+        ['tag' => 'Tea Country', 'title' => 'Srimangal', 'icon' => 'fas fa-leaf', 'img' => 'assets/images/tea-garden.webp', 'slug' => 'srimangal-tea-garden', 'desc' => 'Vast rolling tea gardens and lush rainforest wetlands. The "Tea Capital" is a paradise for nature lovers.'],
+        ['tag' => 'River Life', 'title' => 'Padma River', 'icon' => 'fas fa-water', 'img' => 'assets/images/kaptai-lake.webp', 'slug' => 'kaptai-lake-rangamati', 'desc' => 'Mighty river deltas and serene waterways showcasing vibrant fishing culture, wooden boats, and sunsets.'],
+        ['tag' => 'Village Life', 'title' => 'Rural Bangladesh', 'icon' => 'fas fa-seedling', 'img' => 'assets/images/divisions/mymensingh.webp', 'slug' => null, 'desc' => 'Experience the authentic charm of traditional village life with emerald paddy fields, artisans, and warm hospitality.'],
+    ];
+    $bdSeasons = !empty($bdContent['seasons']) ? $bdContent['seasons'] : [
+        ['name' => 'Summer', 'period' => 'April – June', 'icon' => 'fas fa-sun', 'bg' => '#fff7ed', 'color' => '#ea580c', 'desc' => 'Warm sunshine with tropical flavors of sweet mango, lychee, and jackfruit.'],
+        ['name' => 'Monsoon', 'period' => 'June – August', 'icon' => 'fas fa-cloud-showers-heavy', 'bg' => '#ecfeff', 'color' => '#0891b2', 'desc' => 'Refreshing rains transform rivers, haors, and tea gardens into a lush emerald paradise.'],
+        ['name' => 'Autumn', 'period' => 'Sep – Oct', 'icon' => 'fas fa-cloud-sun', 'bg' => '#eff6ff', 'color' => '#2563eb', 'desc' => 'Crystal-clear blue skies and riverbanks blanketed in white Kash flowers.'],
+        ['name' => 'Late Autumn', 'period' => 'Oct – Nov', 'icon' => 'fas fa-wheat-awn', 'bg' => '#fefce8', 'color' => '#ca8a04', 'desc' => 'Golden paddy fields, Nabanna harvest rituals, and pleasant cool breezes.'],
+        ['name' => 'Winter', 'period' => 'Dec – Jan', 'icon' => 'fas fa-snowflake', 'bg' => '#f0fdf4', 'color' => '#16a34a', 'desc' => 'Peak travel season with misty mornings, migratory birds, and warm Pitha festivals.'],
+        ['name' => 'Spring', 'period' => 'Feb – Mar', 'icon' => 'fas fa-spa', 'bg' => '#fdf2f8', 'color' => '#db2777', 'desc' => 'Nature awakens with blooming Shimul & Palash blossoms and Pohela Falgun festivities.'],
+    ];
+@endphp
 <!-- Hero Banner -->
 <section class="bd-hero text-white">
     <div class="container">
         <div class="text-center mx-auto" style="max-width: 820px;">
             <span class="badge rounded-pill px-3 py-2 mb-3 fw-semibold" style="background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.25); font-size: 13px;">
-                <i class="fas fa-globe-asia me-2"></i>Discover South Asia's Hidden Gem
+                <i class="fas fa-globe-asia me-2"></i>{{ $bdContent['hero_badge'] ?? "Discover South Asia's Hidden Gem" }}
             </span>
             <h1 class="display-4 fw-bold text-white mb-3">
                 Welcome to <span style="color: #ffd166;">Bangladesh</span>
             </h1>
             <p class="lead text-white-50 mb-4">
-                A riverine nation of extraordinary beauty — where ancient civilizations, six seasons of nature, 64 vibrant districts, and the warmth of 170 million people come together to create one of Asia's most authentic travel destinations.
+                {{ $bdContent['hero_lead'] ?? ('A riverine nation of extraordinary beauty — where ancient civilizations, six seasons of nature, 64 vibrant districts, and the warmth of ' . ($siteSettings['bd_population'] ?? '170 Million+') . ' people come together to create one of Asia\'s most authentic travel destinations.') }}
             </p>
         </div>
 
         <div class="row g-3 mt-3 justify-content-center">
-            <div class="col-6 col-md-3">
-                <div class="bd-stat-pill text-center h-100">
-                    <div class="fs-2 fw-bold text-white">120 km+</div>
-                    <div class="small text-white-50 fw-semibold">Longest Sea Beach</div>
+            @foreach($bdStats as $st)
+                <div class="col-6 col-md-3">
+                    <div class="bd-stat-pill text-center h-100">
+                        <div class="fs-2 fw-bold text-white">{{ $st['value'] ?? '' }}</div>
+                        <div class="small text-white-50 fw-semibold">{{ $st['label'] ?? '' }}</div>
+                    </div>
                 </div>
-            </div>
-            <div class="col-6 col-md-3">
-                <div class="bd-stat-pill text-center h-100">
-                    <div class="fs-2 fw-bold text-white">6</div>
-                    <div class="small text-white-50 fw-semibold">Unique Seasons</div>
-                </div>
-            </div>
-            <div class="col-6 col-md-3">
-                <div class="bd-stat-pill text-center h-100">
-                    <div class="fs-2 fw-bold text-white">700+</div>
-                    <div class="small text-white-50 fw-semibold">Rivers</div>
-                </div>
-            </div>
-            <div class="col-6 col-md-3">
-                <div class="bd-stat-pill text-center h-100">
-                    <div class="fs-2 fw-bold text-white">2</div>
-                    <div class="small text-white-50 fw-semibold">UNESCO Heritage Sites</div>
-                </div>
-            </div>
+            @endforeach
         </div>
     </div>
 </section>
@@ -131,13 +153,13 @@
     <div class="container">
         <div class="row g-5 align-items-center">
             <div class="col-lg-6">
-                <span class="sub-title text-success fw-bold">ABOUT BANGLADESH</span>
-                <h2 class="display-6 fw-bold mb-3">The <span style="color: #006a4e;">Land of Rivers</span> &amp; Timeless Beauty</h2>
+                <span class="sub-title text-success fw-bold">{{ $bdCms?->subtitle ?? 'ABOUT BANGLADESH' }}</span>
+                <h2 class="display-6 fw-bold mb-3">{{ $bdCms?->title ?? 'The Land of Rivers & Timeless Beauty' }}</h2>
                 <p class="text-muted mb-3" style="line-height: 1.8;">
-                    Bangladesh is a land of timeless beauty, rich heritage, and remarkable diversity. Situated in the heart of South Asia, this riverine country is woven together by hundreds of rivers, fertile plains, lush greenery, and a vibrant cultural identity that stretches back thousands of years.
+                    {{ $bdContent['intro_p1'] ?? 'Bangladesh is a land of timeless beauty, rich heritage, and remarkable diversity. Situated in the heart of South Asia, this riverine country is woven together by hundreds of rivers, fertile plains, lush greenery, and a vibrant cultural identity that stretches back thousands of years.' }}
                 </p>
                 <p class="text-muted mb-4" style="line-height: 1.8;">
-                    Often called the <strong>"Land of Rivers,"</strong> Bangladesh offers an authentic and immersive travel experience that combines nature, history, culture, and human warmth in a way few destinations can match. Despite its compact geographical size, every corner of the country tells a unique story — where ancient traditions coexist harmoniously with modern aspirations.
+                    {{ $bdContent['intro_p2'] ?? 'Often called the "Land of Rivers," Bangladesh offers an authentic and immersive travel experience that combines nature, history, culture, and human warmth in a way few destinations can match.' }}
                 </p>
                 <div class="d-flex flex-wrap gap-3">
                     <a href="#divisions-explorer" class="theme-btn">
@@ -280,54 +302,20 @@
         </div>
 
         <div class="row g-4">
-            <div class="col-md-6">
-                <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-light">
-                    <div class="d-flex gap-3 align-items-start">
-                        <div class="bd-icon-circle"><i class="fas fa-university"></i></div>
-                        <div>
-                            <span class="badge bg-success mb-2">UNESCO World Heritage</span>
-                            <h3 class="h5 fw-bold mb-1">Somapura Mahavihara — Paharpur</h3>
-                            <p class="text-muted small mb-0">One of the largest Buddhist monasteries south of the Himalayas, dating to the 8th century CE. Renowned for intricate terracotta artwork and architectural brilliance.</p>
+            @foreach($bdArch as $arch)
+                <div class="col-md-6">
+                    <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-light">
+                        <div class="d-flex gap-3 align-items-start">
+                            <div class="bd-icon-circle"><i class="{{ $arch['icon'] ?? 'fas fa-landmark' }}"></i></div>
+                            <div>
+                                <span class="badge bg-success mb-2">{{ $arch['badge'] ?? 'Heritage' }}</span>
+                                <h3 class="h5 fw-bold mb-1">{{ $arch['title'] ?? '' }}</h3>
+                                <p class="text-muted small mb-0">{{ $arch['desc'] ?? '' }}</p>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
-            <div class="col-md-6">
-                <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-light">
-                    <div class="d-flex gap-3 align-items-start">
-                        <div class="bd-icon-circle"><i class="fas fa-gopuram"></i></div>
-                        <div>
-                            <span class="badge bg-warning text-dark mb-2">3rd Century BCE</span>
-                            <h3 class="h5 fw-bold mb-1">Mahasthangarh — Bogura</h3>
-                            <p class="text-muted small mb-0">One of the oldest known urban archaeological sites in South Asia, bearing witness to ancient Pundranagar and centuries of empires.</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-6">
-                <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-light">
-                    <div class="d-flex gap-3 align-items-start">
-                        <div class="bd-icon-circle"><i class="fas fa-mosque"></i></div>
-                        <div>
-                            <span class="badge bg-success mb-2">UNESCO World Heritage</span>
-                            <h3 class="h5 fw-bold mb-1">Sixty Dome Mosque — Bagerhat</h3>
-                            <p class="text-muted small mb-0">A breathtaking 15th-century masterpiece of Islamic brick and terracotta architecture reflecting the golden era of the Bengal Sultanate.</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-6">
-                <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-light">
-                    <div class="d-flex gap-3 align-items-start">
-                        <div class="bd-icon-circle"><i class="fas fa-fort-awesome"></i></div>
-                        <div>
-                            <span class="badge bg-danger mb-2">Mughal Era — 17th Century</span>
-                            <h3 class="h5 fw-bold mb-1">Lalbagh Fort — Old Dhaka</h3>
-                            <p class="text-muted small mb-0">A magnificent 17th-century Mughal fortress complex begun in 1678, featuring serene Persian-inspired gardens, a mosque, and the tomb of Bibi Pari.</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            @endforeach
         </div>
     </div>
 </section>
@@ -342,34 +330,15 @@
         </div>
 
         <div class="row g-4">
-            <div class="col-sm-6 col-lg-3">
-                <div class="bd-culture-item text-center">
-                    <div class="fs-2 text-warning mb-3"><i class="fas fa-gift"></i></div>
-                    <h3 class="h5 fw-bold text-white mb-2">Pohela Boishakh</h3>
-                    <p class="small text-white-50 mb-0">Celebrated with vibrant processions, traditional music, and festive fairs across the nation every April 14th.</p>
+            @foreach($bdFestivals as $fest)
+                <div class="col-sm-6 col-lg-3">
+                    <div class="bd-culture-item text-center">
+                        <div class="fs-2 text-warning mb-3"><i class="{{ $fest['icon'] ?? 'fas fa-star' }}"></i></div>
+                        <h3 class="h5 fw-bold text-white mb-2">{{ $fest['title'] ?? '' }}</h3>
+                        <p class="small text-white-50 mb-0">{{ $fest['desc'] ?? '' }}</p>
+                    </div>
                 </div>
-            </div>
-            <div class="col-sm-6 col-lg-3">
-                <div class="bd-culture-item text-center">
-                    <div class="fs-2 text-warning mb-3"><i class="fas fa-music"></i></div>
-                    <h3 class="h5 fw-bold text-white mb-2">Baul &amp; Folk Music</h3>
-                    <p class="small text-white-50 mb-0">Rooted in mystical Sufi and Bengali spiritual traditions, performed by wandering minstrels with ektara and dotara.</p>
-                </div>
-            </div>
-            <div class="col-sm-6 col-lg-3">
-                <div class="bd-culture-item text-center">
-                    <div class="fs-2 text-warning mb-3"><i class="fas fa-th"></i></div>
-                    <h3 class="h5 fw-bold text-white mb-2">Jamdani Weaving</h3>
-                    <p class="small text-white-50 mb-0">A UNESCO-recognized intangible cultural heritage — handloom muslin art among the finest textiles ever crafted.</p>
-                </div>
-            </div>
-            <div class="col-sm-6 col-lg-3">
-                <div class="bd-culture-item text-center">
-                    <div class="fs-2 text-warning mb-3"><i class="fas fa-palette"></i></div>
-                    <h3 class="h5 fw-bold text-white mb-2">Nakshi Kantha</h3>
-                    <p class="small text-white-50 mb-0">Intricately hand-stitched embroidered quilts rich with rural folk motifs, poetry, and generational storytelling.</p>
-                </div>
-            </div>
+            @endforeach
         </div>
     </div>
 </section>
@@ -384,34 +353,23 @@
         </div>
 
         <div class="row g-4">
-            @php
-                $landscapes = [
-                    ['tag' => 'World Record', 'title' => "Cox's Bazar", 'icon' => 'fas fa-umbrella-beach', 'img' => 'assets/images/hero-coxs-bazar.jpg', 'slug' => 'coxs-bazar', 'desc' => "The world's longest unbroken natural sandy sea beach, stretching over 120 kilometers along the Bay of Bengal."],
-                    ['tag' => 'UNESCO Site', 'title' => 'The Sundarbans', 'icon' => 'fas fa-tree', 'img' => 'assets/images/sundorbon.webp', 'slug' => 'the-sundarbans', 'desc' => 'The largest mangrove forest on Earth, home to the Royal Bengal Tiger, spotted deer, and extraordinary birdlife.'],
-                    ['tag' => 'Hill Tracts', 'title' => 'Bandarban', 'icon' => 'fas fa-mountain', 'img' => 'assets/images/hero-bandarban.webp', 'slug' => 'bandarban-hill-district', 'desc' => 'A dramatic landscape of cloud-kissed rolling hills, cascading waterfalls, and indigenous tribal cultures.'],
-                    ['tag' => 'Tea Country', 'title' => 'Srimangal', 'icon' => 'fas fa-leaf', 'img' => 'assets/images/tea-garden.webp', 'slug' => 'srimangal-tea-garden', 'desc' => 'Vast rolling tea gardens and lush rainforest wetlands. The "Tea Capital" is a paradise for nature lovers.'],
-                    ['tag' => 'River Life', 'title' => 'Padma River', 'icon' => 'fas fa-water', 'img' => 'assets/images/kaptai-lake.webp', 'slug' => 'kaptai-lake-rangamati', 'desc' => 'Mighty river deltas and serene waterways showcasing vibrant fishing culture, wooden boats, and sunsets.'],
-                    ['tag' => 'Village Life', 'title' => 'Rural Bangladesh', 'icon' => 'fas fa-seedling', 'img' => 'assets/images/divisions/mymensingh.webp', 'slug' => null, 'desc' => 'Experience the authentic charm of traditional village life with emerald paddy fields, artisans, and warm hospitality.'],
-                ];
-            @endphp
-
-            @foreach($landscapes as $item)
+            @foreach($bdLandscapes as $item)
                 <div class="col-md-6 col-lg-4">
                     <div class="card border-0 shadow-sm rounded-4 overflow-hidden h-100">
                         <div class="position-relative" style="height: 200px;">
-                            <img src="{{ asset($item['img']) }}" alt="{{ $item['title'] }}" loading="lazy" decoding="async" class="w-100 h-100 object-fit-cover">
+                            <img src="{{ asset($item['img'] ?? 'assets/images/sundorbon.webp') }}" alt="{{ $item['title'] ?? '' }}" loading="lazy" decoding="async" class="w-100 h-100 object-fit-cover">
                             <span class="position-absolute top-0 start-0 m-3 badge bg-success rounded-pill px-3 py-1">
-                                <i class="{{ $item['icon'] }} me-1"></i> {{ $item['tag'] }}
+                                <i class="{{ $item['icon'] ?? 'fas fa-leaf' }} me-1"></i> {{ $item['tag'] ?? '' }}
                             </span>
                         </div>
                         <div class="card-body p-4 d-flex flex-column justify-content-between">
                             <div>
-                                <h3 class="h5 fw-bold mb-2">{{ $item['title'] }}</h3>
-                                <p class="text-muted small mb-3">{{ $item['desc'] }}</p>
+                                <h3 class="h5 fw-bold mb-2">{{ $item['title'] ?? '' }}</h3>
+                                <p class="text-muted small mb-3">{{ $item['desc'] ?? '' }}</p>
                             </div>
-                            @if($item['slug'] && isset($destinations[$item['slug']]))
+                            @if(!empty($item['slug']) && isset($destinations[$item['slug']]))
                                 <a href="{{ route('destinations.show', $item['slug']) }}" class="text-success fw-bold small text-decoration-none">
-                                    Explore {{ $item['title'] }} <i class="fas fa-arrow-right ms-1"></i>
+                                    Explore {{ $item['title'] ?? '' }} <i class="fas fa-arrow-right ms-1"></i>
                                 </a>
                             @else
                                 <a href="{{ route('tours.index') }}" class="text-success fw-bold small text-decoration-none">
@@ -435,25 +393,14 @@
             <p class="text-muted mb-0">Unlike most of the world's four seasons, Bangladesh celebrates six distinct seasonal moods throughout the year.</p>
         </div>
 
-        @php
-            $seasons = [
-                ['name' => 'Summer', 'period' => 'April – June', 'icon' => 'fas fa-sun', 'bg' => '#fff7ed', 'color' => '#ea580c', 'desc' => 'Warm sunshine with tropical flavors of sweet mango, lychee, and jackfruit.'],
-                ['name' => 'Monsoon', 'period' => 'June – August', 'icon' => 'fas fa-cloud-showers-heavy', 'bg' => '#ecfeff', 'color' => '#0891b2', 'desc' => 'Refreshing rains transform rivers, haors, and tea gardens into a lush emerald paradise.'],
-                ['name' => 'Autumn', 'period' => 'Sep – Oct', 'icon' => 'fas fa-cloud-sun', 'bg' => '#eff6ff', 'color' => '#2563eb', 'desc' => 'Crystal-clear blue skies and riverbanks blanketed in white Kash flowers.'],
-                ['name' => 'Late Autumn', 'period' => 'Oct – Nov', 'icon' => 'fas fa-wheat-awn', 'bg' => '#fefce8', 'color' => '#ca8a04', 'desc' => 'Golden paddy fields, Nabanna harvest rituals, and pleasant cool breezes.'],
-                ['name' => 'Winter', 'period' => 'Dec – Jan', 'icon' => 'fas fa-snowflake', 'bg' => '#f0fdf4', 'color' => '#16a34a', 'desc' => 'Peak travel season with misty mornings, migratory birds, and warm Pitha festivals.'],
-                ['name' => 'Spring', 'period' => 'Feb – Mar', 'icon' => 'fas fa-spa', 'bg' => '#fdf2f8', 'color' => '#db2777', 'desc' => 'Nature awakens with blooming Shimul & Palash blossoms and Pohela Falgun festivities.'],
-            ];
-        @endphp
-
         <div class="row g-3">
-            @foreach($seasons as $s)
+            @foreach($bdSeasons as $s)
                 <div class="col-6 col-md-4 col-lg-2">
-                    <div class="bd-season-card shadow-sm text-center" style="background: {{ $s['bg'] }};">
-                        <div class="fs-2 mb-2" style="color: {{ $s['color'] }};"><i class="{{ $s['icon'] }}"></i></div>
-                        <h3 class="h6 fw-bold mb-1">{{ $s['name'] }}</h3>
-                        <span class="d-block small fw-semibold mb-2" style="color: {{ $s['color'] }};">{{ $s['period'] }}</span>
-                        <p class="text-muted small mb-0">{{ $s['desc'] }}</p>
+                    <div class="bd-season-card shadow-sm text-center" style="background: {{ $s['bg'] ?? '#f8fafc' }};">
+                        <div class="fs-2 mb-2" style="color: {{ $s['color'] ?? '#16a34a' }};"><i class="{{ $s['icon'] ?? 'fas fa-sun' }}"></i></div>
+                        <h3 class="h6 fw-bold mb-1">{{ $s['name'] ?? '' }}</h3>
+                        <span class="d-block small fw-semibold mb-2" style="color: {{ $s['color'] ?? '#16a34a' }};">{{ $s['period'] ?? '' }}</span>
+                        <p class="text-muted small mb-0">{{ $s['desc'] ?? '' }}</p>
                     </div>
                 </div>
             @endforeach
@@ -464,7 +411,7 @@
 <!-- Bottom CTA -->
 <section class="py-5 text-white text-center" style="background: linear-gradient(135deg, #0e1b27 0%, #004d38 100%);">
     <div class="container py-3">
-        <h2 class="display-6 fw-bold text-white mb-2">Explore with <span style="color: #ffd166;">Bongo Tanbo Travels</span></h2>
+        <h2 class="display-6 fw-bold text-white mb-2">Explore with <span style="color: #ffd166;">{{ $siteSettings['company_name'] ?? 'Bongo Tanbo Travels' }}</span></h2>
         <p class="lead text-white-50 mx-auto mb-4" style="max-width: 640px;">
             Our expert local team crafts fully personalized journeys that reveal the true essence of Bangladesh.
         </p>

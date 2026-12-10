@@ -8,18 +8,16 @@
     ]);
 @endphp
 
-<div class="tour-box-items">
+<div class="tour-box-items position-relative">
     <div class="thumb position-relative overflow-hidden">
-        <a href="{{ route('tours.show', $tourParams) }}">
-            <img src="{{ asset($tour->featured_image ?? 'assets/images/package-1.webp') }}"
-                 alt="{{ $tour->title }}"
-                 loading="lazy"
-                 decoding="async"
-                 width="320"
-                 height="200"
-                 class="w-100 object-fit-cover"
-                 style="height: 200px; transition: transform 0.4s ease;">
-        </a>
+        <img src="{{ asset($tour->resolvedFeaturedImage()) }}"
+             alt="{{ $tour->title }}"
+             loading="lazy"
+             decoding="async"
+             width="320"
+             height="200"
+             class="w-100 object-fit-cover"
+             style="height: 200px; transition: transform 0.4s ease;">
         @if($tour->badge_text)
             <span class="position-absolute top-0 start-0 m-2 px-2 py-1 text-white fw-bold rounded-pill" style="background-color: var(--theme-color, #d34038); font-size: 11px;">
                 {{ $tour->badge_text }}
@@ -33,7 +31,7 @@
     </div>
     <div class="content p-3">
         <h4 class="fs-6 mb-2">
-            <a href="{{ route('tours.show', $tourParams) }}" class="text-dark fw-bold text-decoration-none">
+            <a href="{{ route('tours.show', $tourParams) }}" class="text-dark fw-bold text-decoration-none stretched-link">
                 {{ $tour->title }}
             </a>
         </h4>
@@ -43,7 +41,7 @@
         </ul>
         <div class="mt-3 pt-1">
             <a href="{{ route('tours.show', $tourParams) }}#book-tour"
-               class="theme-btn tour-card-book-btn w-100 justify-content-center">
+               class="theme-btn tour-card-book-btn w-100 justify-content-center position-relative z-2">
                 <i class="far fa-calendar-check" aria-hidden="true"></i>
                 <span>Book This Tour</span>
             </a>

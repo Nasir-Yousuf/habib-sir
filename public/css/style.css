@@ -68,7 +68,7 @@ body {
   line-height: 1.7;
   color: var(--body-color);
   background-color: var(--body-bg);
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -2333,6 +2333,109 @@ ul {
     padding: 8px 10px;
     font-size: 12px;
     gap: 6px;
+  }
+}
+
+/* Tour Overview Page (Hero Photo, Quick Specs, Map Window, Compact Sticky Inquiry) */
+.tour-hero-photo-wrap {
+  position: relative;
+  height: 430px;
+  overflow: hidden;
+  background-color: #0e1b27;
+}
+
+.tour-hero-photo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.55s ease;
+}
+
+.tour-hero-photo-wrap:hover .tour-hero-photo-img {
+  transform: scale(1.03);
+}
+
+.tour-hero-photo-overlay {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 28px 24px 18px;
+  background: linear-gradient(180deg, rgba(14, 27, 39, 0) 0%, rgba(14, 27, 39, 0.82) 100%);
+}
+
+.tour-quick-specs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.tour-quick-spec-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background-color: #f8faf9;
+  border: 1px solid #edf2ef;
+}
+
+.tour-quick-spec-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background-color: rgba(0, 106, 78, 0.1);
+  color: #006a4e;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.tour-sticky-sidebar {
+  position: sticky;
+  top: 90px;
+  z-index: 10;
+}
+
+.tour-booking-header {
+  background: linear-gradient(135deg, #004d38 0%, #0e1b27 100%);
+  color: #ffffff;
+}
+
+.tour-inquiry-card .form-label {
+  font-size: 0.78rem;
+  margin-bottom: 0.25rem;
+}
+
+.tour-inquiry-card .form-control,
+.tour-inquiry-card .form-select {
+  font-size: 0.875rem;
+  padding-top: 0.45rem;
+  padding-bottom: 0.45rem;
+}
+
+.tour-map-frame-wrap {
+  height: 350px;
+  background-color: #eef2f5;
+}
+
+@media (max-width: 991.98px) {
+  .tour-sticky-sidebar {
+    position: static;
+  }
+  .tour-hero-photo-wrap {
+    height: 320px;
+  }
+  .tour-quick-specs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 575.98px) {
+  .tour-hero-photo-wrap {
+    height: 240px;
+  }
+  .tour-map-frame-wrap {
+    height: 270px;
   }
 }
 

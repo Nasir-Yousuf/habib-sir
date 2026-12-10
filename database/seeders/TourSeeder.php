@@ -606,9 +606,35 @@ class TourSeeder extends Seeder
             ],
         ];
 
+        $locationMap = [
+            'japan-standard-tour-itinerary' => 'Tokyo, Mount Fuji, Kyoto, Fukuoka, Japan',
+            '5-days-singapore-standard-tour-package' => 'Singapore',
+            'bangladesh-cultural-discovery-tour' => 'Srimangal, Sylhet, Bangladesh',
+            'bangladesh-shaktipeeth-pilgrimage-tour' => 'Dhakeshwari Temple, Dhaka, Sitakunda, Sylhet, Bangladesh',
+            '7-days-bangladesh-standard-tour' => 'The Sundarbans, Bagerhat, Bangladesh',
+            '10-days-bangladesh-standard-tour' => "Srimangal, Rangamati, Cox's Bazar, Bangladesh",
+            '10-days-bangladesh-discovery-tour' => "The Sundarbans, Saint Martin's Island, Bangladesh",
+            '12-days-village-culture-archaeology-heritage-tour' => 'Sonargaon, Srimangal, Paharpur, Bagerhat, Bangladesh',
+            '7-days-bengali-village-homestay-cultural-exchange-tour' => 'Tangail, Manikganj, Bangladesh',
+            '10-days-cultural-festival-tour-of-bangladesh' => 'Old Dhaka, Sonargaon, Srimangal, Kushtia, Bangladesh',
+            'bangladesh-village-tour-itinerary-for-3-nights-and-4-days' => 'Tangail, Sonargaon, Dhaka, Bangladesh',
+            '4-days-3-nights-village-and-heritage-tour-bangladesh' => 'Tangail, Sonargaon, Bangladesh',
+            '10-days-archaeological-tour-of-bangladesh' => 'Paharpur Buddhist Monastery, Naogaon, Bogura, Bagerhat, Bangladesh',
+            '7-days-bangladesh-highlights-tour' => 'Old Dhaka, The Sundarbans, Bagerhat, Srimangal, Bangladesh',
+            'bangladesh-village-tour-itinerary' => 'Manikganj, Dhaka Division, Bangladesh',
+            'bandarban-cloud-peaks-nafakhum-waterfall-trek' => 'Bandarban, Boga Lake, Nafakhum Waterfall, Bangladesh',
+            '4-days-kaptai-lake-rangamati-family-retreat' => 'Kaptai Lake, Rangamati, Bangladesh',
+            '6-days-thailand-bangkok-phuket-holiday' => 'Bangkok, Phuket, Thailand',
+            'saint-martins-coral-island-marine-drive-photography-tour' => "Saint Martin's Island, Cox's Bazar, Bangladesh",
+            'tanguar-haor-baikka-beel-bird-watching-expedition' => 'Tanguar Haor, Sunamganj, Srimangal, Bangladesh',
+            'kuakata-sun-coast-southern-river-documentary-trail' => 'Kuakata Sea Beach, Barisal, Bangladesh',
+            'bagerhat-sixty-dome-mosque-sundarbans-heritage-escape' => 'Sixty Dome Mosque, Bagerhat, Khulna, Bangladesh',
+        ];
+
         foreach ($toursData as $data) {
             $itineraries = $data['itinerary'] ?? [];
             unset($data['itinerary']);
+            $data['map_location'] = $data['map_location'] ?? ($locationMap[$data['slug']] ?? null);
 
             $tour = Tour::updateOrCreate(
                 ['slug' => $data['slug']],

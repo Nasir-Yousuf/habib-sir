@@ -1394,4 +1394,62 @@ class PublicAndAdminTest extends TestCase
         $this->assertLessThan($tailorPos, $familyPos);
         $this->assertLessThan($inboundPos, $tailorPos);
     }
+
+    public function test_tour_overview_shows_hero_photo_dynamic_location_map_and_sticky_inquiry(): void
+    {
+        $tour = Tour::where('slug', 'bangladesh-cultural-discovery-tour')->firstOrFail();
+
+        $response = $this->get('/tours/' . $tour->slug);
+        $response->assertStatus(200)
+            ->assertSee('tour-hero-photo-img', false)
+            ->assertSee($tour->resolvedFeaturedImage(), false)
+            ->assertSee('id="tour-location-map"', false)
+            ->assertSee($tour->resolvedMapLocation())
+            ->assertSee('https://maps.google.com/maps?q=', false)
+            ->assertSee('tour-sticky-sidebar', false)
+            ->assertSee('Quick Inquire on WhatsApp')
+            ->assertSee('Open in Google Maps');
+
+        // Tour cards make the full card clickable via stretched-link with Book button above it
+        $this->get('/tours')
+            ->assertStatus(200)
+            ->assertSee('stretched-link', false)
+            ->assertSee('tour-card-book-btn', false);
+
+        // Admin can update map_location & map_embed_url (including iframe snippet extraction) dynamically
+        $admin = User::where('role', 'admin')->firstOrFail();
+        $this->actingAs($admin)->put('/admin/tours/' . $tour->id, [
+            'title' => $tour->title,
+            'slug' => $tour->slug,
+            'category_id' => $tour->category_id,
+            'destination_id' => $tour->destination_id,
+            'map_location' => 'Old Dhaka, Sonargaon, Srimangal, Paharpur, Bangladesh',
+            'map_embed_url' => 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1000!2d90.4!3d23.8',
+            'duration_days' => $tour->duration_days,
+            'duration_nights' => $tour->duration_nights,
+            'places_count' => $tour->places_count,
+            'starting_price' => $tour->starting_price,
+            'currency' => $tour->currency,
+            'difficulty' => $tour->difficulty,
+            'featured_image' => $tour->featured_image,
+            'overview' => $tour->overview,
+            'is_active' => 1,
+            'is_featured' => $tour->is_featured ? 1 : 0,
+        ])->assertRedirect('/admin/tours');
+
+        $this->get('/tours/' . $tour->slug)
+            ->assertStatus(200)
+            ->assertSee('Old Dhaka, Sonargaon, Srimangal, Paharpur, Bangladesh')
+            ->assertSee('https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1000!2d90.4!3d23.8', false);
+
+        // Unsafe non-map URLs are rejected by validation
+        $this->actingAs($admin)->put('/admin/tours/' . $tour->id, [
+            'title' => $tour->title,
+            'slug' => $tour->slug,
+            'duration_days' => $tour->duration_days,
+            'places_count' => $tour->places_count,
+            'difficulty' => $tour->difficulty,
+            'map_embed_url' => 'https://evil.example.com/embed',
+        ])->assertSessionHasErrors('map_embed_url');
+    }
 }

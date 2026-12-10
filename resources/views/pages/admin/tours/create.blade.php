@@ -83,13 +83,39 @@
 
             <div class="col-md-6">
                 <label class="form-label fs-7 fw-bold text-muted">Featured Image File</label>
-                <input type="file" name="featured_image_file" class="form-control rounded-3" accept="image/*">
+                <input type="file" name="featured_image_file" id="featuredImageFileInput" class="form-control rounded-3" accept="image/*">
                 <small class="text-muted fs-8">Or leave blank to use reference path below.</small>
             </div>
 
-            <div class="col-12">
+            <div class="col-md-8">
                 <label class="form-label fs-7 fw-bold text-muted">Existing Asset Image Path (Optional)</label>
-                <input type="text" name="featured_image" class="form-control rounded-3" placeholder="assets/images/package-1.webp" value="{{ old('featured_image', 'assets/images/package-1.webp') }}">
+                <input type="text" name="featured_image" id="featuredImagePathInput" class="form-control rounded-3" placeholder="assets/images/package-1.webp" value="{{ old('featured_image', 'assets/images/package-1.webp') }}">
+                <small class="text-muted fs-8">Main hero photo shown on tour cards and at the top of the tour overview page.</small>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label fs-7 fw-bold text-muted">Featured Photo Preview</label>
+                <div class="border rounded-3 p-2 bg-light d-flex align-items-center gap-3">
+                    <img src="{{ asset(old('featured_image', 'assets/images/package-1.webp')) }}"
+                         id="featuredImagePreview"
+                         alt="Featured Tour Preview"
+                         class="rounded-2 object-fit-cover flex-shrink-0"
+                         style="width: 110px; height: 68px;">
+                    <span class="fs-8 text-muted">Live preview of the main tour overview photo.</span>
+                </div>
+            </div>
+
+            <!-- Tour Map Location & Custom Embed -->
+            <div class="col-md-6">
+                <label class="form-label fs-7 fw-bold text-muted">Tour Map Location (Place / Route Query)</label>
+                <input type="text" name="map_location" class="form-control rounded-3" placeholder="e.g. Old Dhaka, Sonargaon, Srimangal, Bangladesh" value="{{ old('map_location') }}">
+                <small class="text-muted fs-8">Pinpoints the embedded map to this tour's exact location. Falls back to Destination Region if blank.</small>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label fs-7 fw-bold text-muted">Custom Google Maps Embed URL (Optional)</label>
+                <input type="text" name="map_embed_url" class="form-control rounded-3 map-embed-url-input" placeholder="https://www.google.com/maps/embed?pb=..." value="{{ old('map_embed_url') }}">
+                <small class="text-muted fs-8">Optional: paste a Google Maps embed URL (or iframe snippet; URL is auto-extracted) to override the automatic map.</small>
             </div>
 
             <div class="col-12">
@@ -182,6 +208,32 @@
 @section('extra_js')
 <script>
 document.addEventListener("DOMContentLoaded", function () {
+    const fileInput = document.getElementById("featuredImageFileInput");
+    const pathInput = document.getElementById("featuredImagePathInput");
+    const previewImg = document.getElementById("featuredImagePreview");
+    if (fileInput && previewImg) {
+        fileInput.addEventListener("change", function () {
+            if (this.files && this.files[0]) {
+                previewImg.src = URL.createObjectURL(this.files[0]);
+            }
+        });
+    }
+    if (pathInput && previewImg) {
+        pathInput.addEventListener("input", function () {
+            const val = this.value.trim();
+            if (!val) return;
+            previewImg.src = val.startsWith("http") ? val : ("{{ asset('') }}" + val.replace(/^\/+/, ""));
+        });
+    }
+    document.querySelectorAll(".map-embed-url-input").forEach(input => {
+        input.addEventListener("input", function () {
+            const match = this.value.match(/src=["']([^"']+)["']/i);
+            if (match && match[1]) {
+                this.value = match[1].trim();
+            }
+        });
+    });
+
     const container = document.getElementById("itineraryContainer");
     const addBtn = document.getElementById("addItineraryBtn");
     function reindexItineraries() {

@@ -15,7 +15,7 @@ class DivisionSeeder extends Seeder
                 'name' => 'Dhaka',
                 'tagline' => 'Capital Heartland, Mughal Heritage & Jamdani Craft',
                 'icon' => 'fas fa-landmark',
-                'image' => 'assets/images/divisions/dhaka.webp',
+                'image' => 'assets/images/divisions/dhaka.jpg',
                 'description' => 'The vibrant capital division blending 17th-century Mughal forts, Pink Palace grandeur, ancient Sonargaon merchant streets, and the riverine pulse of the Buriganga and Padma.',
                 'districts' => ['Dhaka', 'Narayanganj', 'Gazipur', 'Tangail', 'Narsingdi', 'Munshiganj', 'Manikganj', 'Faridpur', 'Kishoreganj', 'Madaripur', 'Gopalganj', 'Rajbari', 'Shariatpur'],
                 'highlights' => [
@@ -32,7 +32,7 @@ class DivisionSeeder extends Seeder
                 'name' => 'Chattogram',
                 'tagline' => 'Longest Sea Beach, Cloud-Kissed Hill Tracts & Coral Island',
                 'icon' => 'fas fa-umbrella-beach',
-                'image' => 'assets/images/divisions/chattogram.webp',
+                'image' => 'assets/images/divisions/chattogram.jpg',
                 'description' => 'Stretching from the world’s longest natural sea beach at Cox’s Bazar and Saint Martin’s Coral Island to the emerald hill tracts of Bandarban, Rangamati, and Kaptai Lake.',
                 'districts' => ['Chattogram', "Cox's Bazar", 'Bandarban', 'Rangamati', 'Khagrachari', 'Cumilla', 'Brahmanbaria', 'Chandpur', 'Feni', 'Lakshmipur', 'Noakhali'],
                 'highlights' => [
@@ -51,7 +51,7 @@ class DivisionSeeder extends Seeder
                 'name' => 'Khulna',
                 'tagline' => 'UNESCO Sundarbans Mangroves & 15th-Century Mosque City',
                 'icon' => 'fas fa-tree',
-                'image' => 'assets/images/divisions/khulna.webp',
+                'image' => 'assets/images/divisions/khulna.jpg',
                 'description' => 'Home to Bangladesh’s two iconic UNESCO World Heritage marvels — the vast Sundarbans mangrove forest of the Royal Bengal Tiger and the 15th-century Sixty Dome Mosque of Bagerhat.',
                 'districts' => ['Khulna', 'Bagerhat', 'Satkhira', 'Jashore', 'Kushtia', 'Jhenaidah', 'Magura', 'Narail', 'Chuadanga', 'Meherpur'],
                 'highlights' => [
@@ -68,7 +68,7 @@ class DivisionSeeder extends Seeder
                 'name' => 'Sylhet',
                 'tagline' => 'Emerald Tea Gardens, Rainforests & Haor Wetlands',
                 'icon' => 'fas fa-leaf',
-                'image' => 'assets/images/divisions/sylhet.webp',
+                'image' => 'assets/images/divisions/sylhet.jpg',
                 'description' => 'Bangladesh’s lush northeastern valley of rolling terraced tea gardens, crystal-blue Lalakhal waters, Lawachara National Park wildlife, and Baikka Beel bird sanctuaries.',
                 'districts' => ['Sylhet', 'Moulvibazar (Srimangal)', 'Habiganj', 'Sunamganj'],
                 'highlights' => [
@@ -85,7 +85,7 @@ class DivisionSeeder extends Seeder
                 'name' => 'Rajshahi',
                 'tagline' => 'Ancient Buddhist Monasteries, Silk City & Terracotta Temples',
                 'icon' => 'fas fa-university',
-                'image' => 'assets/images/divisions/rajshahi.webp',
+                'image' => 'assets/images/divisions/rajshahi.jpg',
                 'description' => 'The archaeological cradle of Bengal, housing the UNESCO 8th-century Somapura Mahavihara at Paharpur, 3rd-century BCE Mahasthangarh, and ornate Puthia palace temples.',
                 'districts' => ['Rajshahi', 'Bogura', 'Naogaon', 'Natore', 'Pabna', 'Sirajganj', 'Chapainawabganj', 'Joypurhat'],
                 'highlights' => [
@@ -102,7 +102,7 @@ class DivisionSeeder extends Seeder
                 'name' => 'Barisal',
                 'tagline' => 'Floating Guava Markets, Backwaters & Kuakata Dual Sun-Beach',
                 'icon' => 'fas fa-water',
-                'image' => 'assets/images/divisions/barisal.webp',
+                'image' => 'assets/images/divisions/barisal.jpg',
                 'description' => 'Known as the "Venice of Bengal," Barisal enchants travelers with canal-woven floating guava markets, historic paddle-steamer river routes, and Kuakata’s sunrise-and-sunset coastline.',
                 'districts' => ['Barishal', 'Patuakhali (Kuakata)', 'Bhola', 'Pirojpur', 'Jhalokathi', 'Barguna'],
                 'highlights' => [
@@ -119,7 +119,7 @@ class DivisionSeeder extends Seeder
                 'name' => 'Rangpur',
                 'tagline' => 'Kantanagar Terracotta Temple & Northern Rural Heritage',
                 'icon' => 'fas fa-gopuram',
-                'image' => 'assets/images/divisions/rangpur.webp',
+                'image' => 'assets/images/divisions/rangpur.jpg',
                 'description' => 'Northern Bangladesh’s cultural heartland featuring the breathtaking 18th-century Kantanagar terracotta temple in Dinajpur, Tajhat Palace, and plain-land tea gardens of Panchagarh.',
                 'districts' => ['Rangpur', 'Dinajpur', 'Panchagarh', 'Thakurgaon', 'Nilphamari', 'Kurigram', 'Gaibandha', 'Lalmonirhat'],
                 'highlights' => [
@@ -136,7 +136,7 @@ class DivisionSeeder extends Seeder
                 'name' => 'Mymensingh',
                 'tagline' => 'Brahmaputra Riverbanks, Garo Hills & Folk Traditions',
                 'icon' => 'fas fa-seedling',
-                'image' => 'assets/images/divisions/mymensingh.webp',
+                'image' => 'assets/images/divisions/mymensingh.jpg',
                 'description' => 'Blessed by the Old Brahmaputra river, Shashi Lodge heritage architecture, Zainul Abedin Art Museum, and the scenic white-clay ceramic hills of Birisiri near the Garo foothills.',
                 'districts' => ['Mymensingh', 'Netrokona (Birisiri)', 'Jamalpur', 'Sherpur'],
                 'highlights' => [

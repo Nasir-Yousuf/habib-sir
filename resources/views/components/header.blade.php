@@ -160,9 +160,6 @@
                             <a href="{{ route('login') }}" class="login-btn d-none d-sm-inline-flex" title="User Sign In">
                                 <i class="far fa-user me-2"></i> Login
                             </a>
-                            <a href="{{ route('register') }}" class="register-btn d-none d-md-inline-flex align-items-center justify-content-center" title="Register Account">
-                                <i class="fas fa-user-plus me-2"></i> Register
-                            </a>
                         @endauth
 
                         <button class="search-toggle" id="searchOpenBtn" aria-label="Open search modal" title="Search tours">

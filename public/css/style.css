@@ -457,12 +457,14 @@ ul {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 16px;
 }
 
 .header-left {
   display: flex;
   align-items: center;
   gap: 15px;
+  flex-shrink: 0;
 }
 
 .header-logo img {
@@ -486,9 +488,15 @@ ul {
 
 /* Navigation Links */
 /* Main Desktop Navigation Menu Bar */
+.main-menu {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 .main-menu > nav > ul {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 20px;
   margin: 0;
   padding: 0;
@@ -513,6 +521,12 @@ ul {
 }
 
 @media (max-width: 1399px) {
+  .header-main {
+    gap: 10px;
+  }
+  .header-brand-title {
+    font-size: 17px;
+  }
   .main-menu > nav > ul {
     gap: 12px;
   }
@@ -521,6 +535,15 @@ ul {
   }
   .header-actions {
     gap: 8px;
+  }
+  .header-actions .book-btn,
+  .header-actions .login-btn {
+    padding: 7px 14px;
+    font-size: 13px;
+  }
+  .header-actions .btn-outline-danger {
+    padding: 6px 12px !important;
+    font-size: 12.5px !important;
   }
 }
 
@@ -733,6 +756,16 @@ ul {
   }
   .sidebar__toggle {
     display: block;
+  }
+}
+
+@media (max-width: 575px) {
+  .header-actions {
+    gap: 6px;
+  }
+  .header-actions .book-btn {
+    padding: 7px 12px;
+    font-size: 13px;
   }
 }
 

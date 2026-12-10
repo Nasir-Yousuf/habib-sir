@@ -6,7 +6,7 @@
 
 @section('content')
 <!-- Page Header Banner -->
-<div class="page-banner bg-dark text-white py-5 position-relative" style="background: linear-gradient(rgba(14,27,39,0.85), rgba(14,27,39,0.85)), url('{{ asset($siteSettings['my_bookings_banner'] ?? ($siteSettings['destinations_banner'] ?? 'assets/images/kaptai-lake.webp')) }}') center/cover;">
+<div class="page-banner bg-dark text-white py-5 position-relative" style="background: linear-gradient(rgba(14,27,39,0.85), rgba(14,27,39,0.85)), url('{{ asset($siteSettings['my_bookings_banner'] ?? ($siteSettings['destinations_banner'] ?? 'assets/images/package-2.jpg')) }}') center/cover;">
     <div class="container py-4 text-center">
         <span class="badge px-3 py-2 rounded-pill fs-7 fw-bold mb-2 text-white" style="background-color: var(--theme-color);">TRAVELER DASHBOARD</span>
         <h1 class="display-6 fw-bold text-white mb-2">My Bookings &amp; Trips</h1>

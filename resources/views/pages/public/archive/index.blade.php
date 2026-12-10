@@ -4,7 +4,7 @@
 @section('meta_description', 'Browse Bongo Tanbo Travels archived tour campaigns, cultural delegations, and past group expeditions.')
 
 @section('content')
-<div class="page-banner bg-dark text-white py-5 position-relative" style="background: linear-gradient(rgba(14,27,39,0.85), rgba(14,27,39,0.85)), url('{{ asset($siteSettings['archive_banner'] ?? 'assets/images/sundorbon.webp') }}') center/cover;">
+<div class="page-banner bg-dark text-white py-5 position-relative" style="background: linear-gradient(rgba(14,27,39,0.85), rgba(14,27,39,0.85)), url('{{ asset($siteSettings['archive_banner'] ?? 'assets/images/archive/japan-to-bd-2026.webp') }}') center/cover;">
     <div class="container py-4 text-center">
         <span class="badge bg-success px-3 py-2 rounded-pill mb-2">Expeditions &amp; Campaigns</span>
         <h1 class="display-5 fw-bold text-white mb-2">Tour Archive</h1>

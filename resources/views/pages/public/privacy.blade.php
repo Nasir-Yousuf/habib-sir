@@ -8,7 +8,7 @@
     $privacyCms = $cmsSections['privacy_policy'] ?? null;
     $pContent = $privacyCms?->content ?? [];
 @endphp
-<div class="page-banner bg-dark text-white py-5 position-relative" style="background: linear-gradient(rgba(14,27,39,0.85), rgba(14,27,39,0.85)), url('{{ asset($siteSettings['about_banner'] ?? 'assets/images/sundorbon.webp') }}') center/cover;">
+<div class="page-banner bg-dark text-white py-5 position-relative" style="background: linear-gradient(rgba(14,27,39,0.85), rgba(14,27,39,0.85)), url('{{ asset($siteSettings['about_banner'] ?? 'assets/images/divisions/dhaka.webp') }}') center/cover;">
     <div class="container py-4 text-center">
         <h1 class="display-5 fw-bold text-white mb-2">Privacy &amp; Service Policy</h1>
         <p class="lead text-white-50 mb-0">{{ $privacyCms?->subtitle ?? 'Transparency, Trust & Data Protection' }}</p>

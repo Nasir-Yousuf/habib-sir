@@ -1,74 +1,56 @@
-# Bongo Tanbo Travels — Full-Stack Laravel 12 Web Platform
+<div align="center">
 
-A production-ready, 100% database-driven travel agency web application for **Bongo Tanbo Travels** ([bongotanbotravels.com](https://bongotanbotravels.com/)), the premier **Bangladesh–Japan joint venture** tour operator.
+# 🌏 Bongo Tanbo Travels
 
-Built using **Laravel 12**, **Blade SSR**, **Bootstrap 5.3.3**, **Vanilla JavaScript**, and connected to a remote **TiDB Cloud MySQL cluster**, with automated Docker deployment on **Render** and `.htaccess` support for Apache/cPanel shared hosting.
+**A Full-Stack Laravel 12 Travel Agency & Tour Booking Platform**
 
----
+[![Live Website](https://img.shields.io/badge/Live_Website-Visit_Now-2ea44f?style=for-the-badge&logo=google-chrome&logoColor=white)](https://bongo-tanbo-travels.onrender.com)
+[![Laravel 12](https://img.shields.io/badge/Laravel-12-FF2D20?style=for-the-badge&logo=laravel&logoColor=white)](https://laravel.com)
+[![PHP 8.2+](https://img.shields.io/badge/PHP-8.2%2B-777BB4?style=for-the-badge&logo=php&logoColor=white)](https://www.php.net)
+[![Bootstrap 5](https://img.shields.io/badge/Bootstrap-5.3.3-7952B3?style=for-the-badge&logo=bootstrap&logoColor=white)](https://getbootstrap.com)
+[![MySQL / TiDB](https://img.shields.io/badge/MySQL-TiDB_Cloud-4479A1?style=for-the-badge&logo=mysql&logoColor=white)](https://www.pingcap.com/tidb-cloud/)
 
-## 🌟 Live Demo & Credentials
+🌐 **Live Website:** [https://bongo-tanbo-travels.onrender.com](https://bongo-tanbo-travels.onrender.com)
 
-- **Live URL**: [https://bongo-tanbo-travels.onrender.com](https://bongo-tanbo-travels.onrender.com)
-- **Sign In Portal**: `/login`
-  - **Admin Email**: `admin@bongotanbo.com`
-  - **Admin Password**: `password`
-- **Customer Portal**: Register at `/register` and manage bookings at `/my-bookings`.
-
----
-
-## 🛠️ Complete Implementation, Bug Fixes & Optimization Plan
-
-Before final delivery, the entire codebase underwent a full audit and upgrade across six areas:
-
-### 1. Bug Fixes Implemented
-- **Hero Search Bar Fix ([`public/js/main.js`](public/js/main.js))**: Removed leftover prototype JavaScript that hijacked `#heroBookingForm` with `e.preventDefault()` and a fake `alert()`, enabling real `GET /tours?...` search filtering with preserved `departure_date` and `slot`.
-- **Traveler Dashboard Fix ([`resources/views/pages/public/my-bookings.blade.php`](resources/views/pages/public/my-bookings.blade.php))**: Fixed an unclosed `<!-- @endsection -->` HTML comment that hid the page footer/scripts, replaced the missing `banner1.webp` background with `kaptai-lake.webp`, and added an online **Cancel Inquiry** action for `pending` bookings.
-- **Customer Login Redirect Fix ([`app/Http/Controllers/Auth/LoginController.php`](app/Http/Controllers/Auth/LoginController.php))**: Fixed `showLoginForm()` so already-authenticated `customer` users redirect to `/` instead of `/admin/dashboard` (eliminating a `403 Forbidden` error).
-- **Nullable Booking Input Crash Fix ([`app/Http/Controllers/Public/BookingController.php`](app/Http/Controllers/Public/BookingController.php))**: Applied safe fallback defaults (`Flexible Schedule`, `1` adult, `0` children) when optional inputs are null/empty so `NOT NULL` database columns never fail.
-- **Tour Catalog Sorting UI ([`resources/views/pages/public/tours/index.blade.php`](resources/views/pages/public/tours/index.blade.php))**: Exposed the missing **Sort By** dropdown (`Latest`, `Price: Low to High`, `Price: High to Low`, `Duration: Longest`) wired to `Public\TourController@index`.
-- **Admin Routes & CRUD Stability ([`routes/web.php`](routes/web.php), [`Admin\TourController.php`](app/Http/Controllers/Admin/TourController.php), [`SiteCacheService.php`](app/Services/SiteCacheService.php))**:
-  - Excluded non-existent `admin.tours.show` route via `->except(['show'])`.
-  - Added automatic unique slug generation (`SiteCacheService::uniqueSlug()`) across Tours, Destinations, Categories, and Blogs to prevent duplicate-slug `500` SQL errors.
-  - Fixed tour updates so clearing `inclusions` / `exclusions` saves `[]` instead of retaining stale items, invalidated old-slug caches on rename, and cleaned up replaced/deleted upload files from `storage/app/public/`.
-  - Preserved `old()` values and escaped `<textarea>` content properly in Tour create/edit forms.
-  - Added CSV formula-injection neutralization (`=`, `+`, `-`, `@`) in booking CSV exports and fixed the `is_read` Reset button condition in Admin Messages.
-- **Flash Alerts & Layout Spacing ([`alert.blade.php`](resources/views/components/alert.blade.php), [`public.blade.php`](resources/views/layouts/public.blade.php))**: Added `info`/`warning` flash banner rendering (fixing logout notifications) and removed the permanent 16px blank top gap above the hero when no alerts exist.
-
-### 2. 100% Database-Driven CMS Architecture
-Every major public section and unused schema table is now powered by MySQL (`bongotanbo_db`) with centralized cache invalidation (`App\Services\SiteCacheService`):
-- **Dynamic Photo Gallery (`galleries` table)**: Seeded via `GallerySeeder`, rendered dynamically on `/gallery` with tag filter pills & lightbox preview, and managed in `/admin/galleries`.
-- **Tour Secondary Gallery (`tour_images` table)**: Seeded via `TourSeeder`, displayed as an interactive lightbox gallery on `/tours/{slug}`, and managed with multi-file upload/delete in `/admin/tours/{id}/edit`.
-- **Site & Office Settings (`site_settings` table)**: Seeded via `SiteSettingSeeder`, cached via `SiteSetting::allCached()`, shared across header, footer, WhatsApp pill, About, Contact, and Vouchers, and editable live in `/admin/settings`.
-- **Travel Blog CMS (`blogs` table)**: Added full Admin Blog CRUD (`/admin/blogs`) with image upload and publish toggle.
-- **Dynamic Navigation, Hero & Search Bar**: Navbar & mobile drawer Tour Categories (`$navCategories`), Hero Carousel featured slides (`$destinations`), and Hero Search Destination options (`$navDestinations`) pull directly from the database; "Popular in Bangladesh" collage cards route to filtered `/tours?...` views.
-
-### 3. Dead Code Removal & Speed Optimization
-- **Removed Bloat**: Deleted leftover static prototype (`index.html`, root `css/`, `js/`, `assets/`), reference `php-home-work (Sample)/`, unused `welcome.blade.php`, unused Tailwind/Vite boilerplate (`package.json`, `vite.config.js`, `resources/css/`, `resources/js/`, `public/build/`), orphaned upload files, and 12 unused images.
-- **WebP Image Compression**: Converted oversized PNGs (`sundorbon.png` 1.93 MB, `bg-pattern.png` 1.32 MB, `tea-garden.png` 1.30 MB, `kaptai-lake.png` 992 KB) to optimized `.webp` files — cutting homepage image payload by **~4.77 MB (>85%)**.
-- **Asset & Server Optimization**:
-  - Dropped redundant Bootstrap Icons CDN and unused `Open Sans` Google Font request.
-  - Added `filemtime()` cache-busting on `public/css/style.css` and `public/js/main.js`, plus `loading="lazy"`, `decoding="async"`, explicit `width`/`height` attributes, and `fetchpriority="high"` on the hero LCP image.
-  - Enabled Apache `mod_deflate` (Gzip) & `mod_expires` (30-day asset caching) in [`public/.htaccess`](public/.htaccess), complementing Nginx Gzip + PHP OPcache in [`Dockerfile`](Dockerfile) (streamlined without Node.js/npm).
-
-### 4. Technical & Structured-Data SEO
-- Removed static `public/robots.txt` so [`SitemapController@robots`](app/Http/Controllers/Public/SitemapController.php) serves dynamic directives (`Disallow: /admin/`, `/login`, `/register`, `/my-bookings`, `Sitemap: .../sitemap.xml`).
-- Added `meta_robots` (`noindex, nofollow` on auth & private traveler pages), `og:site_name`, `og:locale`, and **Twitter Card** meta tags in [`layouts/public.blade.php`](resources/views/layouts/public.blade.php).
-- Added safe `@json(...)` **Schema.org JSON-LD** markup across pages:
-  - **Homepage**: `TravelAgency` + `WebSite` (`SearchAction`)
-  - **Tour Detail**: `TouristTrip` + `Offer` + `BreadcrumbList`
-  - **Destination Detail**: `TouristDestination` + `BreadcrumbList`
-  - **Blog Post**: `BlogPosting` + `BreadcrumbList`
+</div>
 
 ---
 
-## 🔒 Security Architecture
+## 📖 Overview
 
-- **Bcrypt Password Hashing**: 12 rounds via Laravel `'password' => 'hashed'` (no pre-filled passwords on `/login`).
-- **Anti-Brute Force & Anti-Spam Rate Limiting**: `throttle:5,1` on `/login`, `/register`, `/contact`, and `/bookings`.
-- **HTTP Security Headers Middleware**: `X-Frame-Options: SAMEORIGIN`, `X-Content-Type-Options: nosniff`, `X-XSS-Protection: 1; mode=block`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, and `HSTS` in production.
-- **XSS Sanitization & CSRF Protection**: `SanitizeInputMiddleware` + `@csrf` tokens on all state-changing forms + CSV formula-injection escaping.
-- **Role-Based Authorization**: `EnsureAdminMiddleware` restricts `/admin/*` to `role === 'admin'` (HTTP `403` otherwise).
-- **Isolated Test Configuration**: [`phpunit.xml`](phpunit.xml) runs against in-memory SQLite (`:memory:`) with zero live credentials tracked in Git.
+**Bongo Tanbo Travels** is a production-ready, 100% database-driven web platform for a **Bangladesh–Japan joint venture** tour operator. Built with **Laravel 12**, **Blade SSR**, **Bootstrap 5.3.3**, and **Vanilla JavaScript**, it powers a complete public travel storefront alongside a full-featured Admin CMS and Traveler Dashboard.
+
+The application is connected to a **TiDB Cloud MySQL** cluster and configured for containerized deployment on **Render** (Nginx + PHP 8.2-FPM + OPcache) as well as Apache/cPanel shared hosting.
+
+---
+
+## 🌐 Live Demo & Portal Access
+
+| Portal | URL | Details |
+| :--- | :--- | :--- |
+| **Live Website** | [https://bongo-tanbo-travels.onrender.com](https://bongo-tanbo-travels.onrender.com) | Public storefront, tour catalog, destinations, gallery & blog |
+| **Admin Dashboard** | `/login` → `/admin/dashboard` | Email: `admin@bongotanbo.com` \| Password: `password` |
+| **Customer Portal** | `/register` → `/my-bookings` | Register an account to book tours and manage/cancel inquiries |
+
+---
+
+## ✨ Key Features
+
+### Public Storefront
+- **Dynamic Hero & Search**: Database-driven hero carousel and live search bar (`GET /tours`) with destination, departure date, and slot filtering.
+- **Tour Catalog & Detail Pages**: Filterable and sortable tour listings (`Latest`, `Price: Low to High`, `Price: High to Low`, `Duration: Longest`), rich itineraries, inclusions/exclusions, and interactive secondary image lightboxes.
+- **Destinations, Gallery & Blog**: Dynamic destination guides, tag-filterable photo gallery (`/gallery`), and travel blog (`/blog`).
+- **Traveler Dashboard**: Authenticated customers can view booking statuses and cancel `pending` inquiries online at `/my-bookings`.
+- **Technical SEO**: Dynamic `robots.txt` and `sitemap.xml`, Open Graph & Twitter Card meta tags, and Schema.org JSON-LD (`TravelAgency`, `TouristTrip`, `TouristDestination`, `BlogPosting`, `BreadcrumbList`).
+
+### Admin CMS (`/admin/*`)
+- **Full CRUD Management**: Manage Tours (including multi-image galleries), Destinations, Categories, Blogs, Photo Galleries, Bookings, Messages, and Site Settings.
+- **Centralized Cache Invalidation**: Powered by `App\Services\SiteCacheService` for instant updates across navigation, footers, and public pages.
+- **Safe Exports & Uploads**: CSV booking exports with formula-injection neutralization and automatic cleanup of replaced/deleted storage files.
+
+### Security & Performance
+- **Security**: Bcrypt hashing (12 rounds), rate limiting (`throttle:5,1`) on auth/contact/booking routes, `EnsureAdminMiddleware` role protection, `SanitizeInputMiddleware`, CSRF protection, and HTTP security headers (`X-Frame-Options`, `X-Content-Type-Options`, `HSTS` in production, etc.).
+- **Performance**: WebP-optimized imagery, `filemtime()` asset cache-busting, lazy-loaded images, Gzip compression, and PHP OPcache.
 
 ---
 
@@ -76,57 +58,53 @@ Every major public section and unused schema table is now powered by MySQL (`bon
 
 | Layer | Technology |
 | :--- | :--- |
-| **Backend Framework** | Laravel 12 (PHP 8.2+) |
-| **Database** | MySQL 8.0 Compatible (TiDB Cloud Serverless Cluster / Local MySQL) |
-| **Templating Engine** | Laravel Blade SSR |
-| **Frontend Styling** | Bootstrap 5.3.3, Custom CSS3 (`public/css/style.css`), Font Awesome 6.5.1 |
-| **Client Interactivity** | Vanilla JavaScript ES6+ (`public/js/main.js`) |
-| **Containerization & Hosting** | Docker (Alpine Linux, PHP 8.2-FPM, OPcache, Nginx) on Render / Apache `.htaccess` |
+| **Backend** | Laravel 12 (PHP 8.2+) |
+| **Database** | MySQL 8.0 Compatible (TiDB Cloud Serverless / Local MySQL) |
+| **Templating** | Laravel Blade SSR |
+| **Frontend** | Bootstrap 5.3.3, Custom CSS3 (`public/css/style.css`), Font Awesome 6.5.1, Vanilla JS ES6+ |
+| **Deployment** | Docker (Alpine Linux, PHP 8.2-FPM, OPcache, Nginx) on Render / Apache `.htaccess` |
 
 ---
 
 ## 📦 Local Development Setup
 
 ### Prerequisites
-- PHP 8.2+ (with `pdo_mysql`, `pdo_sqlite`, `gd`, `mbstring`, `openssl`, `fileinfo`)
-- Composer 2.x
+- **PHP 8.2+** (with `pdo_mysql`, `pdo_sqlite`, `gd`, `mbstring`, `openssl`, `fileinfo`)
+- **Composer 2.x**
 
-### Installation Steps
-1. **Clone the Repository**:
+### Installation
+1. **Clone the repository**
    ```bash
    git clone https://github.com/Nasir-Yousuf/habib-sir.git
    cd habib-sir
    ```
-2. **Install PHP Dependencies**:
+2. **Install dependencies**
    ```bash
    composer install
    ```
-3. **Environment Setup**:
+3. **Configure environment**
    ```bash
-   copy .env.example .env
+   cp .env.example .env
    php artisan key:generate
    ```
-   Configure `DB_CONNECTION=mysql` and your local MySQL or TiDB Cloud credentials inside `.env`.
-4. **Run Migrations & Seeders**:
+   Update `DB_CONNECTION=mysql` and your local MySQL or TiDB Cloud credentials in `.env`.
+4. **Run migrations & seeders**
    ```bash
    php artisan migrate --seed
    ```
-   This seeds the admin account (`admin@bongotanbo.com` / `password`), 11 categories, 7 destinations, 8 tours with itineraries & secondary images, 4 blogs, 12 gallery photos, and site settings.
-5. **Link Public Storage**:
+   Seeds the admin account (`admin@bongotanbo.com` / `password`), categories, destinations, tours with itineraries & images, blogs, gallery photos, and site settings.
+5. **Link storage & start server**
    ```bash
    php artisan storage:link
-   ```
-6. **Start Local Server**:
-   ```bash
    php artisan serve
    ```
    Visit `http://127.0.0.1:8000` in your browser.
 
 ---
 
-## 🧪 Automated Testing & Verification
+## 🧪 Testing & Verification
 
-Tests run in complete isolation using SQLite `:memory:` + `RefreshDatabase` (never touching the live database):
+Tests run in complete isolation using SQLite `:memory:` and `RefreshDatabase`:
 
 ```bash
 php artisan test

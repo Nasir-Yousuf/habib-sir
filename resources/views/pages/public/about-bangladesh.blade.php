@@ -114,8 +114,8 @@
         ['tag' => 'UNESCO Site', 'title' => 'The Sundarbans', 'icon' => 'fas fa-tree', 'img' => 'assets/images/sundorbon.webp', 'slug' => 'the-sundarbans', 'desc' => 'The largest mangrove forest on Earth, home to the Royal Bengal Tiger, spotted deer, and extraordinary birdlife.'],
         ['tag' => 'Hill Tracts', 'title' => 'Bandarban', 'icon' => 'fas fa-mountain', 'img' => 'assets/images/hero-bandarban.webp', 'slug' => 'bandarban-hill-district', 'desc' => 'A dramatic landscape of cloud-kissed rolling hills, cascading waterfalls, and indigenous tribal cultures.'],
         ['tag' => 'Tea Country', 'title' => 'Srimangal', 'icon' => 'fas fa-leaf', 'img' => 'assets/images/tea-garden.webp', 'slug' => 'srimangal-tea-garden', 'desc' => 'Vast rolling tea gardens and lush rainforest wetlands. The "Tea Capital" is a paradise for nature lovers.'],
-        ['tag' => 'River Life', 'title' => 'Padma River', 'icon' => 'fas fa-water', 'img' => 'assets/images/kaptai-lake.webp', 'slug' => 'kaptai-lake-rangamati', 'desc' => 'Mighty river deltas and serene waterways showcasing vibrant fishing culture, wooden boats, and sunsets.'],
-        ['tag' => 'Village Life', 'title' => 'Rural Bangladesh', 'icon' => 'fas fa-seedling', 'img' => 'assets/images/divisions/mymensingh.webp', 'slug' => null, 'desc' => 'Experience the authentic charm of traditional village life with emerald paddy fields, artisans, and warm hospitality.'],
+        ['tag' => 'Lake & Hills', 'title' => 'Kaptai Lake', 'icon' => 'fas fa-water', 'img' => 'assets/images/kaptai-lake.webp', 'slug' => 'kaptai-lake-rangamati', 'desc' => "Bangladesh's largest man-made lake in Rangamati, surrounded by lush green hills, tribal villages, and serene boat journeys."],
+        ['tag' => 'Village Life', 'title' => 'Rural Bangladesh', 'icon' => 'fas fa-seedling', 'img' => 'assets/images/divisions/mymensingh.jpg', 'slug' => null, 'desc' => 'Experience the authentic charm of traditional village life with emerald paddy fields, artisans, and warm hospitality.'],
     ];
     $bdSeasons = !empty($bdContent['seasons']) ? $bdContent['seasons'] : [
         ['name' => 'Summer', 'period' => 'April – June', 'icon' => 'fas fa-sun', 'bg' => '#fff7ed', 'color' => '#ea580c', 'desc' => 'Warm sunshine with tropical flavors of sweet mango, lychee, and jackfruit.'],
@@ -230,8 +230,8 @@
                 <div class="tab-pane fade {{ $loop->first ? 'show active' : '' }}" id="pane-{{ $key }}" role="tabpanel" aria-labelledby="tab-{{ $key }}">
                     <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
                         <div class="row g-0">
-                            <div class="col-lg-5 position-relative" style="min-height: 280px;">
-                                <img src="{{ asset($div['image']) }}" alt="{{ $div['name'] }} Division" loading="lazy" decoding="async" class="w-100 h-100 object-fit-cover">
+                            <div class="col-lg-5 position-relative overflow-hidden" style="min-height: 340px;">
+                                <img src="{{ asset($div['image']) }}" alt="{{ $div['name'] }} Division" loading="lazy" decoding="async" class="w-100 h-100 object-fit-cover" style="object-position: center;">
                                 <div class="position-absolute bottom-0 start-0 end-0 p-4 text-white" style="background: linear-gradient(transparent, rgba(0,0,0,0.82));">
                                     <span class="badge bg-success mb-2">{{ $div['name'] }} Division</span>
                                     <h3 class="h4 fw-bold text-white mb-1">{{ $div['tagline'] }}</h3>

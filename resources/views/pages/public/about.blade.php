@@ -10,7 +10,7 @@
     $aboutContent = $aboutCms?->content ?? [];
 @endphp
 <!-- Page Header Banner -->
-<div class="page-banner bg-dark text-white py-5 position-relative" style="background: linear-gradient(rgba(14,27,39,0.8), rgba(14,27,39,0.8)), url('{{ asset($siteSettings['about_banner'] ?? 'assets/images/sundorbon.webp') }}') center/cover;">
+<div class="page-banner about-page-banner bg-dark text-white py-5 position-relative" style="background: linear-gradient(135deg, rgba(0, 56, 38, 0.90) 0%, rgba(14, 27, 39, 0.86) 60%, rgba(128, 158, 64, 0.78) 100%), url('{{ asset($siteSettings['about_banner'] ?? 'assets/images/sundorbon.webp') }}') center/cover no-repeat;">
     <div class="container py-4 text-center">
         <h1 class="display-5 fw-bold text-white mb-2">About {{ $siteSettings['company_name'] ?? 'Bongo Tanbo Travels' }}</h1>
         <p class="lead text-white-50 mb-0">{{ $siteSettings['company_tagline'] ?? 'A Bridge of Warm Hospitality & Precision' }}</p>
@@ -26,11 +26,11 @@
 <!-- Story & Joint Venture Connection -->
 <section class="section-padding">
     <div class="container">
-        <div class="row g-5 align-items-center">
+        <div class="row g-4 g-lg-5 align-items-center">
             <div class="col-lg-6">
-                <div class="position-relative">
-                    <img src="{{ asset($aboutCms?->image_path ?? 'assets/images/about-img.webp') }}" alt="About Bongo Tanbo" class="img-fluid rounded-4 shadow-lg w-100">
-                    <div class="position-absolute bottom-0 start-0 m-4 p-3 bg-white rounded-3 shadow text-center" style="max-width: 180px;">
+                <div class="position-relative about-story-media">
+                    <img src="{{ asset($aboutCms?->image_path ?? 'assets/images/about-img.webp') }}" alt="About Bongo Tanbo" class="img-fluid rounded-4 shadow-lg w-100 about-story-img">
+                    <div class="position-absolute top-0 start-0 m-3 m-md-4 p-3 bg-white rounded-3 shadow text-center" style="max-width: 175px; z-index: 2;">
                         <span class="fs-2 fw-bold text-success d-block">{{ $siteSettings['experience_years'] ?? '12' }}+</span>
                         <span class="fs-7 text-muted fw-semibold">Years of Global Travel Excellence</span>
                     </div>

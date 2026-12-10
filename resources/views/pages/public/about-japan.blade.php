@@ -14,7 +14,7 @@
         ['title' => 'Four Distinct Seasons:', 'desc' => 'Spring Sakura blossoms, summer festivals, autumn Momiji foliage, and winter snowscapes.'],
     ];
 @endphp
-<div class="page-banner bg-dark text-white py-5 position-relative" style="background: linear-gradient(135deg, rgba(14,27,39,0.88), rgba(14,27,39,0.80)), url('{{ asset($siteSettings['about_japan_banner'] ?? 'assets/images/package-1.webp') }}') center/cover;">
+<div class="page-banner bg-dark text-white d-flex align-items-center position-relative" style="min-height: 350px; padding: 54px 0; background: linear-gradient(135deg, rgba(0, 56, 38, 0.90) 0%, rgba(14, 27, 39, 0.86) 60%, rgba(128, 158, 64, 0.78) 100%), url('{{ asset($siteSettings['about_japan_banner'] ?? 'assets/images/japan-banner-collage.jpg') }}') center center / cover no-repeat;">
     <div class="container py-4 text-center">
         <span class="badge bg-success px-3 py-2 rounded-pill mb-2">{{ $jpContent['badge'] ?? 'Bangladesh–Japan Joint Venture' }}</span>
         <h1 class="display-5 fw-bold text-white mb-2">{{ $jpCms?->title ?? 'About Japan' }}</h1>

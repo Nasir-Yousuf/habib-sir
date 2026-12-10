@@ -4,7 +4,7 @@
 @section('meta_description', 'Discover Bangladesh across all 8 divisions and 64 districts: Dhaka, Chattogram, Khulna, Sylhet, Rajshahi, Barisal, Rangpur, and Mymensingh.')
 
 @section('content')
-<div class="page-banner bg-dark text-white py-5 position-relative" style="background: linear-gradient(rgba(14,27,39,0.85), rgba(14,27,39,0.85)), url('{{ asset($siteSettings['attractions_banner'] ?? 'assets/images/hero-bandarban.webp') }}') center/cover;">
+<div class="page-banner bg-dark text-white py-5 position-relative" style="background: linear-gradient(135deg, rgba(0, 56, 38, 0.90) 0%, rgba(14, 27, 39, 0.86) 60%, rgba(128, 158, 64, 0.78) 100%), url('{{ asset($siteSettings['attractions_banner'] ?? 'assets/images/hero-bandarban.webp') }}') center/cover no-repeat;">
     <div class="container py-4 text-center">
         <span class="badge bg-success px-3 py-2 rounded-pill mb-2">Explore Bangladesh</span>
         <h1 class="display-5 fw-bold text-white mb-2">Tourist Attractions by Division</h1>

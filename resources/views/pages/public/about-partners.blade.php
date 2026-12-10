@@ -29,7 +29,8 @@
     /* ── HERO ── */
     .btt-partners__hero {
         position: relative;
-        background: linear-gradient(135deg, var(--bp-green-dark) 0%, var(--bp-green-mid) 60%, var(--bp-green-light) 100%);
+        background: linear-gradient(135deg, rgba(0, 56, 38, 0.90) 0%, rgba(14, 27, 39, 0.86) 60%, rgba(128, 158, 64, 0.78) 100%),
+                    url('{{ asset($siteSettings['about_partners_banner'] ?? 'assets/images/about-img.webp') }}') center/cover no-repeat;
         padding: 48px 20px 42px;
         text-align: center;
         overflow: hidden;
@@ -110,13 +111,13 @@
 
     /* ── SECTION WRAPPER ── */
     .btt-partners__section {
-        max-width: 1140px;
-        margin: 0 auto;
-        padding: 36px 20px 56px;
+        padding-top: 40px;
+        padding-bottom: 56px;
     }
 
     /* ── PARTNER CARD ── */
     .btt-partners__card {
+        width: 100%;
         background: var(--bp-white);
         border-radius: 20px;
         overflow: hidden;
@@ -463,7 +464,7 @@
     </section>
 
     <!-- CONTENT -->
-    <div class="btt-partners__section">
+    <div class="container btt-partners__section">
         @forelse($partners as $idx => $p)
             <article class="btt-partners__card">
                 <div class="btt-partners__card-header">

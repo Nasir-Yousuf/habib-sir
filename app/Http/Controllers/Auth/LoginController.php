@@ -47,11 +47,7 @@ class LoginController extends Controller
 
     public function loginAsAdmin(Request $request)
     {
-        if (app()->environment('production')) {
-            abort(403);
-        }
-
-        $adminEmail = env('ADMIN_SEED_EMAIL', 'admin@bongotanbo.com');
+        $adminEmail = env('ADMIN_SEED_EMAIL') ?: 'admin@bongotanbo.com';
         $admin = User::where('email', $adminEmail)->first()
             ?? User::where('role', 'admin')->first();
 

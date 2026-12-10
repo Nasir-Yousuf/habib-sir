@@ -1291,4 +1291,107 @@ class PublicAndAdminTest extends TestCase
         $this->assertCount(count(array_unique($blogImages)), $blogImages);
         $this->assertNotContains('assets/images/blog-3.webp', $blogImages);
     }
+
+    public function test_tour_packages_nav_order_admin_reorder_card_book_cta_and_tour_images(): void
+    {
+        // 1. Default Tour Packages dropdown order matches screenshot sequence with All Tour Packages first
+        $homeHtml = $this->get('/')->assertStatus(200)->getContent();
+
+        $expectedSequence = [
+            'All Tour Packages',
+            'Inbound Tour Packages',
+            'Outbound Tour Packages',
+            'Domestic Tour Packages',
+            'Specialized Tour Package',
+            'Bird Watching Tours',
+            'Trekking Packages',
+            'Documentary Tours',
+            'Photography Tours',
+            'Festival Packages',
+            'Ancestral Tours',
+            'Family Packages',
+            'Tailor-Made Packages',
+        ];
+
+        $submenuStart = strpos($homeHtml, '<span>Tour Packages</span>');
+        $this->assertNotFalse($submenuStart);
+        $submenuSlice = substr($homeHtml, $submenuStart, 3500);
+
+        $lastPos = -1;
+        foreach ($expectedSequence as $label) {
+            $pos = strpos($submenuSlice, $label);
+            $this->assertNotFalse($pos, "Missing '{$label}' in Tour Packages dropdown.");
+            $this->assertGreaterThan($lastPos, $pos, "'{$label}' appeared out of expected serial order.");
+            $lastPos = $pos;
+        }
+
+        // 2. Book This Tour CTA renders on all tour card pages and links to #book-tour
+        foreach (['/', '/tours', '/tours?category=inbound-tour-packages'] as $pageUrl) {
+            $this->get($pageUrl)
+                ->assertStatus(200)
+                ->assertSee('Book This Tour')
+                ->assertSee('#book-tour', false);
+        }
+
+        // Tours catalog uses full-width pagination-wrapper so summary & page links do not overlap
+        $this->get('/tours')
+            ->assertStatus(200)
+            ->assertSee('class="pagination-wrapper', false)
+            ->assertSee('?page=2', false);
+
+        $tour = Tour::where('is_active', true)->firstOrFail();
+        $this->get('/tours/' . $tour->slug)
+            ->assertStatus(200)
+            ->assertSee('id="book-tour"', false);
+
+        // 3. Updated 6 tour images exist on disk and are lightweight (< 120 KB)
+        $updatedTourImages = [
+            'bangladesh-cultural-discovery-tour' => 'assets/images/tours/bangladesh-cultural-discovery.webp',
+            '7-days-bangladesh-standard-tour' => 'assets/images/tours/7-days-bangladesh-standard.webp',
+            '10-days-bangladesh-standard-tour' => 'assets/images/tours/10-days-bangladesh-standard.webp',
+            '10-days-cultural-festival-tour-of-bangladesh' => 'assets/images/tours/10-days-cultural-festival.webp',
+            '4-days-3-nights-village-and-heritage-tour-bangladesh' => 'assets/images/tours/4-days-village-heritage.webp',
+            '7-days-bangladesh-highlights-tour' => 'assets/images/tours/7-days-bangladesh-highlights.webp',
+        ];
+
+        foreach ($updatedTourImages as $slug => $relPath) {
+            $this->assertDatabaseHas('tours', ['slug' => $slug, 'featured_image' => $relPath]);
+            $fullPath = public_path($relPath);
+            $this->assertFileExists($fullPath);
+            $this->assertLessThan(120 * 1024, filesize($fullPath));
+        }
+
+        // 4. Admin can reorder categories & Tailor-Made Packages via drag-and-drop endpoint and it reflects immediately
+        $admin = User::where('role', 'admin')->firstOrFail();
+        $this->actingAs($admin)->get('/admin/categories')
+            ->assertStatus(200)
+            ->assertSee('id="navOrderList"', false)
+            ->assertSee('All Tour Packages');
+
+        $inbound = Category::where('slug', 'inbound-tour-packages')->firstOrFail();
+        $outbound = Category::where('slug', 'outbound-tour-packages')->firstOrFail();
+        $family = Category::where('slug', 'family-packages')->firstOrFail();
+
+        // Move Family Packages to #1 and Tailor-Made Packages to #2
+        $reorderResponse = $this->actingAs($admin)->postJson(route('admin.categories.reorder'), [
+            'items' => [
+                'cat:' . $family->id,
+                'tailor-made',
+                'cat:' . $inbound->id,
+                'cat:' . $outbound->id,
+            ],
+        ]);
+        $reorderResponse->assertStatus(200)->assertJsonPath('ok', true);
+
+        $updatedHtml = $this->get('/')->assertStatus(200)->getContent();
+        $updatedSlice = substr($updatedHtml, strpos($updatedHtml, '<span>Tour Packages</span>'), 3500);
+        $allPos = strpos($updatedSlice, 'All Tour Packages');
+        $familyPos = strpos($updatedSlice, 'Family Packages');
+        $tailorPos = strpos($updatedSlice, 'Tailor-Made Packages');
+        $inboundPos = strpos($updatedSlice, 'Inbound Tour Packages');
+
+        $this->assertLessThan($familyPos, $allPos);
+        $this->assertLessThan($tailorPos, $familyPos);
+        $this->assertLessThan($inboundPos, $tailorPos);
+    }
 }

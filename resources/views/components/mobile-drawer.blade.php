@@ -59,12 +59,13 @@
             <li><a href="{{ route('contact.index') }}">Contact</a></li>
             @auth
                 @if(Auth::user()->role === 'admin')
-                    <li><a href="{{ route('admin.dashboard') }}" class="text-success fw-bold"><i class="fas fa-user-shield me-1"></i> Admin Dashboard</a></li>
+                    <li><a href="{{ route('admin.dashboard', [], false) }}" class="text-success fw-bold"><i class="fas fa-user-shield me-1"></i> Admin Dashboard</a></li>
                 @else
-                    <li><a href="{{ route('my-bookings') }}" class="text-success fw-bold"><i class="fas fa-suitcase-rolling me-1"></i> My Bookings &amp; Trips</a></li>
+                    <li><a href="{{ route('my-bookings', [], false) }}" class="text-success fw-bold"><i class="fas fa-suitcase-rolling me-1"></i> My Bookings &amp; Trips</a></li>
+                    <li><a href="{{ route('login.admin', [], false) }}" class="text-success fw-bold"><i class="fas fa-user-shield me-1"></i> Login as Admin</a></li>
                 @endif
                 <li>
-                    <form action="{{ route('logout') }}" method="POST" class="d-inline">
+                    <form action="{{ route('logout', [], false) }}" method="POST" class="d-inline">
                         @csrf
                         <button type="submit" class="btn btn-link text-danger p-0 fw-bold fs-7 text-decoration-none">
                             <i class="fas fa-sign-out-alt me-1"></i> Logout ({{ Auth::user()->name }})
@@ -72,8 +73,9 @@
                     </form>
                 </li>
             @else
-                <li><a href="{{ route('login') }}"><i class="far fa-user me-1"></i> Sign In</a></li>
-                <li><a href="{{ route('register') }}" class="text-success fw-bold"><i class="fas fa-user-plus me-1"></i> Create Account</a></li>
+                <li><a href="{{ route('login.admin', [], false) }}" class="text-success fw-bold"><i class="fas fa-user-shield me-1"></i> Login as Admin</a></li>
+                <li><a href="{{ route('login', [], false) }}"><i class="far fa-user me-1"></i> Sign In</a></li>
+                <li><a href="{{ route('register', [], false) }}" class="text-success fw-bold"><i class="fas fa-user-plus me-1"></i> Create Account</a></li>
             @endauth
         </ul>
     </div>

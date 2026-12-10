@@ -66,7 +66,7 @@
         @include('components.alert')
 
         <!-- Login Form -->
-        <form action="{{ route('login.submit') }}" method="POST">
+        <form action="{{ route('login.submit', [], false) }}" method="POST">
             @csrf
 
             <div class="mb-3">
@@ -98,12 +98,9 @@
             </button>
         </form>
 
-        <form action="{{ route('login.admin') }}" method="POST" class="mb-3">
-            @csrf
-            <button type="submit" class="btn btn-outline-success w-100 rounded-pill fw-bold py-2">
-                <i class="fas fa-user-shield me-2"></i> Login as Admin
-            </button>
-        </form>
+        <a href="{{ route('login.admin', [], false) }}" class="btn btn-outline-success w-100 rounded-pill fw-bold py-2 mb-3">
+            <i class="fas fa-user-shield me-2"></i> Login as Admin
+        </a>
 
         <div class="text-center fs-7 text-muted mb-3">
             Don't have an account yet? 

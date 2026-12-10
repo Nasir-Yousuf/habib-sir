@@ -54,6 +54,8 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    'admin_seed_email' => env('ADMIN_SEED_EMAIL', 'admin@bongotanbo.com'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone

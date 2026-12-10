@@ -16,8 +16,8 @@
                     <a href="{{ route('home') }}" class="theme-btn">
                         <i class="fas fa-home me-2"></i> Return Home
                     </a>
-                    <a href="{{ route('login') }}" class="theme-btn btn-black">
-                        <i class="fas fa-user-lock me-2"></i> Admin Login
+                    <a href="{{ route('login.admin', [], false) }}" class="theme-btn btn-black">
+                        <i class="fas fa-user-shield me-2"></i> Login as Admin
                     </a>
                 </div>
             </div>

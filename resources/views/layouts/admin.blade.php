@@ -172,6 +172,16 @@
             gap: 4px;
             margin-bottom: 0;
         }
+        .d-flex > nav:has(.pagination) {
+            width: 100%;
+        }
+        .d-flex > nav:has(.pagination) > div {
+            gap: 10px 20px;
+            flex-wrap: wrap;
+        }
+        .d-flex > nav:has(.pagination) p {
+            margin-bottom: 0;
+        }
         /* Utility extensions missing from Bootstrap 5.3 */
         .fs-7 { font-size: 0.875rem !important; }
         .fs-8 { font-size: 0.75rem !important; }

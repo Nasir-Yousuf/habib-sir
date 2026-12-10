@@ -36,6 +36,67 @@
     </div>
 </div>
 
+<!-- Tour Packages Navigation Order (Drag & Drop) -->
+<div class="card border-0 shadow-sm rounded-4 bg-white mb-4" id="nav-order">
+    <div class="card-header bg-white border-bottom p-3 p-md-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+            <h5 class="fw-bold mb-1 text-dark">
+                <i class="fas fa-arrows-alt text-success me-2"></i> Tour Packages Dropdown Order
+            </h5>
+            <p class="small text-muted mb-0">
+                Drag and drop rows (or use the <i class="fas fa-arrow-up"></i> <i class="fas fa-arrow-down"></i> buttons) to control the exact customer navigation menu sequence under <strong>Tour Packages</strong>.
+            </p>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <span id="navOrderStatus" class="badge bg-light text-muted border px-3 py-2 rounded-pill">
+                <i class="fas fa-check-circle text-success me-1"></i> Synced
+            </span>
+        </div>
+    </div>
+
+    <div class="card-body p-3 p-md-4">
+        <div class="list-group">
+            <div class="list-group-item d-flex align-items-center justify-content-between bg-light border rounded-top-3 py-2 px-3">
+                <div class="d-flex align-items-center gap-2 min-w-0">
+                    <span class="text-muted px-1" title="Pinned at top"><i class="fas fa-thumbtack"></i></span>
+                    <span class="badge bg-dark rounded-pill">Top</span>
+                    <span class="fw-bold text-dark text-truncate">All Tour Packages</span>
+                    <span class="badge bg-secondary bg-opacity-10 text-secondary border d-none d-sm-inline">Always First</span>
+                </div>
+                <span class="small text-muted">Pinned</span>
+            </div>
+        </div>
+
+        <ul id="navOrderList" class="list-group mt-1">
+            @foreach($navOrderItems as $navItem)
+                <li class="list-group-item d-flex align-items-center justify-content-between gap-2 py-2 px-3 nav-sort-item"
+                    draggable="true"
+                    data-token="{{ $navItem['token'] }}"
+                    style="cursor: grab; transition: background-color 0.15s ease;">
+                    <div class="d-flex align-items-center gap-2 min-w-0">
+                        <span class="drag-handle text-muted px-1" aria-hidden="true"><i class="fas fa-grip-vertical"></i></span>
+                        <span class="badge bg-success bg-opacity-10 text-success rounded-pill nav-pos-badge">{{ $loop->iteration }}</span>
+                        <span class="fw-semibold text-dark text-truncate">{{ $navItem['name'] }}</span>
+                        @if($navItem['type'] === 'tailor-made')
+                            <span class="badge bg-info bg-opacity-10 text-info border border-info-subtle d-none d-sm-inline">Custom Page</span>
+                        @else
+                            <span class="small text-muted font-monospace d-none d-md-inline">{{ $navItem['slug'] }}</span>
+                        @endif
+                    </div>
+                    <div class="d-flex align-items-center gap-1 flex-shrink-0">
+                        <button type="button" class="btn btn-sm btn-outline-secondary px-2 py-1 nav-move-up" title="Move Up" aria-label="Move {{ $navItem['name'] }} Up">
+                            <i class="fas fa-arrow-up"></i>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary px-2 py-1 nav-move-down" title="Move Down" aria-label="Move {{ $navItem['name'] }} Down">
+                            <i class="fas fa-arrow-down"></i>
+                        </button>
+                    </div>
+                </li>
+            @endforeach
+        </ul>
+    </div>
+</div>
+
 <!-- Desktop Categories Table (md and up) -->
 <div class="card border-0 shadow-sm rounded-4 bg-white overflow-hidden d-none d-md-block">
     <div class="table-responsive">
@@ -197,7 +258,7 @@
                     </div>
                     <div class="mb-3">
                         <label class="form-label small fw-bold text-muted">Sort Order</label>
-                        <input type="number" name="sort_order" class="form-control rounded-3" value="0">
+                        <input type="number" name="sort_order" class="form-control rounded-3" value="{{ $nextSortOrder ?? 0 }}">
                     </div>
                     <div class="mb-3">
                         <label class="form-label small fw-bold text-muted">Description</label>
@@ -277,6 +338,118 @@ document.addEventListener('DOMContentLoaded', function () {
             document.getElementById('editCatActive').checked = this.dataset.active === '1';
         });
     });
+
+    const navList = document.getElementById('navOrderList');
+    const statusBadge = document.getElementById('navOrderStatus');
+    const reorderUrl = @json(route('admin.categories.reorder'));
+    const csrfToken = @json(csrf_token());
+
+    if (!navList) return;
+
+    let draggedEl = null;
+
+    function updateBadgesAndButtons() {
+        const rows = Array.from(navList.querySelectorAll('.nav-sort-item'));
+        rows.forEach((row, idx) => {
+            const badge = row.querySelector('.nav-pos-badge');
+            if (badge) badge.textContent = String(idx + 1);
+            const upBtn = row.querySelector('.nav-move-up');
+            const downBtn = row.querySelector('.nav-move-down');
+            if (upBtn) upBtn.disabled = idx === 0;
+            if (downBtn) downBtn.disabled = idx === rows.length - 1;
+        });
+    }
+
+    async function persistNavOrder() {
+        const items = Array.from(navList.querySelectorAll('.nav-sort-item'))
+            .map(row => row.dataset.token)
+            .filter(Boolean);
+
+        if (statusBadge) {
+            statusBadge.className = 'badge bg-warning bg-opacity-25 text-dark border px-3 py-2 rounded-pill';
+            statusBadge.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Saving...';
+        }
+
+        try {
+            const res = await fetch(reorderUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken,
+                },
+                body: JSON.stringify({ items }),
+            });
+
+            if (!res.ok) throw new Error('Save failed');
+
+            if (statusBadge) {
+                statusBadge.className = 'badge bg-success bg-opacity-10 text-success border border-success-subtle px-3 py-2 rounded-pill';
+                statusBadge.innerHTML = '<i class="fas fa-check-circle me-1"></i> Saved &amp; Live';
+            }
+        } catch (err) {
+            if (statusBadge) {
+                statusBadge.className = 'badge bg-danger bg-opacity-10 text-danger border border-danger-subtle px-3 py-2 rounded-pill';
+                statusBadge.innerHTML = '<i class="fas fa-exclamation-triangle me-1"></i> Save Failed';
+            }
+        }
+    }
+
+    navList.addEventListener('click', function (e) {
+        const upBtn = e.target.closest('.nav-move-up');
+        const downBtn = e.target.closest('.nav-move-down');
+        if (!upBtn && !downBtn) return;
+
+        const row = e.target.closest('.nav-sort-item');
+        if (!row) return;
+
+        if (upBtn && row.previousElementSibling) {
+            navList.insertBefore(row, row.previousElementSibling);
+        } else if (downBtn && row.nextElementSibling) {
+            navList.insertBefore(row.nextElementSibling, row);
+        } else {
+            return;
+        }
+
+        updateBadgesAndButtons();
+        persistNavOrder();
+    });
+
+    navList.addEventListener('dragstart', function (e) {
+        const row = e.target.closest('.nav-sort-item');
+        if (!row) return;
+        draggedEl = row;
+        row.classList.add('opacity-50', 'bg-light');
+        if (e.dataTransfer) {
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', row.dataset.token || '');
+        }
+    });
+
+    navList.addEventListener('dragover', function (e) {
+        e.preventDefault();
+        const target = e.target.closest('.nav-sort-item');
+        if (!target || !draggedEl || target === draggedEl) return;
+
+        const rect = target.getBoundingClientRect();
+        const after = (e.clientY - rect.top) > (rect.height / 2);
+        if (after) {
+            navList.insertBefore(draggedEl, target.nextElementSibling);
+        } else {
+            navList.insertBefore(draggedEl, target);
+        }
+    });
+
+    navList.addEventListener('dragend', function () {
+        if (draggedEl) {
+            draggedEl.classList.remove('opacity-50', 'bg-light');
+            draggedEl = null;
+            updateBadgesAndButtons();
+            persistNavOrder();
+        }
+    });
+
+    updateBadgesAndButtons();
 });
 </script>
 @endsection

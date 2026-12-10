@@ -41,8 +41,11 @@
             </form>
         </div>
 
-        <div class="col-12 col-lg-4 text-lg-end">
-            <a href="{{ route('admin.tours.create') }}" class="btn btn-success rounded-pill px-4 w-100 w-lg-auto btn-touch">
+        <div class="col-12 col-lg-4 text-lg-end d-flex flex-wrap justify-content-lg-end gap-2">
+            <a href="{{ route('admin.categories.index') }}#nav-order" class="btn btn-outline-secondary rounded-pill px-3 btn-touch">
+                <i class="fas fa-sort me-1"></i> Customize Nav Order
+            </a>
+            <a href="{{ route('admin.tours.create') }}" class="btn btn-success rounded-pill px-4 btn-touch">
                 <i class="fas fa-plus me-1"></i> Create Tour Package
             </a>
         </div>

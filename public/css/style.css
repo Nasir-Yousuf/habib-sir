@@ -689,7 +689,10 @@ ul {
   position: absolute;
   top: 100%;
   left: 0;
-  width: 290px;
+  min-width: 290px;
+  width: max-content;
+  max-height: calc(100vh - 140px);
+  overflow-y: auto;
   background: #ffffff;
   border-radius: 12px;
   padding: 8px 0;
@@ -733,8 +736,8 @@ ul {
 .main-menu .submenu li a {
   display: block !important;
   width: 100% !important;
-  padding: 12px 22px !important;
-  font-size: 16px !important;
+  padding: 9px 22px !important;
+  font-size: 15px !important;
   font-weight: 700 !important;
   color: #3b4249 !important;
   line-height: 1.4 !important;
@@ -2317,6 +2320,72 @@ ul {
 
 .tour-box-items .content ul.list li i {
   color: var(--theme-color);
+}
+
+.tour-card-book-btn {
+  padding: 9px 16px;
+  font-size: 13.5px;
+  gap: 8px;
+}
+
+@media (max-width: 575.98px) {
+  .tour-card-book-btn {
+    padding: 8px 10px;
+    font-size: 12px;
+    gap: 6px;
+  }
+}
+
+/* Pagination Layout & Spacing (prevents summary text from overlapping page links) */
+.pagination-wrapper nav,
+.d-flex > nav:has(.pagination) {
+  width: 100%;
+}
+
+.pagination-wrapper nav > div,
+.d-flex > nav:has(.pagination) > div {
+  gap: 12px 24px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.pagination-wrapper nav p,
+.d-flex > nav:has(.pagination) p {
+  margin-bottom: 0 !important;
+  line-height: 1.5;
+}
+
+.pagination-wrapper .pagination,
+.d-flex > nav:has(.pagination) .pagination {
+  margin-bottom: 0;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pagination-wrapper .page-link {
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-weight: 700;
+  color: var(--heading-color);
+  border: 1px solid #e2e8f0;
+  background-color: #ffffff;
+}
+
+.pagination-wrapper .page-link:hover {
+  color: var(--theme-color);
+  background-color: #fff5f4;
+  border-color: rgba(211, 64, 56, 0.35);
+}
+
+.pagination-wrapper .page-item.active .page-link {
+  background-color: var(--theme-color);
+  border-color: var(--theme-color);
+  color: #ffffff;
+}
+
+.pagination-wrapper .page-item.disabled .page-link {
+  color: #94a3b8;
+  background-color: #f8fafc;
 }
 
 /* --------------------------------------------------------------------------

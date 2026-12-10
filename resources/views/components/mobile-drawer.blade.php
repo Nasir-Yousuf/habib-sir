@@ -43,9 +43,8 @@
                 <a href="#" class="mobile-dropdown-toggle">Tour Packages <i class="fas fa-chevron-down"></i></a>
                 <ul class="mobile-submenu">
                     <li><a href="{{ route('tours.index') }}">All Tour Packages</a></li>
-                    <li><a href="{{ route('tailor-made') }}">Tailor-Made Packages</a></li>
-                    @foreach(($navCategories ?? collect()) as $cat)
-                        <li><a href="{{ route('tours.index', ['category' => $cat->slug]) }}">{{ $cat->name }}</a></li>
+                    @foreach(($navTourPackages ?? collect()) as $navItem)
+                        <li><a href="{{ $navItem['url'] }}">{{ $navItem['label'] }}</a></li>
                     @endforeach
                 </ul>
             </li>

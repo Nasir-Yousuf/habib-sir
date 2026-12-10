@@ -82,10 +82,34 @@ class AppServiceProvider extends ServiceProvider
 
                 $navCategories = $this->safeLoad(
                     fn () => Cache::remember(SiteCacheService::ALL_CATEGORIES, 3600, function () {
-                        return Category::where('is_active', true)->orderBy('sort_order')->get();
+                        return Category::where('is_active', true)->orderBy('sort_order')->orderBy('id')->get();
                     }),
                     collect()
                 );
+
+                $tailorMadeSort = is_numeric($siteSettings['tailor_made_nav_sort_order'] ?? null)
+                    ? (int) $siteSettings['tailor_made_nav_sort_order']
+                    : 12;
+
+                $navTourPackages = $navCategories
+                    ->map(fn ($cat) => [
+                        'key' => 'cat:' . $cat->id,
+                        'type' => 'category',
+                        'label' => $cat->name,
+                        'url' => route('tours.index', ['category' => $cat->slug]),
+                        'sort_order' => (int) $cat->sort_order,
+                        'id' => (int) $cat->id,
+                    ])
+                    ->push([
+                        'key' => 'tailor-made',
+                        'type' => 'tailor-made',
+                        'label' => 'Tailor-Made Packages',
+                        'url' => route('tailor-made'),
+                        'sort_order' => $tailorMadeSort,
+                        'id' => PHP_INT_MAX,
+                    ])
+                    ->sort(fn ($a, $b) => [$a['sort_order'], $a['id']] <=> [$b['sort_order'], $b['id']])
+                    ->values();
 
                 $navDestinations = $this->safeLoad(
                     fn () => Cache::remember(SiteCacheService::PUBLIC_DESTINATIONS_ALL, 3600, function () {
@@ -103,7 +127,7 @@ class AppServiceProvider extends ServiceProvider
 
                 $cmsSections = $this->safeLoad(fn () => CmsSection::allCached(), []);
 
-                $shared = compact('siteSettings', 'navCategories', 'navDestinations', 'navServices', 'cmsSections');
+                $shared = compact('siteSettings', 'navCategories', 'navTourPackages', 'navDestinations', 'navServices', 'cmsSections');
                 $req->attributes->set('_shared_public_view_data', $shared);
             }
 

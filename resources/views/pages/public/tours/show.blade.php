@@ -179,7 +179,7 @@
             <div class="col-lg-4">
                 <div class="sticky-top" style="top: 100px;">
                     <!-- Direct Inquiry / Booking Card -->
-                    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+                    <div id="book-tour" class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4" style="scroll-margin-top: 100px;">
                         <h4 class="fw-bold mb-3 text-dark">Book / Inquire Tour</h4>
                         <p class="text-muted fs-7 mb-3">Submit your preferred dates and our specialist will confirm availability and custom requests.</p>
 

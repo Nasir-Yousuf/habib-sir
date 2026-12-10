@@ -41,5 +41,12 @@
             <li><i class="far fa-calendar text-success me-1"></i> {{ $tour->duration_days }} Days @if($tour->duration_nights)/ {{ $tour->duration_nights }}N @endif</li>
             <li><i class="far fa-flag text-danger me-1"></i> {{ $tour->places_count }} places</li>
         </ul>
+        <div class="mt-3 pt-1">
+            <a href="{{ route('tours.show', $tourParams) }}#book-tour"
+               class="theme-btn tour-card-book-btn w-100 justify-content-center">
+                <i class="far fa-calendar-check" aria-hidden="true"></i>
+                <span>Book This Tour</span>
+            </a>
+        </div>
     </div>
 </div>

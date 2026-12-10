@@ -72,9 +72,11 @@
             @endforelse
         </div>
 
-        <div class="d-flex justify-content-center mt-5">
-            {{ $tours->links('pagination::bootstrap-5') }}
-        </div>
+        @if($tours->hasPages())
+            <div class="pagination-wrapper mt-5 pt-2">
+                {{ $tours->links('pagination::bootstrap-5') }}
+            </div>
+        @endif
     </div>
 </section>
 @endsection

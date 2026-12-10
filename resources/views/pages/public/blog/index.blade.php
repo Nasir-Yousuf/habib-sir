@@ -82,9 +82,11 @@
             @endforelse
         </div>
 
-        <div class="d-flex justify-content-center mt-5">
-            {{ $blogs->links('pagination::bootstrap-5') }}
-        </div>
+        @if($blogs->hasPages())
+            <div class="pagination-wrapper mt-5 pt-2">
+                {{ $blogs->links('pagination::bootstrap-5') }}
+            </div>
+        @endif
     </div>
 </section>
 @endsection

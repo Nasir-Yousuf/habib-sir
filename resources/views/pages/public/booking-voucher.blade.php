@@ -75,6 +75,7 @@
     </style>
 </head>
 <body>
+    @include('components.nav-loader', ['mode' => 'public'])
     <div class="voucher-card">
         <!-- Actions Toolbar (Hidden during print) -->
         <div class="no-print bg-light p-3 border-bottom d-flex justify-content-between align-items-center">
@@ -82,7 +83,7 @@
                 <i class="fas fa-arrow-left me-1"></i> Back to My Bookings
             </a>
             <div class="d-flex gap-2">
-                <button onclick="window.print()" class="btn btn-success btn-sm rounded-pill px-3 fw-bold">
+                <button type="button" onclick="window.print()" class="btn btn-success btn-sm rounded-pill px-3 fw-bold">
                     <i class="fas fa-print me-1"></i> Print / Save as PDF
                 </button>
             </div>

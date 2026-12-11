@@ -58,6 +58,7 @@
     </style>
 </head>
 <body>
+    @include('components.nav-loader', ['mode' => 'auth', 'brand' => $siteBrand, 'logo' => $siteLogo])
     <div class="register-card p-4 p-sm-5">
         <!-- Logo & Branding -->
         <div class="text-center mb-4">

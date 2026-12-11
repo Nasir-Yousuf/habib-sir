@@ -51,6 +51,7 @@
     </style>
 </head>
 <body>
+    @include('components.nav-loader', ['mode' => 'auth', 'brand' => $siteBrand, 'logo' => $siteLogo])
     <div class="verify-card p-4 p-sm-5 text-center">
         <a href="{{ route('home') }}">
             <img src="{{ $siteLogo }}" alt="{{ $siteBrand }} Logo" width="60" height="60" class="mb-3">

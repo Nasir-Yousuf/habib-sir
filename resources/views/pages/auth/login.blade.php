@@ -53,6 +53,11 @@
     </style>
 </head>
 <body>
+    @include('components.nav-loader', [
+        'mode' => 'auth',
+        'brand' => $siteSettings['company_name'] ?? 'Bongo Tanbo Travels',
+        'logo' => asset($siteSettings['site_logo'] ?? 'assets/images/logo.webp'),
+    ])
     <div class="login-card p-4 p-sm-5">
         <!-- Logo & Branding -->
         <div class="text-center mb-4">

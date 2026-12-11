@@ -36,7 +36,7 @@
 
         <div class="col-12 col-lg-4 d-flex justify-content-between justify-content-lg-end align-items-center gap-2">
             <span class="text-muted small">{{ $bookings->total() }} Inquiries</span>
-            <a href="{{ route('admin.bookings.export', request()->only(['search', 'status'])) }}" class="btn btn-sm btn-outline-success rounded-pill px-3 btn-touch">
+            <a href="{{ route('admin.bookings.export', request()->only(['search', 'status'])) }}" data-no-loader="true" class="btn btn-sm btn-outline-success rounded-pill px-3 btn-touch">
                 <i class="fas fa-file-csv me-1"></i> Export CSV
             </a>
         </div>

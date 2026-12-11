@@ -53,6 +53,7 @@
     </style>
 </head>
 <body>
+    @include('components.nav-loader', ['mode' => 'auth', 'brand' => $siteBrand, 'logo' => $siteLogo])
     <div class="auth-card p-4 p-sm-5">
         <div class="text-center mb-4">
             <a href="{{ route('home') }}">

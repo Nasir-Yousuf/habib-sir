@@ -11,12 +11,15 @@
 
     <!-- Bootstrap 5 & Icons -->
     <link rel="stylesheet" href="{{ asset('css/bootstrap.min.css') }}">
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700;800&family=Nunito:wght@400;600;700;800&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+    <link id="btAdminFontsLink" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700;800&family=Nunito:wght@400;600;700;800&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700;800&family=Nunito:wght@400;600;700;800&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet"></noscript>
+    <script>try{var af=document.getElementById('btAdminFontsLink');if(af&&af.sheet)af.media='all';}catch(e){}</script>
 
     <style>
         :root {
@@ -250,6 +253,11 @@
     </style>
 </head>
 <body>
+    @include('components.nav-loader', [
+        'mode' => 'admin',
+        'brand' => $siteSettings['company_name'] ?? 'Bongo Tanbo Travels',
+        'logo' => asset($siteSettings['site_logo'] ?? 'assets/images/logo.webp'),
+    ])
     <div class="admin-wrapper">
         <!-- Sidebar Navigation Drawer -->
         <aside class="admin-sidebar d-flex flex-column p-3" id="adminSidebar">

@@ -47,19 +47,19 @@ document.addEventListener("DOMContentLoaded", function () {
       hidePreloader();
     } else {
       if (document.readyState === "complete") {
-        setTimeout(hidePreloader, 250);
+        setTimeout(hidePreloader, 180);
       } else {
         window.addEventListener(
           "load",
           () => {
-            setTimeout(hidePreloader, 250);
+            setTimeout(hidePreloader, 180);
           },
           { once: true }
         );
       }
 
-      // Safety fallback so slow external assets never block the screen
-      setTimeout(hidePreloader, 2200);
+      // Fast fallback so slow third-party iframes/images never delay the first-visit splash
+      setTimeout(hidePreloader, 1200);
     }
 
     // Ensure browser back/forward cache restores the page cleanly
@@ -1067,6 +1067,9 @@ document.addEventListener("DOMContentLoaded", function () {
       e.preventDefault();
       const targetLang = opt.getAttribute("data-lang") || "en";
       setGoogleTranslateCookie(targetLang);
+      if (window.btLoader && typeof window.btLoader.show === "function") {
+        window.btLoader.show("Switching language...");
+      }
       window.location.reload();
     });
   });
@@ -1091,6 +1094,9 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 
   window.addEventListener("pageshow", () => {
+    if (window.btLoader && typeof window.btLoader.hide === "function") {
+      window.btLoader.hide(true);
+    }
     document.querySelectorAll('form[data-submit-guard="true"]').forEach((form) => {
       delete form.dataset.submitting;
       form.querySelectorAll('button[type="submit"], input[type="submit"]').forEach((btn) => {

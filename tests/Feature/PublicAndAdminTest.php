@@ -1594,4 +1594,48 @@ class PublicAndAdminTest extends TestCase
         $this->assertStringContainsString('setGoogleTranslateCookie', $mainJs);
         $this->assertStringContainsString('syncActiveLangUi', $mainJs);
     }
+
+    public function test_navigation_loader_renders_across_public_admin_and_auth_without_blocking_exports(): void
+    {
+        // Public pages include both first-visit preloader and instant responsive navigation loader
+        $homeRes = $this->get('/');
+        $homeRes->assertStatus(200)
+            ->assertSee('id="preloader"', false)
+            ->assertSee('id="btTopProgress"', false)
+            ->assertSee('id="btNavOverlay"', false)
+            ->assertSee('100dvh', false)
+            ->assertSee('Noto+Sans+Bengali', false);
+
+        $this->get('/tours')
+            ->assertStatus(200)
+            ->assertSee('id="btNavOverlay"', false);
+
+        // Auth pages include the navigation loader for Login / Login as Admin / Register / Reset flows
+        foreach (['/login', '/register', '/forgot-password'] as $authUrl) {
+            $this->get($authUrl)
+                ->assertStatus(200)
+                ->assertSee('id="btTopProgress"', false)
+                ->assertSee('id="btNavOverlay"', false);
+        }
+
+        $unverifiedUser = User::factory()->create(['email_verified_at' => null]);
+        $this->actingAs($unverifiedUser)
+            ->get('/email/verify')
+            ->assertStatus(200)
+            ->assertSee('id="btNavOverlay"', false);
+
+        // Admin pages include the loader and exclude Export CSV downloads via data-no-loader="true"
+        $admin = User::where('role', 'admin')->firstOrFail();
+        $this->actingAs($admin)
+            ->get('/admin/dashboard')
+            ->assertStatus(200)
+            ->assertSee('id="btTopProgress"', false)
+            ->assertSee('id="btNavOverlay"', false);
+
+        $this->actingAs($admin)
+            ->get('/admin/bookings')
+            ->assertStatus(200)
+            ->assertSee('id="btNavOverlay"', false)
+            ->assertSee('data-no-loader="true"', false);
+    }
 }

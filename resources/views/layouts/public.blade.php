@@ -45,11 +45,14 @@
 
     <!-- CSS Frameworks & Google Fonts -->
     <link rel="stylesheet" href="{{ asset('css/bootstrap.min.css') }}">
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&family=Nunito:wght@400;600;700;800&family=Outfit:wght@500;600;700;800&family=Playfair+Display:wght@600;700&family=Prompt:wght@600;700&family=Seaweed+Script&display=swap" rel="stylesheet">
+    <link id="btGoogleFontsLink" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&family=Nunito:wght@400;600;700;800&family=Outfit:wght@500;600;700;800&family=Playfair+Display:wght@600;700&family=Prompt:wght@600;700&family=Seaweed+Script&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&family=Nunito:wght@400;600;700;800&family=Outfit:wght@500;600;700;800&family=Playfair+Display:wght@600;700&family=Prompt:wght@600;700&family=Seaweed+Script&display=swap" rel="stylesheet"></noscript>
+    <script>try{var gf=document.getElementById('btGoogleFontsLink');if(gf&&gf.sheet)gf.media='all';}catch(e){}</script>
 
     <!-- Custom Brand Stylesheet (Cache-busted) -->
     <link rel="stylesheet" href="{{ asset('css/style.css') }}?v={{ filemtime(public_path('css/style.css')) }}">
@@ -66,12 +69,13 @@
     @include('components.preloader')
     <script>
         try {
-            if (sessionStorage.getItem('bt_preloader_seen') === '1') {
+            if (sessionStorage.getItem('bt_preloader_seen') === '1' || sessionStorage.getItem('bt_nav_pending')) {
                 var pl = document.getElementById('preloader');
                 if (pl) pl.classList.add('loaded');
             }
         } catch (e) {}
     </script>
+    @include('components.nav-loader', ['mode' => 'public', 'brand' => $siteBrandName, 'logo' => $siteLogoUrl])
 
     <!-- Plane Cursor SVG (Bangladesh-Japan Joint Venture Livery, nose pointing +X) -->
     <svg id="plane-cursor-svg" width="54" height="54" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" style="left:0;top:0;display:none;">

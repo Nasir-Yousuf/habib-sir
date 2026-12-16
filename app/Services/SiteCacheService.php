@@ -18,6 +18,7 @@ class SiteCacheService
     public const PUBLIC_DESTINATIONS_ALL = 'public_destinations_all';
     public const DESTINATIONS_WITH_COUNT = 'destinations_with_count';
     public const HOME_LATEST_BLOGS = 'home_latest_blogs';
+    public const BLOG_CATEGORIES = 'blog_categories';
     public const PUBLIC_GALLERIES = 'public_galleries';
     public const PUBLIC_GALLERY_FOLDERS = 'public_gallery_folders';
     public const PUBLIC_SERVICES = 'public_services';
@@ -97,8 +98,19 @@ class SiteCacheService
     public static function forgetBlogs(): void
     {
         Cache::forget(self::HOME_LATEST_BLOGS);
+        Cache::forget(self::BLOG_CATEGORIES);
         Cache::forget(self::SITEMAP_XML);
         Cache::forget(self::TRAVEL_AI_SITE_CONTEXT);
+
+        try {
+            if (\Illuminate\Support\Facades\Schema::hasTable('blogs')) {
+                foreach (\App\Models\Blog::pluck('id') as $blogId) {
+                    Cache::forget("blog_recent_{$blogId}");
+                }
+            }
+        } catch (\Throwable) {
+            // Safe no-op during early migrations
+        }
     }
 
     public static function forgetGalleries(): void
@@ -221,6 +233,70 @@ class SiteCacheService
         }
 
         return $digits;
+    }
+
+    /**
+     * Resolve an appropriately sized, cache-busted logo URL for navigation/header UI slots.
+     */
+    public static function uiLogoUrl(?string $logoPath = null): string
+    {
+        $trimmed = ltrim(trim((string) ($logoPath ?: 'assets/images/logo.webp')), '/');
+
+        if ($trimmed === 'assets/images/logo.webp' && file_exists(public_path('assets/images/logo-sm.webp'))) {
+            $ver = filemtime(public_path('assets/images/logo-sm.webp'));
+
+            return asset('assets/images/logo-sm.webp') . '?v=' . $ver;
+        }
+
+        if (! str_starts_with($trimmed, 'http://') && ! str_starts_with($trimmed, 'https://') && file_exists(public_path($trimmed))) {
+            return asset($trimmed) . '?v=' . filemtime(public_path($trimmed));
+        }
+
+        return asset($trimmed);
+    }
+
+    /**
+     * Resolve responsive src and srcset attributes for local hero/banner assets when WebP variants exist.
+     *
+     * @return array{src: string, srcset: ?string}
+     */
+    public static function responsiveHeroImage(?string $relativePath): array
+    {
+        $trimmed = ltrim(trim((string) ($relativePath ?: 'assets/images/sundorbon.webp')), '/');
+        if ($trimmed === '' || str_starts_with($trimmed, 'http://') || str_starts_with($trimmed, 'https://')) {
+            return ['src' => $trimmed !== '' ? $trimmed : asset('assets/images/sundorbon.webp'), 'srcset' => null];
+        }
+
+        $info = pathinfo($trimmed);
+        $dir = $info['dirname'] ?? '';
+        $stem = $info['filename'] ?? '';
+
+        $mainRel = $trimmed;
+        $webpRel = ($dir !== '' && $dir !== '.' ? $dir . '/' : '') . $stem . '.webp';
+        if (strtolower((string) ($info['extension'] ?? '')) !== 'webp' && file_exists(public_path($webpRel))) {
+            $mainRel = $webpRel;
+        }
+
+        $src = asset($mainRel);
+        if (file_exists(public_path($mainRel))) {
+            $src .= '?v=' . filemtime(public_path($mainRel));
+        }
+
+        $variants = [];
+        foreach ([768, 1280] as $width) {
+            $respRel = "assets/images/responsive/{$stem}-{$width}w.webp";
+            if (file_exists(public_path($respRel))) {
+                $variants[] = asset($respRel) . '?v=' . filemtime(public_path($respRel)) . " {$width}w";
+            }
+        }
+
+        if ($variants !== []) {
+            $variants[] = "{$src} 1920w";
+
+            return ['src' => $src, 'srcset' => implode(', ', $variants)];
+        }
+
+        return ['src' => $src, 'srcset' => null];
     }
 
     /**

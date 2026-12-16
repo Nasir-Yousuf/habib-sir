@@ -15,7 +15,7 @@
                     </div>
                 </div>
                 <div class="col-8 col-sm-4">
-                    <select name="featured" class="form-select form-select-sm" onchange="this.form.submit()">
+                    <select name="featured" class="form-select form-select-sm" data-auto-submit="1">
                         <option value="">All Destinations</option>
                         <option value="1" {{ request('featured') === '1' ? 'selected' : '' }}>Featured Only</option>
                         <option value="0" {{ request('featured') === '0' ? 'selected' : '' }}>Non-Featured</option>
@@ -282,7 +282,7 @@
 @endsection
 
 @section('extra_js')
-<script>
+<script nonce="{{ $cspNonce ?? '' }}">
 document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.edit-dest-btn').forEach(btn => {
         btn.addEventListener('click', function () {

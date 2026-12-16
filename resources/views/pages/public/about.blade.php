@@ -74,7 +74,7 @@
             <div class="row align-items-center g-4">
                 <div class="col-md-3 text-center">
                     <a href="{{ $siteSettings['btb_verify_url'] ?? 'https://btbregistration.gov.bd/to-company-info/Nzc/bongo-tanbo-travels' }}" target="_blank" rel="noopener noreferrer">
-                        <img src="{{ asset('assets/images/btb-logo.png') }}" alt="BTB Logo" class="img-fluid" style="max-height: 100px;">
+                        <img src="{{ asset('assets/images/btb-logo.png') }}" alt="BTB Logo" width="200" height="100" class="img-fluid" style="max-height: 100px;">
                     </a>
                 </div>
                 <div class="col-md-9">
@@ -113,7 +113,7 @@
                 <div class="col-md-4">
                     <div class="p-4 border rounded-4 h-100 shadow-sm hover-lift bg-white">
                         <div class="fs-1 text-success mb-3"><i class="{{ $cCard['icon'] ?? 'fas fa-star' }}"></i></div>
-                        <h4 class="fs-5 fw-bold">{{ $cCard['title'] ?? '' }}</h4>
+                        <h3 class="fs-5 fw-bold">{{ $cCard['title'] ?? '' }}</h3>
                         <p class="text-muted mb-0">{{ $cCard['description'] ?? '' }}</p>
                     </div>
                 </div>

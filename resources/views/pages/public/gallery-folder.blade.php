@@ -48,7 +48,7 @@
                             <img src="{{ asset($photo['image']) }}" alt="{{ $photo['title'] }}" loading="lazy" decoding="async" class="w-100" style="height: 240px; object-fit: cover;">
                         </a>
                         <div class="card-body p-3">
-                            <h5 class="h6 fw-bold mb-1">{{ $photo['title'] }}</h5>
+                            <h2 class="h6 fw-bold mb-1">{{ $photo['title'] }}</h2>
                             <p class="text-muted small mb-0">{{ $photo['caption'] }}</p>
                         </div>
                     </div>
@@ -57,7 +57,7 @@
                 <div class="col-12 text-center py-5">
                     <div class="p-5 bg-white rounded-4 shadow-sm">
                         <i class="far fa-folder-open text-muted display-4 mb-3"></i>
-                        <h4 class="fw-bold">No Photos in This Folder Yet</h4>
+                        <h2 class="h4 fw-bold">No Photos in This Folder Yet</h2>
                         <p class="text-muted mb-0">Photos assigned to this folder from Admin Gallery will appear here automatically.</p>
                     </div>
                 </div>
@@ -72,7 +72,7 @@
         <div class="modal-content border-0 bg-dark text-white rounded-4 overflow-hidden">
             <div class="modal-header border-0 py-2 px-3">
                 <div>
-                    <h6 class="mb-0 fw-bold text-white" id="folderLightboxTitle"></h6>
+                    <p class="mb-0 fw-bold text-white" id="folderLightboxTitle"></p>
                     <small class="text-white-50" id="folderLightboxCaption"></small>
                 </div>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -86,7 +86,7 @@
 @endsection
 
 @section('extra_js')
-<script>
+<script nonce="{{ $cspNonce ?? '' }}">
 document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.folder-lightbox-trigger').forEach(trigger => {
         trigger.addEventListener('click', function (e) {

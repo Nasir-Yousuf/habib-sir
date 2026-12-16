@@ -16,6 +16,7 @@
 @section('title', $tour->title . ' | ' . ($siteSettings['company_name'] ?? 'Bongo Tanbo Travels'))
 @section('meta_description', Str::limit(strip_tags($tour->overview), 160))
 @section('meta_image', asset($heroImage))
+@section('canonical_url', route('tours.show', $tour->slug))
 
 @section('structured_data')
 @php
@@ -173,7 +174,7 @@
 
                 <!-- Overview Card -->
                 <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white mb-4">
-                    <h3 class="fw-bold mb-3"><i class="fas fa-info-circle text-success me-2"></i> Tour Overview</h3>
+                    <h2 class="h3 fw-bold mb-3"><i class="fas fa-info-circle text-success me-2"></i> Tour Overview</h2>
                     <div class="text-muted leading-relaxed fs-6">
                         {!! nl2br(e($tour->overview)) !!}
                     </div>
@@ -183,7 +184,7 @@
                 @if($tour->itineraries->count() > 0)
                     <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white mb-4">
                         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-                            <h3 class="fw-bold mb-0"><i class="fas fa-route text-success me-2"></i> Day-by-Day Itinerary</h3>
+                            <h2 class="h3 fw-bold mb-0"><i class="fas fa-route text-success me-2"></i> Day-by-Day Itinerary</h2>
                             <button type="button" class="btn btn-sm btn-outline-success rounded-pill px-3 fw-semibold" id="toggleAllItineraryBtn">
                                 <i class="fas fa-expand-alt me-1"></i> Expand All
                             </button>
@@ -191,7 +192,7 @@
                         <div class="accordion" id="itineraryAccordion">
                             @foreach($tour->itineraries as $index => $item)
                                 <div class="accordion-item border rounded-3 mb-3 overflow-hidden shadow-none">
-                                    <h2 class="accordion-header" id="heading{{ $item->id }}">
+                                    <h3 class="accordion-header" id="heading{{ $item->id }}">
                                         <button class="accordion-button {{ $index === 0 ? '' : 'collapsed' }} fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#collapse{{ $item->id }}" aria-expanded="{{ $index === 0 ? 'true' : 'false' }}" aria-controls="collapse{{ $item->id }}">
                                             <span class="badge bg-success bg-opacity-10 text-success me-3 px-2 py-1">Day {{ $item->day_number }}</span>
                                             {{ $item->title }}
@@ -221,7 +222,7 @@
                 <!-- Tour Photo Gallery (Secondary Tour Images from DB) -->
                 @if($tour->images->count() > 0)
                     <div id="tour-gallery" class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white mb-4" style="scroll-margin-top: 100px;">
-                        <h3 class="fw-bold mb-4"><i class="fas fa-images text-success me-2"></i> Tour Photo Gallery</h3>
+                        <h2 class="h3 fw-bold mb-4"><i class="fas fa-images text-success me-2"></i> Tour Photo Gallery</h2>
                         <div class="row g-3">
                             @foreach($tour->images as $img)
                                 <div class="col-6 col-md-4">
@@ -249,7 +250,7 @@
                 <div id="tour-location-map" class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white mb-4" style="scroll-margin-top: 100px;">
                     <div class="p-4 p-md-5 pb-3 pb-md-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
                         <div>
-                            <h3 class="fw-bold mb-1"><i class="fas fa-map-marked-alt text-success me-2"></i> Tour Location Map</h3>
+                            <h2 class="h3 fw-bold mb-1"><i class="fas fa-map-marked-alt text-success me-2"></i> Tour Location Map</h2>
                             <p class="text-muted fs-7 mb-0"><i class="fas fa-map-pin text-danger me-1"></i> {{ $mapLocation }}</p>
                         </div>
                         <a href="{{ $mapExternalUrl }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-success rounded-pill px-3 fw-semibold">
@@ -270,10 +271,10 @@
 
                 <!-- Inclusions & Exclusions -->
                 <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white mb-4">
-                    <h3 class="fw-bold mb-4"><i class="fas fa-clipboard-check text-success me-2"></i> Inclusions &amp; Exclusions</h3>
+                    <h2 class="h3 fw-bold mb-4"><i class="fas fa-clipboard-check text-success me-2"></i> Inclusions &amp; Exclusions</h2>
                     <div class="row g-4">
                         <div class="col-md-6">
-                            <h5 class="fw-bold text-success mb-3"><i class="fas fa-check-circle me-1"></i> What's Included</h5>
+                            <h3 class="h5 fw-bold text-success mb-3"><i class="fas fa-check-circle me-1"></i> What's Included</h3>
                             <ul class="list-unstyled ps-0 mb-0">
                                 @if(!empty($tour->inclusions) && is_array($tour->inclusions))
                                     @foreach($tour->inclusions as $inc)
@@ -287,7 +288,7 @@
                             </ul>
                         </div>
                         <div class="col-md-6">
-                            <h5 class="fw-bold text-danger mb-3"><i class="fas fa-times-circle me-1"></i> What's Excluded</h5>
+                            <h3 class="h5 fw-bold text-danger mb-3"><i class="fas fa-times-circle me-1"></i> What's Excluded</h3>
                             <ul class="list-unstyled ps-0 mb-0">
                                 @if(!empty($tour->exclusions) && is_array($tour->exclusions))
                                     @foreach($tour->exclusions as $exc)
@@ -311,7 +312,7 @@
                         <!-- Compact Price & Title Header -->
                         <div class="tour-booking-header p-3 px-4 d-flex justify-content-between align-items-center gap-2">
                             <div>
-                                <h4 class="h5 fw-bold mb-0 text-white">Book / Inquire Tour</h4>
+                                <h2 class="h5 fw-bold mb-0 text-white">Book / Inquire Tour</h2>
                                 <span class="fs-8 text-white-50">Fast confirmation within 24 hrs</span>
                             </div>
                             @if($tour->starting_price)
@@ -420,11 +421,11 @@
         <!-- Related Tours Row -->
         @if($relatedTours->count() > 0)
             <div class="mt-5 pt-4">
-                <h3 class="fw-bold mb-4">You May Also Like</h3>
+                <h2 class="h3 fw-bold mb-4">You May Also Like</h2>
                 <div class="row g-4">
                     @foreach($relatedTours as $rel)
                         <div class="col-md-4">
-                            @include('components.tour-card', ['tour' => $rel])
+                            @include('components.tour-card', ['tour' => $rel, 'headingTag' => 'h3'])
                         </div>
                     @endforeach
                 </div>
@@ -450,7 +451,7 @@
 @endsection
 
 @section('extra_js')
-<script>
+<script nonce="{{ $cspNonce ?? '' }}">
 document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.tour-gallery-item').forEach(el => {
         el.addEventListener('click', function (e) {

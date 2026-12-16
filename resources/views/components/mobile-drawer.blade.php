@@ -9,7 +9,7 @@
     <!-- Top Row: Logo & Close Button -->
     <div class="d-flex justify-content-between align-items-center pb-3 mb-3 border-bottom">
         <a href="{{ route('home') }}" class="d-flex align-items-center gap-2">
-            <img src="{{ asset($siteSettings['site_logo'] ?? 'assets/images/logo.webp') }}" alt="Logo" width="40" height="40">
+            <img src="{{ \App\Services\SiteCacheService::uiLogoUrl($siteSettings['site_logo'] ?? null) }}" alt="Logo" width="40" height="38">
             <span class="fw-bold text-dark fs-6">{{ $siteSettings['company_name'] ?? 'Bongo Tanbo' }}</span>
         </a>
         <button class="offcanvas-close-btn" id="mobileCloseBtn" aria-label="Close menu">&times;</button>
@@ -62,7 +62,9 @@
                     <li><a href="{{ route('admin.dashboard', [], false) }}" class="text-success fw-bold"><i class="fas fa-user-shield me-1"></i> Admin Dashboard</a></li>
                 @else
                     <li><a href="{{ route('my-bookings', [], false) }}" class="text-success fw-bold"><i class="fas fa-suitcase-rolling me-1"></i> My Bookings &amp; Trips</a></li>
-                    <li><a href="{{ route('login.admin', [], false) }}" class="text-success fw-bold"><i class="fas fa-user-shield me-1"></i> Login as Admin</a></li>
+                    @if(config('app.demo_admin_login'))
+                        <li><a href="{{ route('login.admin', [], false) }}" class="text-success fw-bold"><i class="fas fa-user-shield me-1"></i> Login as Admin</a></li>
+                    @endif
                 @endif
                 <li>
                     <form action="{{ route('logout', [], false) }}" method="POST" class="d-inline">
@@ -73,7 +75,9 @@
                     </form>
                 </li>
             @else
-                <li><a href="{{ route('login.admin', [], false) }}" class="text-success fw-bold"><i class="fas fa-user-shield me-1"></i> Login as Admin</a></li>
+                @if(config('app.demo_admin_login'))
+                    <li><a href="{{ route('login.admin', [], false) }}" class="text-success fw-bold"><i class="fas fa-user-shield me-1"></i> Login as Admin</a></li>
+                @endif
                 <li><a href="{{ route('login', [], false) }}"><i class="far fa-user me-1"></i> Sign In</a></li>
                 <li><a href="{{ route('register', [], false) }}" class="text-success fw-bold"><i class="fas fa-user-plus me-1"></i> Create Account</a></li>
             @endauth
@@ -90,7 +94,7 @@
                 <a href="#" class="btn btn-sm btn-outline-secondary rounded-pill px-2 py-0 fs-8 lang-option" data-lang="ja">日本語</a>
             </div>
         </div>
-        <a href="{{ route('tailor-made') }}" class="theme-btn w-100 justify-content-center mb-3">
+        <a href="{{ route('tailor-made') }}" class="theme-btn w-100 justify-content-center mb-3" aria-label="Book a tailor-made tour now">
             Book Now <i class="far fa-calendar-check ms-1"></i>
         </a>
         <div class="d-flex flex-column gap-2 text-muted fs-7">

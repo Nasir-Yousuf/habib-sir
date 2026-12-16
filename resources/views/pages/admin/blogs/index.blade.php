@@ -15,7 +15,7 @@
                     </div>
                 </div>
                 <div class="col-8 col-sm-4">
-                    <select name="is_published" class="form-select form-select-sm" onchange="this.form.submit()">
+                    <select name="is_published" class="form-select form-select-sm" data-auto-submit="1">
                         <option value="">All Statuses</option>
                         <option value="1" {{ request('is_published') === '1' ? 'selected' : '' }}>Published</option>
                         <option value="0" {{ request('is_published') === '0' ? 'selected' : '' }}>Draft</option>

@@ -97,3 +97,8 @@ services:
         value: gemini-3-flash-preview
       - key: TRUSTED_PROXIES
         value: "*"
+      # Temporary reviewer demo admin login (set DEMO_ADMIN_LOGIN=false after final client approval)
+      - key: DEMO_ADMIN_LOGIN
+        value: "true"
+      - key: DEMO_ADMIN_ACCESS_CODE
+        sync: false

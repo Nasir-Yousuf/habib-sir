@@ -17,7 +17,7 @@
                 </div>
 
                 <div class="col-8 col-sm-4">
-                    <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+                    <select name="status" class="form-select form-select-sm" data-auto-submit="1">
                         <option value="">All Statuses</option>
                         <option value="pending" {{ request('status') == 'pending' ? 'selected' : '' }}>Pending</option>
                         <option value="contacted" {{ request('status') == 'contacted' ? 'selected' : '' }}>Contacted</option>
@@ -99,7 +99,7 @@
                                     @if($b->status === 'confirmed') text-success bg-success bg-opacity-10 
                                     @elseif($b->status === 'cancelled') text-danger bg-danger bg-opacity-10 
                                     @else text-warning bg-warning bg-opacity-10 @endif" 
-                                    onchange="this.form.submit()">
+                                    data-auto-submit="1">
                                     <option value="pending" {{ $b->status === 'pending' ? 'selected' : '' }}>Pending</option>
                                     <option value="contacted" {{ $b->status === 'contacted' ? 'selected' : '' }}>Contacted</option>
                                     <option value="confirmed" {{ $b->status === 'confirmed' ? 'selected' : '' }}>Confirmed</option>
@@ -202,7 +202,7 @@
                     @if($b->status === 'confirmed') text-success bg-success bg-opacity-10 
                     @elseif($b->status === 'cancelled') text-danger bg-danger bg-opacity-10 
                     @else text-warning bg-warning bg-opacity-10 @endif" 
-                    onchange="this.form.submit()">
+                    data-auto-submit="1">
                     <option value="pending" {{ $b->status === 'pending' ? 'selected' : '' }}>Pending</option>
                     <option value="contacted" {{ $b->status === 'contacted' ? 'selected' : '' }}>Contacted</option>
                     <option value="confirmed" {{ $b->status === 'confirmed' ? 'selected' : '' }}>Confirmed</option>
@@ -312,7 +312,7 @@
 @endsection
 
 @section('extra_js')
-<script>
+<script nonce="{{ $cspNonce ?? '' }}">
 document.addEventListener('DOMContentLoaded', function () {
     const detailBtns = document.querySelectorAll('.view-booking-btn');
     detailBtns.forEach(btn => {

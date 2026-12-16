@@ -131,7 +131,7 @@
 @endsection
 
 @section('extra_js')
-<script>
+<script nonce="{{ $cspNonce ?? '' }}">
 document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.edit-div-btn').forEach(btn => {
         btn.addEventListener('click', function () {

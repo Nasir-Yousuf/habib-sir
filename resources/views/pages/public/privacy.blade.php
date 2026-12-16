@@ -2,6 +2,7 @@
 
 @section('title', 'Privacy Policy | Bongo Tanbo Travels')
 @section('meta_description', 'Read the Bongo Tanbo Travels Privacy Policy and General Service Policy covering booking data protection, cookies, and traveler rights.')
+@section('canonical_url', route('privacy'))
 
 @section('content')
 @php

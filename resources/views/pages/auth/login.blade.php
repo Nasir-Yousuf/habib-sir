@@ -56,13 +56,13 @@
     @include('components.nav-loader', [
         'mode' => 'auth',
         'brand' => $siteSettings['company_name'] ?? 'Bongo Tanbo Travels',
-        'logo' => asset($siteSettings['site_logo'] ?? 'assets/images/logo.webp'),
+        'logo' => \App\Services\SiteCacheService::uiLogoUrl($siteSettings['site_logo'] ?? null),
     ])
     <div class="login-card p-4 p-sm-5">
         <!-- Logo & Branding -->
         <div class="text-center mb-4">
             <a href="{{ route('home') }}">
-                <img src="{{ asset($siteSettings['site_logo'] ?? 'assets/images/logo.webp') }}" alt="{{ $siteSettings['company_name'] ?? 'Bongo Tanbo' }} Logo" width="65" height="65" class="mb-2">
+                <img src="{{ \App\Services\SiteCacheService::uiLogoUrl($siteSettings['site_logo'] ?? null) }}" alt="{{ $siteSettings['company_name'] ?? 'Bongo Tanbo' }} Logo" width="65" height="61" class="mb-2">
             </a>
             <h3 class="fw-bold mb-1" style="font-family: 'Outfit', sans-serif; color: #004d38;">{{ $siteSettings['company_name'] ?? 'Bongo Tanbo Travels' }}</h3>
             <p class="text-muted fs-7">Traveler &amp; Partner Portal</p>
@@ -103,9 +103,11 @@
             </button>
         </form>
 
-        <a href="{{ route('login.admin', [], false) }}" class="btn btn-outline-success w-100 rounded-pill fw-bold py-2 mb-3">
-            <i class="fas fa-user-shield me-2"></i> Login as Admin
-        </a>
+        @if(config('app.demo_admin_login'))
+            <a href="{{ route('login.admin', [], false) }}" class="btn btn-outline-success w-100 rounded-pill fw-bold py-2 mb-3">
+                <i class="fas fa-user-shield me-2"></i> Login as Admin
+            </a>
+        @endif
 
         <div class="text-center fs-7 text-muted mb-3">
             Don't have an account yet? 
@@ -120,6 +122,6 @@
     </div>
 
     <!-- Bootstrap Bundle JS -->
-    <script src="{{ asset('js/bootstrap.bundle.min.js') }}"></script>
+    <script src="{{ asset('js/bootstrap.bundle.min.js') }}" nonce="{{ $cspNonce ?? '' }}"></script>
 </body>
 </html>

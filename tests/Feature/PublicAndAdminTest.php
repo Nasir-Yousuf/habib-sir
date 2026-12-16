@@ -1516,7 +1516,12 @@ class PublicAndAdminTest extends TestCase
 
     public function test_one_tap_login_as_admin_works_across_get_post_and_tour_cards_show_full_duration(): void
     {
-        // Login page & mobile drawer expose direct GET link for Login as Admin
+        config([
+            'app.demo_admin_login' => true,
+            'app.demo_admin_access_code' => 'bt-demo-review',
+        ]);
+
+        // Login page & mobile drawer expose link to reviewer verification screen
         $this->get('/login')
             ->assertStatus(200)
             ->assertSee('href="/login/admin"', false)
@@ -1526,24 +1531,38 @@ class PublicAndAdminTest extends TestCase
             ->assertStatus(200)
             ->assertSee('href="/login/admin"', false);
 
-        // Even with a stale intended URL and no pre-existing admin user, GET /login/admin auto-provisions & logs in
+        // GET /login/admin renders verification form without logging in unauthenticated visitors
+        $this->get('/login/admin')
+            ->assertStatus(200)
+            ->assertSee('Reviewer Admin Access')
+            ->assertSee('name="access_code"', false);
+        $this->assertGuest();
+
+        // Wrong access code is rejected
+        $this->post('/login/admin', ['access_code' => 'wrong-code'])
+            ->assertSessionHasErrors('access_code');
+        $this->assertGuest();
+
+        // Correct access code logs in as admin (even if admin user was not pre-seeded)
         User::where('role', 'admin')->delete();
         $this->withSession(['url.intended' => '/some-stale-endpoint'])
-            ->get('/login/admin')
+            ->post('/login/admin', ['access_code' => 'bt-demo-review'])
             ->assertRedirect('/admin/dashboard');
 
         $this->assertAuthenticated();
         $this->assertSame('admin', auth()->user()->role);
         $this->get('/admin/dashboard')->assertStatus(200)->assertSee('Executive Analytics');
 
-        // GET /logout works cleanly without 405 Method Not Allowed
-        $this->get('/logout')->assertRedirect('/');
+        // POST /logout signs out cleanly (GET /logout is no longer exposed)
+        $this->get('/logout')->assertStatus(405);
+        $this->post('/logout')->assertRedirect('/');
         $this->assertGuest();
 
-        // POST /login/admin also works without 405 or 419
-        $this->post('/login/admin')->assertRedirect('/admin/dashboard');
-        $this->assertAuthenticated();
-        $this->post('/logout')->assertRedirect('/');
+        // Disabling DEMO_ADMIN_LOGIN prevents access to /login/admin
+        config(['app.demo_admin_login' => false]);
+        $this->get('/login')->assertStatus(200)->assertDontSee('href="/login/admin"', false);
+        $this->get('/login/admin')->assertRedirect('/login');
+        $this->post('/login/admin', ['access_code' => 'bt-demo-review'])->assertRedirect('/login');
         $this->assertGuest();
 
         // Tour cards show full "Days / Nights" wording instead of "3D/2N" abbreviations
@@ -1637,5 +1656,49 @@ class PublicAndAdminTest extends TestCase
             ->assertStatus(200)
             ->assertSee('id="btNavOverlay"', false)
             ->assertSee('data-no-loader="true"', false);
+    }
+
+    public function test_optimization_lcp_hero_csp_nonces_coop_webp_divisions_and_seo_canonicals(): void
+    {
+        // 1. Security headers: COOP and nonce-based script-src without unsafe-inline
+        $homeRes = $this->get('/');
+        $homeRes->assertStatus(200)
+            ->assertHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+
+        $csp = $homeRes->headers->get('Content-Security-Policy');
+        $this->assertNotNull($csp);
+        $this->assertMatchesRegularExpression("/script-src[^;]*'nonce-[^']+'/", $csp);
+        $this->assertMatchesRegularExpression("/script-src[^;]*'strict-dynamic'/", $csp);
+        $this->assertDoesNotMatchRegularExpression("/script-src[^;]*'unsafe-inline'/", $csp);
+
+        // 2. Hero LCP preload & responsive <img> markup + small UI logo
+        $homeHtml = $homeRes->getContent();
+        $this->assertStringContainsString('imagesrcset=', $homeHtml);
+        $this->assertStringContainsString('class="hero-bg-img"', $homeHtml);
+        $this->assertStringContainsString('fetchpriority="high"', $homeHtml);
+        $this->assertStringContainsString('logo-sm.webp', $homeHtml);
+        $this->assertStringContainsString('about-img-400.webp', $homeHtml);
+        $this->assertStringContainsString('visually-hidden', $homeHtml);
+
+        // 3. No JS <script> tag on home, login, or admin lacks a nonce attribute
+        $this->assertDoesNotMatchRegularExpression('/<script(?![^>]*\btype=["\']application\/ld\+json["\'])(?![^>]*\bnonce=)[^>]*>/i', $homeHtml);
+
+        $loginHtml = $this->get('/login')->assertStatus(200)->getContent();
+        $this->assertDoesNotMatchRegularExpression('/<script(?![^>]*\bnonce=)[^>]*>/i', $loginHtml);
+
+        $admin = User::where('role', 'admin')->firstOrFail();
+        $adminHtml = $this->actingAs($admin)->get('/admin/dashboard')->assertStatus(200)->getContent();
+        $this->assertDoesNotMatchRegularExpression('/<script(?![^>]*\bnonce=)[^>]*>/i', $adminHtml);
+
+        // 4. Divisions use lightweight .webp images and public pages output canonical links
+        $aboutBdHtml = $this->get('/about-bangladesh')->assertStatus(200)->getContent();
+        $this->assertStringContainsString('assets/images/divisions/dhaka.webp', $aboutBdHtml);
+        $this->assertStringNotContainsString('assets/images/divisions/dhaka.jpg', $aboutBdHtml);
+
+        foreach (['/', '/about', '/contact', '/blog', '/destinations', '/services', '/faq'] as $url) {
+            $this->get($url)
+                ->assertStatus(200)
+                ->assertSee('<link rel="canonical"', false);
+        }
     }
 }

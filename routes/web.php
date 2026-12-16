@@ -120,10 +120,11 @@ Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots');
 */
 Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [LoginController::class, 'login'])->middleware('throttle:5,1')->name('login.submit');
-Route::match(['get', 'post'], '/login/admin', [LoginController::class, 'loginAsAdmin'])->name('login.admin');
+Route::get('/login/admin', [LoginController::class, 'showAdminDemoForm'])->name('login.admin');
+Route::post('/login/admin', [LoginController::class, 'loginAsAdmin'])->middleware('throttle:5,1')->name('login.admin.submit');
 Route::get('/register', [RegisterController::class, 'showRegistrationForm'])->name('register');
 Route::post('/register', [RegisterController::class, 'register'])->middleware('throttle:5,1')->name('register.submit');
-Route::match(['get', 'post'], '/logout', [LoginController::class, 'logout'])->name('logout');
+Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
 Route::middleware('guest')->group(function () {
     Route::get('/forgot-password', [ForgotPasswordController::class, 'showLinkRequestForm'])->name('password.request');

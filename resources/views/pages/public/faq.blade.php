@@ -2,6 +2,7 @@
 
 @section('title', 'Frequently Asked Questions | FAQ | Bongo Tanbo Travels')
 @section('meta_description', 'Find answers to common questions about booking tours, customizing itineraries, travel insurance, visas, and traveling across Bangladesh and Japan.')
+@section('canonical_url', route('faq'))
 
 @section('content')
 <!-- Page Banner -->

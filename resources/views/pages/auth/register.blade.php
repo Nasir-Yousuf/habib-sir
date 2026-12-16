@@ -1,6 +1,6 @@
 @php
     $siteBrand = $siteSettings['company_name'] ?? 'Bongo Tanbo Travels';
-    $siteLogo = asset($siteSettings['site_logo'] ?? 'assets/images/logo.webp');
+    $siteLogo = \App\Services\SiteCacheService::uiLogoUrl($siteSettings['site_logo'] ?? null);
 @endphp
 <!doctype html>
 <html lang="en">
@@ -136,6 +136,6 @@
     </div>
 
     <!-- Bootstrap Bundle JS -->
-    <script src="{{ asset('js/bootstrap.bundle.min.js') }}"></script>
+    <script src="{{ asset('js/bootstrap.bundle.min.js') }}" nonce="{{ $cspNonce ?? '' }}"></script>
 </body>
 </html>

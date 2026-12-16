@@ -4,6 +4,7 @@
 @section('meta_description', Str::limit(strip_tags($blog->excerpt), 160))
 @section('meta_image', asset($blog->featured_image ?? 'assets/images/blog-1.webp'))
 @section('og_type', 'article')
+@section('canonical_url', route('blog.show', $blog->slug))
 
 @section('structured_data')
 @php
@@ -66,17 +67,17 @@
             <!-- Sidebar -->
             <div class="col-lg-4">
                 <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
-                    <h5 class="fw-bold mb-3">Recent Stories</h5>
+                    <h2 class="h5 fw-bold mb-3">Recent Stories</h2>
                     <div class="d-flex flex-column gap-3">
                         @foreach($recentBlogs as $rb)
                             <div class="d-flex gap-3 align-items-center">
                                 <img src="{{ asset($rb->featured_image ?? 'assets/images/blog-1.webp') }}" alt="{{ $rb->title }}" loading="lazy" decoding="async" class="rounded-3 object-fit-cover" width="70" height="70">
                                 <div>
-                                    <h6 class="fs-7 fw-bold mb-1">
+                                    <h3 class="fs-7 fw-bold mb-1">
                                         <a href="{{ route('blog.show', $rb->slug) }}" class="text-dark text-decoration-none">
                                             {{ Str::limit($rb->title, 45) }}
                                         </a>
-                                    </h6>
+                                    </h3>
                                     <span class="fs-8 text-muted">{{ $rb->published_at ? $rb->published_at->format('M d, Y') : '' }}</span>
                                 </div>
                             </div>
@@ -85,7 +86,7 @@
                 </div>
 
                 <div class="card border-0 shadow-sm rounded-4 p-4 text-white" style="background-color: var(--theme-dark-green, #006a4e);">
-                    <h5 class="fw-bold text-white mb-2">Plan Your Custom Journey</h5>
+                    <h2 class="h5 fw-bold text-white mb-2">Plan Your Custom Journey</h2>
                     <p class="text-white-50 fs-7 mb-3">Looking for a tailored tour based on this guide? Inquire now with our advisors.</p>
                     <a href="{{ route('contact.index') }}" class="btn btn-light text-success fw-bold rounded-pill w-100">
                         Inquire Today

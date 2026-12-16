@@ -98,7 +98,7 @@
 @endsection
 
 @section('extra_js')
-<script>
+<script nonce="{{ $cspNonce ?? '' }}">
 document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.archive-lightbox-trigger').forEach(function (trigger) {
         trigger.addEventListener('click', function (e) {

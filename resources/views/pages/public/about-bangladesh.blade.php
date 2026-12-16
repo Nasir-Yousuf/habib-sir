@@ -2,6 +2,7 @@
 
 @section('title', 'About Bangladesh | Land of Rivers, Heritage & Districts | Bongo Tanbo Travels')
 @section('meta_description', 'Discover Bangladesh: 8 divisions, 64 districts, 700+ rivers, 120 km+ Cox’s Bazar sea beach, UNESCO heritage sites, six unique seasons, and vibrant festivals.')
+@section('canonical_url', route('about.bangladesh'))
 
 @section('extra_css')
 <style>
@@ -110,12 +111,12 @@
         ['icon' => 'fas fa-palette', 'title' => 'Nakshi Kantha', 'desc' => 'Intricately hand-stitched embroidered quilts rich with rural folk motifs, poetry, and generational storytelling.'],
     ];
     $bdLandscapes = !empty($bdContent['landscapes']) ? $bdContent['landscapes'] : [
-        ['tag' => 'World Record', 'title' => "Cox's Bazar", 'icon' => 'fas fa-umbrella-beach', 'img' => 'assets/images/hero-coxs-bazar.jpg', 'slug' => 'coxs-bazar', 'desc' => "The world's longest unbroken natural sandy sea beach, stretching over 120 kilometers along the Bay of Bengal."],
+        ['tag' => 'World Record', 'title' => "Cox's Bazar", 'icon' => 'fas fa-umbrella-beach', 'img' => 'assets/images/hero-coxs-bazar.webp', 'slug' => 'coxs-bazar', 'desc' => "The world's longest unbroken natural sandy sea beach, stretching over 120 kilometers along the Bay of Bengal."],
         ['tag' => 'UNESCO Site', 'title' => 'The Sundarbans', 'icon' => 'fas fa-tree', 'img' => 'assets/images/sundorbon.webp', 'slug' => 'the-sundarbans', 'desc' => 'The largest mangrove forest on Earth, home to the Royal Bengal Tiger, spotted deer, and extraordinary birdlife.'],
         ['tag' => 'Hill Tracts', 'title' => 'Bandarban', 'icon' => 'fas fa-mountain', 'img' => 'assets/images/hero-bandarban.webp', 'slug' => 'bandarban-hill-district', 'desc' => 'A dramatic landscape of cloud-kissed rolling hills, cascading waterfalls, and indigenous tribal cultures.'],
         ['tag' => 'Tea Country', 'title' => 'Srimangal', 'icon' => 'fas fa-leaf', 'img' => 'assets/images/tea-garden.webp', 'slug' => 'srimangal-tea-garden', 'desc' => 'Vast rolling tea gardens and lush rainforest wetlands. The "Tea Capital" is a paradise for nature lovers.'],
         ['tag' => 'Lake & Hills', 'title' => 'Kaptai Lake', 'icon' => 'fas fa-water', 'img' => 'assets/images/kaptai-lake.webp', 'slug' => 'kaptai-lake-rangamati', 'desc' => "Bangladesh's largest man-made lake in Rangamati, surrounded by lush green hills, tribal villages, and serene boat journeys."],
-        ['tag' => 'Village Life', 'title' => 'Rural Bangladesh', 'icon' => 'fas fa-seedling', 'img' => 'assets/images/divisions/mymensingh.jpg', 'slug' => null, 'desc' => 'Experience the authentic charm of traditional village life with emerald paddy fields, artisans, and warm hospitality.'],
+        ['tag' => 'Village Life', 'title' => 'Rural Bangladesh', 'icon' => 'fas fa-seedling', 'img' => 'assets/images/divisions/mymensingh.webp', 'slug' => null, 'desc' => 'Experience the authentic charm of traditional village life with emerald paddy fields, artisans, and warm hospitality.'],
     ];
     $bdSeasons = !empty($bdContent['seasons']) ? $bdContent['seasons'] : [
         ['name' => 'Summer', 'period' => 'April – June', 'icon' => 'fas fa-sun', 'bg' => '#fff7ed', 'color' => '#ea580c', 'desc' => 'Warm sunshine with tropical flavors of sweet mango, lychee, and jackfruit.'],

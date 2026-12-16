@@ -27,13 +27,6 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'admin' => \App\Http\Middleware\EnsureAdminMiddleware::class,
         ]);
-
-        // TODO: Remove temporary pre-launch demo CSRF exemptions before moving to final production hosting.
-        $middleware->validateCsrfTokens(except: [
-            'login/admin',
-            'logout',
-            'admin/*',
-        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

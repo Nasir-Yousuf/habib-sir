@@ -15,7 +15,7 @@
                     </div>
                 </div>
                 <div class="col-8 col-sm-4">
-                    <select name="is_active" class="form-select form-select-sm" onchange="this.form.submit()">
+                    <select name="is_active" class="form-select form-select-sm" data-auto-submit="1">
                         <option value="">All Statuses</option>
                         <option value="1" {{ request('is_active') === '1' ? 'selected' : '' }}>Active</option>
                         <option value="0" {{ request('is_active') === '0' ? 'selected' : '' }}>Hidden</option>
@@ -208,7 +208,7 @@
 @endsection
 
 @section('extra_js')
-<script>
+<script nonce="{{ $cspNonce ?? '' }}">
 document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.edit-faq-btn').forEach(btn => {
         btn.addEventListener('click', function () {

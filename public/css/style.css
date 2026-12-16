@@ -1,3 +1,28 @@
+@charset "UTF-8";
+
+/* Font Awesome 6.5.1 font-display: swap overrides (eliminates FOIT / font-display delay) */
+@font-face {
+  font-family: "Font Awesome 6 Free";
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url("https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/webfonts/fa-solid-900.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Font Awesome 6 Free";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/webfonts/fa-regular-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Font Awesome 6 Brands";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/webfonts/fa-brands-400.woff2") format("woff2");
+}
+
 /* ==========================================================================
    BONGO TANBO TRAVELS - HOMEPAGE STYLESHEET
    Built with Bootstrap 5 (Latest Stable 5.3.3)
@@ -89,7 +114,7 @@ h1, h2, h3, h4, h5, h6 {
 a {
   color: inherit;
   text-decoration: none;
-  transition: var(--transition-fast);
+  transition: color 0.25s ease-in-out, background-color 0.25s ease-in-out, opacity 0.25s ease-in-out;
 }
 
 a:hover {
@@ -351,7 +376,7 @@ ul {
 .section-title span.sub-title,
 .section-title > span {
   display: inline-block;
-  color: var(--theme-color);
+  color: #b5322b;
   font-size: 15px;
   font-weight: 800;
   text-transform: uppercase;
@@ -984,7 +1009,7 @@ ul {
   position: fixed;
   top: 0;
   right: -340px;
-  width: 320px;
+  width: min(320px, 88vw);
   height: 100%;
   background: #ffffff;
   z-index: 9999;
@@ -1005,6 +1030,7 @@ ul {
   width: 100%;
   height: 100%;
   background: rgba(0, 0, 0, 0.6);
+  -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
   z-index: 9998;
   opacity: 0;
@@ -1099,6 +1125,17 @@ ul {
   background-repeat: no-repeat;
   padding: 110px 0 150px;
   overflow: hidden;
+}
+
+.hero-bg-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  z-index: 0;
+  pointer-events: none;
 }
 
 @media (max-width: 991px) {
@@ -1300,6 +1337,7 @@ ul {
   height: 52px;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.15);
+  -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
   border: 1px solid rgba(255, 255, 255, 0.25);
   color: #ffffff;
@@ -1428,7 +1466,7 @@ ul {
   display: block;
   font-size: 13px;
   font-weight: 700;
-  color: #8c979e;
+  color: #4e5d66;
   text-transform: uppercase;
   letter-spacing: 0.5px;
   margin-bottom: 2px;
@@ -2051,7 +2089,8 @@ ul {
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
 }
 
-.about-tagline-quote h5 {
+.about-tagline-quote h5,
+.about-tagline-quote .about-tagline-quote-text {
   font-size: 18px;
   font-weight: 700;
   color: #173e2b;
@@ -2088,7 +2127,8 @@ ul {
 
 .about-bottom-cta .client-group img {
   height: 48px;
-  width: auto;
+  width: 142px;
+  object-fit: contain;
 }
 
 /* --------------------------------------------------------------------------
@@ -2229,6 +2269,7 @@ ul {
   box-shadow: 0 10px 25px rgba(191, 229, 189, 0.3);
 }
 
+.choose-card h3,
 .choose-card h4 {
   color: #ffffff;
   font-size: 20px;
@@ -2295,6 +2336,8 @@ ul {
   flex-grow: 1;
 }
 
+.tour-box-items .content h2,
+.tour-box-items .content h3,
 .tour-box-items .content h4 {
   font-size: 17px;
   font-weight: 700;
@@ -2303,10 +2346,14 @@ ul {
   flex-grow: 1;
 }
 
+.tour-box-items .content h2 a,
+.tour-box-items .content h3 a,
 .tour-box-items .content h4 a {
   color: var(--heading-color);
 }
 
+.tour-box-items .content h2 a:hover,
+.tour-box-items .content h3 a:hover,
 .tour-box-items .content h4 a:hover {
   color: var(--theme-color);
 }
@@ -2318,7 +2365,7 @@ ul {
   border-top: 1px solid #f0f3f6;
   padding-top: 12px;
   font-size: 13px;
-  color: #717d77;
+  color: #525e58;
   font-weight: 600;
 }
 
@@ -2359,6 +2406,8 @@ ul {
   .tour-box-items .content {
     padding: 12px 10px;
   }
+  .tour-box-items .content h2,
+  .tour-box-items .content h3,
   .tour-box-items .content h4 {
     font-size: 13.5px;
     line-height: 1.3;
@@ -2694,6 +2743,7 @@ ul {
   flex: 1;
 }
 
+.destination-feature-box .content h3,
 .destination-feature-box .content h5 {
   font-size: 15px;
   font-weight: 700;
@@ -2707,7 +2757,7 @@ ul {
   align-items: center;
   font-size: 12px;
   font-weight: 700;
-  color: var(--theme-color);
+  color: #b5322b;
   transition: transform 0.25s ease, color 0.25s ease;
 }
 
@@ -3179,8 +3229,8 @@ ul {
 -------------------------------------------------------------------------- */
 .back-to-top {
   position: fixed;
-  bottom: 30px;
-  right: 30px;
+  bottom: 214px;
+  right: 28px;
   width: 46px;
   height: 46px;
   border-radius: 50%;
@@ -3242,6 +3292,7 @@ ul {
   align-items: center;
   gap: 10px;
   background: rgba(255, 255, 255, 0.92);
+  -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
   padding: 6px 12px;
   border-radius: 50px;
@@ -3341,7 +3392,7 @@ body {
 
 @media (max-width: 768px) {
   .back-to-top {
-    bottom: 20px;
+    bottom: 200px;
     right: 16px;
   }
   .cursor-toggle-wrapper {
@@ -3368,7 +3419,7 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  transition: opacity 0.45s cubic-bezier(0.2, 0, 0.1, 1), visibility 0.45s;
+  transition: opacity 0.28s cubic-bezier(0.2, 0, 0.1, 1);
   pointer-events: none;
 }
 
@@ -3376,6 +3427,11 @@ body {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
+}
+
+.preloader.loaded,
+.preloader.loaded * {
+  animation: none !important;
 }
 
 /* VARIANT 1: Classic Sky & Earth */
@@ -3429,8 +3485,10 @@ body {
 
 .v1 .cloud {
   position: absolute;
+  left: 0;
   font-size: 50px;
   color: rgba(0, 106, 78, 0.08);
+  will-change: transform;
   animation: v1floatClouds 15s infinite linear;
 }
 
@@ -3466,11 +3524,16 @@ body {
   animation: v1wave 1.5s infinite ease-in-out;
   display: inline-block;
   color: #1a1a1a;
+  will-change: transform, opacity;
+}
+
+.v1 .txt-loading span:nth-child(even) {
+  color: var(--theme-color, #d34038);
 }
 
 .v1 .preloader-subtitle {
   letter-spacing: 10px;
-  color: #fb5b32;
+  color: #c43814;
   z-index: 10;
 }
 
@@ -3485,18 +3548,18 @@ body {
 }
 
 @keyframes v1floatClouds {
-  from { left: -150px; }
-  to { left: 110%; }
+  from { transform: translate3d(-150px, 0, 0); }
+  to { transform: translate3d(calc(100vw + 150px), 0, 0); }
 }
 
 @keyframes v1wave {
   0%, 100% {
-    transform: translateY(0);
-    color: #1a1a1a;
+    transform: translate3d(0, 0, 0);
+    opacity: 0.85;
   }
   50% {
-    transform: translateY(-10px);
-    color: var(--theme-color, #d34038);
+    transform: translate3d(0, -10px, 0);
+    opacity: 1;
   }
 }
 
@@ -4898,5 +4961,39 @@ body {
 @media (min-width: 992px) {
   .w-lg-auto {
     width: auto !important;
+  }
+}
+
+/* ==========================================================================
+   21. ACCESSIBILITY: KEYBOARD FOCUS & REDUCED MOTION PREFERENCES
+   ========================================================================== */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--theme-dark-green, #006a4e);
+  outline-offset: 2px;
+}
+
+.blog-cat-badge {
+  background-color: #eaf4ef !important;
+  color: #005a42 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+  .preloader *,
+  .plane-shape-1,
+  .plane-shape-2,
+  .about-experience-box,
+  .fab-pulse-ring,
+  .fab-status-ping {
+    animation: none !important;
   }
 }

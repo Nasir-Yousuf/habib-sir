@@ -2,6 +2,7 @@
 
 @section('title', $service->title . ' | Services | ' . ($siteSettings['company_name'] ?? 'Bongo Tanbo Travels'))
 @section('meta_description', $service->description ?: ($service->title . ' travel service by ' . ($siteSettings['company_name'] ?? 'Bongo Tanbo Travels')))
+@section('canonical_url', route('services.show', $slug))
 
 @section('content')
 @php
@@ -69,7 +70,7 @@
 
             <div class="col-lg-4">
                 <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
-                    <h4 class="h5 fw-bold mb-3">All Services</h4>
+                    <h2 class="h5 fw-bold mb-3">All Services</h2>
                     <div class="list-group list-group-flush">
                         @foreach($allServices as $serviceSlug => $item)
                             <a href="{{ route('services.show', $serviceSlug) }}"
@@ -83,7 +84,7 @@
                 </div>
 
                 <div class="card border-0 shadow-sm rounded-4 p-4 text-white" style="background: linear-gradient(135deg, #004d38 0%, #0e1b27 100%);">
-                    <h4 class="h5 fw-bold text-white mb-2">Need Quick Assistance?</h4>
+                    <h2 class="h5 fw-bold text-white mb-2">Need Quick Assistance?</h2>
                     <p class="small text-white-50 mb-3">
                         Speak directly with our Bangladesh or Japan travel coordinators for personalized support with {{ strtolower($service->title) }}.
                     </p>

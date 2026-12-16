@@ -2,6 +2,7 @@
 
 @section('title', 'Explore Destinations | Bongo Tanbo Travels')
 @section('meta_description', 'Discover iconic travel destinations in Bangladesh and Japan, from the mangrove waterways of Sundarbans to the neon skylines of Tokyo.')
+@section('canonical_url', route('destinations.index'))
 
 @section('content')
 <div class="page-banner bg-dark text-white py-5 position-relative" style="background: linear-gradient(rgba(14,27,39,0.85), rgba(14,27,39,0.85)), url('{{ asset($siteSettings['destinations_banner'] ?? 'assets/images/kaptai-lake.webp') }}') center/cover;">
@@ -31,11 +32,11 @@
                         </div>
                         <div class="card-body p-4 d-flex flex-column justify-content-between">
                             <div>
-                                <h3 class="fs-5 fw-bold mb-1">
+                                <h2 class="fs-5 fw-bold mb-1">
                                     <a href="{{ route('destinations.show', $dest->slug) }}" class="text-dark text-decoration-none">
                                         {{ $dest->name }}
                                     </a>
-                                </h3>
+                                </h2>
                                 @if($dest->tagline)
                                     <p class="destination-tagline text-success fs-7 fw-semibold mb-2">{{ $dest->tagline }}</p>
                                 @endif
@@ -54,7 +55,7 @@
                 <div class="col-12">
                     <div class="card border-0 shadow-sm rounded-4 p-5 text-center bg-white">
                         <i class="fas fa-map-marked-alt text-muted display-5 mb-3"></i>
-                        <h3 class="h5 fw-bold mb-1">No Destinations Available Right Now</h3>
+                        <h2 class="h5 fw-bold mb-1">No Destinations Available Right Now</h2>
                         <p class="text-muted mb-3">Destinations across Bangladesh and Japan will be published soon.</p>
                         <div>
                             <a href="{{ route('tailor-made') }}" class="theme-btn">Request Custom Itinerary</a>

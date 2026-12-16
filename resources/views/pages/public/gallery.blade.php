@@ -2,6 +2,7 @@
 
 @section('title', 'Photo Gallery & Travel Archive | Bongo Tanbo Travels')
 @section('meta_description', 'Explore moments, cultural festivals, wilderness landscapes, and traveler memories captured across Bangladesh and Japan.')
+@section('canonical_url', route('gallery.index'))
 
 @section('content')
 <div class="page-banner bg-dark text-white py-5 position-relative" style="background: linear-gradient(rgba(14,27,39,0.85), rgba(14,27,39,0.85)), url('{{ asset($siteSettings['gallery_banner'] ?? 'assets/images/cat-photography.webp') }}') center/cover;">
@@ -77,14 +78,14 @@
                         </a>
                         <div class="p-3 bg-white">
                             <div class="d-flex justify-content-between align-items-center mb-1 gap-1">
-                                <span class="badge bg-light text-success fs-8">{{ $photo->tag ?? 'Archive' }}</span>
+                                <span class="badge blog-cat-badge fs-8">{{ $photo->tag ?? 'Archive' }}</span>
                                 @if($photo->destination)
                                     <a href="{{ route('destinations.show', $photo->destination->slug) }}" class="text-muted fs-8 text-decoration-none text-truncate">
                                         <i class="fas fa-map-marker-alt text-danger me-1"></i>{{ $photo->destination->name }}
                                     </a>
                                 @endif
                             </div>
-                            <h5 class="fs-7 fw-bold text-dark mb-0">{{ $photo->title }}</h5>
+                            <h2 class="fs-7 fw-bold text-dark mb-0">{{ $photo->title }}</h2>
                         </div>
                     </div>
                 </div>
@@ -92,7 +93,7 @@
                 <div class="col-12 text-center py-5">
                     <div class="p-5 bg-white rounded-4 shadow-sm">
                         <i class="fas fa-images text-muted display-4 mb-3"></i>
-                        <h4 class="fw-bold">No Gallery Photos Yet</h4>
+                        <h2 class="h4 fw-bold">No Gallery Photos Yet</h2>
                         <p class="text-muted mb-0">Photos uploaded from the Admin Dashboard will appear here automatically.</p>
                     </div>
                 </div>
@@ -107,7 +108,7 @@
         <div class="modal-content border-0 bg-dark text-white rounded-4 overflow-hidden">
             <div class="modal-header border-0 py-2 px-3">
                 <div>
-                    <h6 class="mb-0 fw-bold text-white" id="lightboxTitle"></h6>
+                    <p class="mb-0 fw-bold text-white" id="lightboxTitle"></p>
                     <small class="text-white-50" id="lightboxMeta"></small>
                 </div>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -121,7 +122,7 @@
 @endsection
 
 @section('extra_js')
-<script>
+<script nonce="{{ $cspNonce ?? '' }}">
 document.addEventListener('DOMContentLoaded', function () {
     const buttons = document.querySelectorAll('.gallery-filter-btn');
     const items = document.querySelectorAll('.gallery-card-col');

@@ -24,7 +24,7 @@
                     <h3 class="footer-widget-title">Bangladesh Tourism Board</h3>
                     <div class="btb-registration-box mt-3">
                         <a href="{{ $btbUrl }}" target="_blank" rel="noopener noreferrer">
-                            <img src="{{ asset('assets/images/btb-logo.png') }}" alt="BTB Official Logo" width="55" height="55" loading="lazy" decoding="async">
+                            <img src="{{ asset('assets/images/btb-logo.png') }}" alt="BTB Official Logo" width="110" height="55" loading="lazy" decoding="async">
                         </a>
                         <div>
                             <span class="d-block text-danger fs-7 fw-semibold">Registered by</span>

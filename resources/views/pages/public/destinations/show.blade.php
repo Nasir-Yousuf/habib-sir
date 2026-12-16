@@ -3,6 +3,7 @@
 @section('title', $destination->name . ' Tours & Travel Guide | Bongo Tanbo Travels')
 @section('meta_description', Str::limit(strip_tags($destination->description), 160))
 @section('meta_image', asset($destination->banner_image ?? 'assets/images/sundorbon.webp'))
+@section('canonical_url', route('destinations.show', $destination->slug))
 
 @section('structured_data')
 @php
@@ -63,7 +64,7 @@
         <div class="row g-4">
             @forelse($tours as $tour)
                 <div class="col-12 col-sm-6 col-lg-4">
-                    @include('components.tour-card', ['tour' => $tour])
+                    @include('components.tour-card', ['tour' => $tour, 'headingTag' => 'h4'])
                 </div>
             @empty
                 <div class="col-12 text-center py-5 bg-white rounded-4 shadow-sm">

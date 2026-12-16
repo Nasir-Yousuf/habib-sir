@@ -13,7 +13,7 @@
                     Your browsing session or security token timed out due to inactivity. Please refresh the page to obtain a fresh CSRF token and proceed safely.
                 </p>
                 <div class="d-flex justify-content-center gap-3 flex-wrap">
-                    <button onclick="window.location.reload();" class="theme-btn">
+                    <button type="button" data-reload-trigger="1" class="theme-btn">
                         <i class="fas fa-redo me-2"></i> Refresh Page
                     </button>
                     <a href="{{ route('home') }}" class="theme-btn btn-black">

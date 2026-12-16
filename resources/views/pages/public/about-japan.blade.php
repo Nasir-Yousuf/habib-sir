@@ -2,6 +2,7 @@
 
 @section('title', 'About Japan | Land of the Rising Sun & Cultural Precision | Bongo Tanbo Travels')
 @section('meta_description', 'Discover Japan with Bongo Tanbo Travels: Tokyo, Kyoto, Mount Fuji, Osaka, and our Fukuoka branch office—seamless Shinkansen travel and authentic Japanese hospitality.')
+@section('canonical_url', route('about.japan'))
 
 @section('content')
 @php
@@ -14,7 +15,7 @@
         ['title' => 'Four Distinct Seasons:', 'desc' => 'Spring Sakura blossoms, summer festivals, autumn Momiji foliage, and winter snowscapes.'],
     ];
 @endphp
-<div class="page-banner bg-dark text-white d-flex align-items-center position-relative" style="min-height: 350px; padding: 54px 0; background: linear-gradient(135deg, rgba(0, 56, 38, 0.90) 0%, rgba(14, 27, 39, 0.86) 60%, rgba(128, 158, 64, 0.78) 100%), url('{{ asset($siteSettings['about_japan_banner'] ?? 'assets/images/japan-banner-collage.jpg') }}') center center / cover no-repeat;">
+<div class="page-banner bg-dark text-white d-flex align-items-center position-relative" style="min-height: 350px; padding: 54px 0; background: linear-gradient(135deg, rgba(0, 56, 38, 0.90) 0%, rgba(14, 27, 39, 0.86) 60%, rgba(128, 158, 64, 0.78) 100%), url('{{ asset($siteSettings['about_japan_banner'] ?? 'assets/images/japan-banner-collage.webp') }}') center center / cover no-repeat;">
     <div class="container py-4 text-center">
         <span class="badge bg-success px-3 py-2 rounded-pill mb-2">{{ $jpContent['badge'] ?? 'Bangladesh–Japan Joint Venture' }}</span>
         <h1 class="display-5 fw-bold text-white mb-2">{{ $jpCms?->title ?? 'About Japan' }}</h1>

@@ -57,7 +57,7 @@
                     <!-- Brand Logo -->
                     <div class="header-left">
                         <a href="{{ route('home') }}" class="header-logo d-flex align-items-center gap-2" title="{{ $companyName }} Home">
-                            <img src="{{ asset($siteSettings['site_logo'] ?? 'assets/images/logo.webp') }}" alt="{{ $companyName }} Logo" width="60" height="60">
+                            <img src="{{ \App\Services\SiteCacheService::uiLogoUrl($siteSettings['site_logo'] ?? null) }}" alt="{{ $companyName }} Logo" width="60" height="56">
                             <span class="header-brand-title d-none d-sm-inline mb-0">{{ $companyName }}</span>
                         </a>
                     </div>
@@ -135,7 +135,7 @@
 
                     <!-- Action Controls -->
                     <div class="header-actions d-flex align-items-center gap-3">
-                        <a href="{{ route('tailor-made') }}" class="book-btn" title="Request a tailor-made tour">
+                        <a href="{{ route('tailor-made') }}" class="book-btn" aria-label="Book a tailor-made tour now" title="Request a tailor-made tour">
                             <i class="far fa-calendar-check me-2"></i> Book Now
                         </a>
 

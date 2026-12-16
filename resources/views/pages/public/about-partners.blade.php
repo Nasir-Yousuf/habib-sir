@@ -2,6 +2,7 @@
 
 @section('title', 'About Our Partners | Leadership & Expertise | Bongo Tanbo Travels')
 @section('meta_description', 'Meet the leadership partners behind Bongo Tanbo Travels — bridging Bangladesh hospitality and Japanese precision with decades of tourism expertise.')
+@section('canonical_url', route('about.partners'))
 
 @section('extra_css')
 <style>

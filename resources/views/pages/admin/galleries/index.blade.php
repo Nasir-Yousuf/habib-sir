@@ -15,7 +15,7 @@
                     </div>
                 </div>
                 <div class="col-6 col-sm-3">
-                    <select name="folder_id" class="form-select form-select-sm" onchange="this.form.submit()">
+                    <select name="folder_id" class="form-select form-select-sm" data-auto-submit="1">
                         <option value="">All Folders</option>
                         @foreach(($folders ?? collect()) as $folder)
                             <option value="{{ $folder->id }}" {{ request('folder_id') == $folder->id ? 'selected' : '' }}>{{ $folder->title }}</option>
@@ -23,7 +23,7 @@
                     </select>
                 </div>
                 <div class="col-6 col-sm-3">
-                    <select name="destination_id" class="form-select form-select-sm" onchange="this.form.submit()">
+                    <select name="destination_id" class="form-select form-select-sm" data-auto-submit="1">
                         <option value="">All Destinations</option>
                         @foreach($destinations as $dest)
                             <option value="{{ $dest->id }}" {{ request('destination_id') == $dest->id ? 'selected' : '' }}>{{ $dest->name }}</option>
@@ -348,7 +348,7 @@
 @endsection
 
 @section('extra_js')
-<script>
+<script nonce="{{ $cspNonce ?? '' }}">
 document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.edit-gallery-btn').forEach(btn => {
         btn.addEventListener('click', function () {

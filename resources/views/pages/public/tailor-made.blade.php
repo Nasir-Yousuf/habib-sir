@@ -2,6 +2,7 @@
 
 @section('title', 'Tailor-Made Packages | Custom Tour Request | Bongo Tanbo Travels')
 @section('meta_description', 'Design your personalized Bangladesh or Japan tour itinerary with Bongo Tanbo Travels. Choose dates, hotel category, meal plan, and destinations.')
+@section('canonical_url', route('tailor-made'))
 
 @section('content')
 <div class="page-banner bg-dark text-white py-5 position-relative" style="background: linear-gradient(rgba(14,27,39,0.85), rgba(14,27,39,0.85)), url('{{ asset($siteSettings['tailor_made_banner'] ?? 'assets/images/gov-luxury.webp') }}') center/cover;">
@@ -60,7 +61,7 @@
             <!-- Form -->
             <div class="col-lg-8">
                 <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white">
-                    <h3 class="h4 fw-bold mb-1">Request a Tailor-Made Package</h3>
+                    <h2 class="h4 fw-bold mb-1">Request a Tailor-Made Package</h2>
                     <p class="text-muted small mb-4">Fill in the form below and our experts will contact you with a customized proposal.</p>
 
                     <form action="{{ route('tailor-made.store') }}" method="POST" data-submit-guard="true">

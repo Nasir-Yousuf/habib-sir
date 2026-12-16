@@ -1,6 +1,8 @@
-@props(['tour'])
+@props(['tour', 'headingTag' => 'h3'])
 
 @php
+    $allowedTags = ['h2', 'h3', 'h4'];
+    $tag = in_array($headingTag, $allowedTags, true) ? $headingTag : 'h3';
     $tourParams = array_filter([
         'slug' => $tour->slug,
         'departure_date' => request('departure_date'),
@@ -24,17 +26,17 @@
             </span>
         @endif
         @if($tour->starting_price)
-            <span class="tour-card-price position-absolute bottom-0 end-0 m-2 px-2 py-1 text-white fw-bold rounded-pill" style="background-color: #fb5b32; font-size: 12px;">
+            <span class="tour-card-price position-absolute bottom-0 end-0 m-2 px-2 py-1 text-white fw-bold rounded-pill" style="background-color: #c43814; font-size: 12px;">
                 From {{ $tour->formattedPrice() }}
             </span>
         @endif
     </div>
     <div class="content p-2 p-sm-3">
-        <h4 class="fs-6 mb-2">
+        <{{ $tag }} class="fs-6 mb-2">
             <a href="{{ route('tours.show', $tourParams) }}" class="text-dark fw-bold text-decoration-none stretched-link">
                 {{ $tour->title }}
             </a>
-        </h4>
+        </{{ $tag }}>
         <ul class="list d-flex justify-content-between align-items-center ps-0 mb-0 text-muted fs-7">
             <li>
                 <i class="far fa-calendar text-success" aria-hidden="true"></i>

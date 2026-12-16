@@ -58,6 +58,24 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Temporary Reviewer Demo Admin Access
+    |--------------------------------------------------------------------------
+    |
+    | Controlled via environment variables so reviewers can explore the admin
+    | dashboard prior to final approval without leaving unrestricted access.
+    |
+    */
+    'demo_admin_login' => filter_var(
+        env('DEMO_ADMIN_LOGIN', env('APP_ENV', 'production') !== 'production'),
+        FILTER_VALIDATE_BOOL
+    ),
+    'demo_admin_access_code' => env(
+        'DEMO_ADMIN_ACCESS_CODE',
+        in_array(env('APP_ENV', 'production'), ['local', 'testing'], true) ? 'bt-demo-review' : ''
+    ),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Timezone
     |--------------------------------------------------------------------------
     |

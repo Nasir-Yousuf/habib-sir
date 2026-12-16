@@ -2,6 +2,7 @@
 
 @section('title', 'Our Services | Flight, Visa, Logistics & Resort Stays | Bongo Tanbo Travels')
 @section('meta_description', 'Comprehensive travel services by Bongo Tanbo Travels: air ticketing, ground logistics, travel insurance, visa assistance & processing, and eco-resort stays.')
+@section('canonical_url', route('services.index'))
 
 @section('content')
 <div class="page-banner services-page-banner bg-dark text-white position-relative" style="background: linear-gradient(135deg, rgba(0, 56, 38, 0.78) 0%, rgba(0, 82, 54, 0.68) 55%, rgba(102, 134, 46, 0.58) 100%), url('{{ asset($siteSettings['services_banner'] ?? 'assets/images/services/services-overview.webp') }}') center/cover no-repeat;">

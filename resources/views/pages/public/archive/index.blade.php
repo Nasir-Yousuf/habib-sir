@@ -2,6 +2,7 @@
 
 @section('title', 'Tour Archive | Past & Special Campaigns | Bongo Tanbo Travels')
 @section('meta_description', 'Browse Bongo Tanbo Travels archived tour campaigns, cultural delegations, and past group expeditions.')
+@section('canonical_url', route('archive.index'))
 
 @section('content')
 <div class="page-banner bg-dark text-white py-5 position-relative" style="background: linear-gradient(rgba(14,27,39,0.85), rgba(14,27,39,0.85)), url('{{ asset($siteSettings['archive_banner'] ?? 'assets/images/archive/japan-to-bd-2026.webp') }}') center/cover;">

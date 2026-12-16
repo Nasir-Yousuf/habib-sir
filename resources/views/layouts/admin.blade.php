@@ -12,14 +12,22 @@
     <!-- Bootstrap 5 & Icons -->
     <link rel="stylesheet" href="{{ asset('css/bootstrap.min.css') }}">
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link id="btAdminFaLink" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet" media="print" data-async-style="1">
+    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"></noscript>
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link id="btAdminFontsLink" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700;800&family=Nunito:wght@400;600;700;800&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <link id="btAdminFontsLink" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700;800&family=Nunito:wght@400;600;700;800&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet" media="print" data-async-style="1">
     <noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700;800&family=Nunito:wght@400;600;700;800&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet"></noscript>
-    <script>try{var af=document.getElementById('btAdminFontsLink');if(af&&af.sheet)af.media='all';}catch(e){}</script>
+    <script nonce="{{ $cspNonce ?? '' }}">
+        (function(){
+            document.querySelectorAll('link[data-async-style]').forEach(function(link){
+                if (link.sheet) { link.media = 'all'; }
+                link.addEventListener('load', function(){ this.media = 'all'; });
+            });
+        })();
+    </script>
 
     <style>
         :root {
@@ -32,7 +40,7 @@
             font-family: 'Nunito', 'Noto Sans Bengali', sans-serif;
             background-color: #f4f6f9;
             color: #333;
-            overflow-x: hidden;
+            overflow-x: clip;
         }
         
         /* Layout Structure */
@@ -256,7 +264,7 @@
     @include('components.nav-loader', [
         'mode' => 'admin',
         'brand' => $siteSettings['company_name'] ?? 'Bongo Tanbo Travels',
-        'logo' => asset($siteSettings['site_logo'] ?? 'assets/images/logo.webp'),
+        'logo' => \App\Services\SiteCacheService::uiLogoUrl($siteSettings['site_logo'] ?? null),
     ])
     <div class="admin-wrapper">
         <!-- Sidebar Navigation Drawer -->
@@ -264,7 +272,7 @@
             <!-- Sidebar Header with Logo & Mobile Close Button -->
             <div class="d-flex align-items-center justify-content-between mb-3 px-2 pt-1">
                 <a href="{{ route('admin.dashboard') }}" class="d-flex align-items-center gap-2 text-white text-decoration-none">
-                    <img src="{{ asset($siteSettings['site_logo'] ?? 'assets/images/logo.webp') }}" alt="Logo" width="38" height="38">
+                    <img src="{{ \App\Services\SiteCacheService::uiLogoUrl($siteSettings['site_logo'] ?? null) }}" alt="Logo" width="38" height="36">
                     <div>
                         <span class="fs-6 fw-bold d-block text-white" style="line-height: 1.1;">{{ Str::limit($siteSettings['company_name'] ?? 'Bongo Tanbo', 18) }}</span>
                         <span class="text-success fw-semibold" style="font-size: 11px;">Administration</span>
@@ -455,10 +463,10 @@
     </div>
 
     <!-- Bootstrap Bundle JS -->
-    <script src="{{ asset('js/bootstrap.bundle.min.js') }}"></script>
+    <script src="{{ asset('js/bootstrap.bundle.min.js') }}" nonce="{{ $cspNonce ?? '' }}"></script>
 
     <!-- Mobile Drawer & Confirmation Modal Scripts -->
-    <script>
+    <script nonce="{{ $cspNonce ?? '' }}">
         document.addEventListener('DOMContentLoaded', function () {
             const sidebarToggle = document.getElementById('adminSidebarToggle');
             const sidebarClose = document.getElementById('adminSidebarClose');
@@ -608,6 +616,14 @@
                     }
                     this.files = dt.files;
                 });
+            });
+
+            // Delegated auto-submit for admin filter/status dropdowns (CSP-safe)
+            document.addEventListener('change', function (e) {
+                const target = e.target;
+                if (target instanceof HTMLElement && target.hasAttribute('data-auto-submit') && target.form) {
+                    target.form.submit();
+                }
             });
 
             // Re-open the submitted modal after server-side validation failures

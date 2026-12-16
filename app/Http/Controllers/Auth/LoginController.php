@@ -46,8 +46,46 @@ class LoginController extends Controller
         ])->onlyInput('email');
     }
 
+    public function showAdminDemoForm()
+    {
+        if (Auth::check() && Auth::user()->role === 'admin') {
+            return redirect()->route('admin.dashboard');
+        }
+
+        if (! config('app.demo_admin_login')) {
+            return redirect()->route('login')
+                ->with('info', 'Demo admin access is disabled. Please sign in with your administrator credentials.');
+        }
+
+        $hasAccessCode = trim((string) config('app.demo_admin_access_code', '')) !== '';
+
+        return view('pages.auth.admin-demo', compact('hasAccessCode'));
+    }
+
     public function loginAsAdmin(Request $request)
     {
+        if (! config('app.demo_admin_login')) {
+            return redirect()->route('login')
+                ->with('error', 'Demo admin access is disabled. Please sign in with your administrator credentials.');
+        }
+
+        $expectedCode = trim((string) config('app.demo_admin_access_code', ''));
+        if ($expectedCode === '') {
+            return back()->withErrors([
+                'access_code' => 'Demo admin access code is not configured on this server. Please use standard administrator credentials.',
+            ]);
+        }
+
+        $validated = $request->validate([
+            'access_code' => 'required|string|max:120',
+        ]);
+
+        if (! hash_equals($expectedCode, trim((string) $validated['access_code']))) {
+            return back()->withErrors([
+                'access_code' => 'Invalid reviewer access code. Please check the code and try again.',
+            ])->withInput([]);
+        }
+
         $adminEmail = config('app.admin_seed_email') ?: 'admin@bongotanbo.com';
         $admin = User::where('email', $adminEmail)->first()
             ?? User::where('role', 'admin')->first();
@@ -57,7 +95,7 @@ class LoginController extends Controller
             $admin = new User([
                 'name' => 'Bongo Tanbo Admin',
                 'email' => $adminEmail,
-                'password' => Hash::make('password'),
+                'password' => Hash::make(\Illuminate\Support\Str::random(32)),
             ]);
             $admin->role = 'admin';
             $admin->email_verified_at = now();

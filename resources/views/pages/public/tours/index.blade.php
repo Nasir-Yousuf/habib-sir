@@ -125,7 +125,7 @@
         <div class="row g-4">
             @forelse($tours as $tour)
                 <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
-                    @include('components.tour-card', ['tour' => $tour])
+                    @include('components.tour-card', ['tour' => $tour, 'headingTag' => 'h2'])
                 </div>
             @empty
                 <div class="col-12 text-center py-5">

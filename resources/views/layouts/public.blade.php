@@ -7,10 +7,15 @@
 
     @php
         $siteBrandName = $siteSettings['company_name'] ?? 'Bongo Tanbo Travels';
-        $siteLogoUrl = asset($siteSettings['site_logo'] ?? 'assets/images/logo.webp');
+        $rawLogo = $siteSettings['site_logo'] ?? 'assets/images/logo.webp';
+        $siteLogoUrl = asset($rawLogo);
+        $uiLogoUrl = \App\Services\SiteCacheService::uiLogoUrl($rawLogo);
         $heroPreloadImg = (isset($destinations) && $destinations->isNotEmpty())
             ? ($destinations->first()->banner_image ?? 'assets/images/sundorbon.webp')
             : ($navDestinations?->where('is_featured', true)->first()?->banner_image ?? 'assets/images/sundorbon.webp');
+        $heroPreloadData = \App\Services\SiteCacheService::responsiveHeroImage($heroPreloadImg);
+        $styleRelPath = file_exists(public_path('css/style.min.css')) ? 'css/style.min.css' : 'css/style.css';
+        $mainJsRelPath = file_exists(public_path('js/main.min.js')) ? 'js/main.min.js' : 'js/main.js';
     @endphp
     <title>@yield('title', 'Discover Unique Travel Experiences | ' . $siteBrandName)</title>
     <meta name="description" content="@yield('meta_description', $siteBrandName . ' is a premier Bangladesh-Japan joint venture travel agency offering tailor-made inbound, outbound, cultural, and eco tours.')">
@@ -40,22 +45,34 @@
 
     <!-- Preload LCP Hero Image on Homepage -->
     @if(request()->routeIs('home'))
-        <link rel="preload" as="image" href="{{ asset($heroPreloadImg) }}" fetchpriority="high">
+        <link rel="preload"
+              as="image"
+              href="{{ $heroPreloadData['src'] }}"
+              @if($heroPreloadData['srcset']) imagesrcset="{{ $heroPreloadData['srcset'] }}" imagesizes="100vw" @endif
+              fetchpriority="high">
     @endif
 
     <!-- CSS Frameworks & Google Fonts -->
     <link rel="stylesheet" href="{{ asset('css/bootstrap.min.css') }}">
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link id="btFaStylesLink" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet" media="print" data-async-style="1">
+    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"></noscript>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link id="btGoogleFontsLink" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&family=Nunito:wght@400;600;700;800&family=Outfit:wght@500;600;700;800&family=Playfair+Display:wght@600;700&family=Prompt:wght@600;700&family=Seaweed+Script&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <link id="btGoogleFontsLink" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&family=Nunito:wght@400;600;700;800&family=Outfit:wght@500;600;700;800&family=Playfair+Display:wght@600;700&family=Prompt:wght@600;700&family=Seaweed+Script&display=swap" rel="stylesheet" media="print" data-async-style="1">
     <noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&family=Nunito:wght@400;600;700;800&family=Outfit:wght@500;600;700;800&family=Playfair+Display:wght@600;700&family=Prompt:wght@600;700&family=Seaweed+Script&display=swap" rel="stylesheet"></noscript>
-    <script>try{var gf=document.getElementById('btGoogleFontsLink');if(gf&&gf.sheet)gf.media='all';}catch(e){}</script>
+    <script nonce="{{ $cspNonce ?? '' }}">
+        (function(){
+            document.querySelectorAll('link[data-async-style]').forEach(function(link){
+                if (link.sheet) { link.media = 'all'; }
+                link.addEventListener('load', function(){ this.media = 'all'; });
+            });
+        })();
+    </script>
 
     <!-- Custom Brand Stylesheet (Cache-busted) -->
-    <link rel="stylesheet" href="{{ asset('css/style.css') }}?v={{ filemtime(public_path('css/style.css')) }}">
+    <link rel="stylesheet" href="{{ asset($styleRelPath) }}?v={{ filemtime(public_path($styleRelPath)) }}">
     <style>
         /* Critical preloader layout to prevent unstyled flash before external CSS paints */
         .preloader { position: fixed; inset: 0; width: 100%; min-height: 100vh; z-index: 9999999; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; }
@@ -67,7 +84,7 @@
 </head>
 <body>
     @include('components.preloader')
-    <script>
+    <script nonce="{{ $cspNonce ?? '' }}">
         try {
             if (sessionStorage.getItem('bt_preloader_seen') === '1' || sessionStorage.getItem('bt_nav_pending')) {
                 var pl = document.getElementById('preloader');
@@ -75,7 +92,7 @@
             }
         } catch (e) {}
     </script>
-    @include('components.nav-loader', ['mode' => 'public', 'brand' => $siteBrandName, 'logo' => $siteLogoUrl])
+    @include('components.nav-loader', ['mode' => 'public', 'brand' => $siteBrandName, 'logo' => $uiLogoUrl])
 
     <!-- Plane Cursor SVG (Bangladesh-Japan Joint Venture Livery, nose pointing +X) -->
     <svg id="plane-cursor-svg" width="54" height="54" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" style="left:0;top:0;display:none;">
@@ -153,8 +170,8 @@
     </div>
 
     <!-- Scripts (Deferred for non-blocking FCP) -->
-    <script src="{{ asset('js/bootstrap.bundle.min.js') }}" defer></script>
-    <script src="{{ asset('js/main.js') }}?v={{ filemtime(public_path('js/main.js')) }}" defer></script>
+    <script src="{{ asset('js/bootstrap.bundle.min.js') }}" nonce="{{ $cspNonce ?? '' }}" defer></script>
+    <script src="{{ asset($mainJsRelPath) }}?v={{ filemtime(public_path($mainJsRelPath)) }}" nonce="{{ $cspNonce ?? '' }}" defer></script>
     @yield('extra_js')
 </body>
 </html>

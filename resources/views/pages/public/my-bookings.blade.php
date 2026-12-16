@@ -23,7 +23,7 @@
                     <div class="rounded-circle d-inline-flex align-items-center justify-content-center text-white fw-bold mb-3 shadow" style="width: 72px; height: 72px; background: linear-gradient(135deg, #006a4e, #004d38); font-size: 26px;">
                         {{ strtoupper(substr($user->name, 0, 1)) }}
                     </div>
-                    <h5 class="fw-bold mb-1 text-dark">{{ $user->name }}</h5>
+                    <h2 class="h5 fw-bold mb-1 text-dark">{{ $user->name }}</h2>
                     <p class="text-muted small mb-0"><i class="far fa-envelope me-1"></i> {{ $user->email }}</p>
                     @if($user->hasVerifiedEmail())
                         <span class="badge bg-light text-success border border-success mt-2 px-3 py-1 rounded-pill">
@@ -64,7 +64,7 @@
             @if(!$user->hasVerifiedEmail())
                 <div class="alert alert-warning border-0 shadow-sm rounded-4 p-4 mb-4 d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-3">
                     <div>
-                        <h6 class="fw-bold mb-1 text-dark"><i class="fas fa-shield-alt text-warning me-1"></i> Email Verification Required for Prior Guest Inquiries</h6>
+                        <h2 class="h6 fw-bold mb-1 text-dark"><i class="fas fa-shield-alt text-warning me-1"></i> Email Verification Required for Prior Guest Inquiries</h2>
                         <p class="small text-muted mb-0">Verify <strong>{{ $user->email }}</strong> to unlock any inquiries submitted before you created your account.</p>
                     </div>
                     <form action="{{ route('verification.send') }}" method="POST" class="flex-shrink-0">
@@ -77,7 +77,7 @@
             @endif
 
             <div class="d-flex justify-content-between align-items-center mb-4">
-                <h4 class="fw-bold text-dark mb-0">Booking Inquiries</h4>
+                <h2 class="h4 fw-bold text-dark mb-0">Booking Inquiries</h2>
                 <span class="text-muted small">Showing {{ $bookings->count() }} of {{ $bookings->total() }}</span>
             </div>
 
@@ -85,7 +85,7 @@
                 <div class="card border-0 shadow-sm rounded-4 text-center p-5">
                     <div class="py-4">
                         <div class="display-3 text-muted mb-3 opacity-50"><i class="fas fa-suitcase-rolling"></i></div>
-                        <h4 class="fw-bold text-dark">No Tour Bookings Yet</h4>
+                        <h3 class="h4 fw-bold text-dark">No Tour Bookings Yet</h3>
                         <p class="text-muted mx-auto mb-4" style="max-width: 480px;">
                             You haven't requested any tour bookings yet. Explore our premier Bangladesh–Japan travel packages and start your adventure today!
                         </p>
@@ -119,7 +119,7 @@
                                             </span>
                                         </div>
 
-                                        <h5 class="fw-bold mb-2">
+                                        <h3 class="h5 fw-bold mb-2">
                                             @if($booking->tour)
                                                 <a href="{{ route('tours.show', $booking->tour->slug) }}" class="text-dark text-decoration-none hover-primary">
                                                     {{ $booking->tour->title }}
@@ -127,7 +127,7 @@
                                             @else
                                                 <span class="text-dark">{{ $booking->destination_interest ?? 'Custom Tour Request' }}</span>
                                             @endif
-                                        </h5>
+                                        </h3>
 
                                         <div class="d-flex flex-wrap gap-3 text-muted small mt-2">
                                             @if($booking->departure_date)
@@ -157,7 +157,7 @@
                                                 <i class="fab fa-whatsapp me-1"></i> WhatsApp Support
                                             </a>
                                             @if($booking->status === 'pending')
-                                                <form action="{{ route('bookings.cancel', $booking->booking_reference) }}" method="POST" onsubmit="return confirm('Cancel this pending booking inquiry?');">
+                                                <form action="{{ route('bookings.cancel', $booking->booking_reference) }}" method="POST" data-confirm-submit="Cancel this pending booking inquiry?">
                                                     @csrf
                                                     <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill py-1 px-3 w-100">
                                                         <i class="fas fa-times me-1"></i> Cancel Inquiry

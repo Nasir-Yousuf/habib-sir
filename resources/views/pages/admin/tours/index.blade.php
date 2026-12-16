@@ -16,7 +16,7 @@
                 </div>
 
                 <div class="col-6 col-sm-3">
-                    <select name="category_id" class="form-select form-select-sm" onchange="this.form.submit()">
+                    <select name="category_id" class="form-select form-select-sm" data-auto-submit="1">
                         <option value="">All Categories</option>
                         @foreach($categories as $cat)
                             <option value="{{ $cat->id }}" {{ request('category_id') == $cat->id ? 'selected' : '' }}>{{ $cat->name }}</option>
@@ -25,7 +25,7 @@
                 </div>
 
                 <div class="col-6 col-sm-3">
-                    <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+                    <select name="status" class="form-select form-select-sm" data-auto-submit="1">
                         <option value="">All Statuses</option>
                         <option value="active" {{ request('status') === 'active' ? 'selected' : '' }}>Active</option>
                         <option value="draft" {{ request('status') === 'draft' ? 'selected' : '' }}>Draft</option>

@@ -2,10 +2,11 @@
 
 @section('title', 'Contact Us | Bangladesh & Japan Offices | Bongo Tanbo Travels')
 @section('meta_description', 'Contact Bongo Tanbo Travels via our Dhaka or Fukuoka offices. Inquire about custom tours, group travel, visas, and holiday bookings.')
+@section('canonical_url', route('contact.index'))
 
 @section('content')
 <!-- Page Banner -->
-<div class="page-banner bg-dark text-white py-5 position-relative" style="background: linear-gradient(rgba(14,27,39,0.85), rgba(14,27,39,0.85)), url('{{ asset($siteSettings['contact_banner'] ?? 'assets/images/hero-coxs-bazar.jpg') }}') center/cover;">
+<div class="page-banner bg-dark text-white py-5 position-relative" style="background: linear-gradient(rgba(14,27,39,0.85), rgba(14,27,39,0.85)), url('{{ asset($siteSettings['contact_banner'] ?? 'assets/images/hero-coxs-bazar.webp') }}') center/cover;">
     <div class="container py-4 text-center">
         <h1 class="display-5 fw-bold text-white mb-2">Contact Bongo Tanbo Travels</h1>
         <p class="lead text-white-50 mb-0">We Are Ready to Plan Your Lifetime Journey</p>
@@ -26,9 +27,9 @@
             <div class="col-lg-6">
                 <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 h-100 bg-white">
                     <div class="d-flex align-items-center gap-3 mb-4">
-                        <img src="{{ asset('assets/images/flag-bd.png') }}" alt="Bangladesh Flag" width="36" class="rounded shadow-sm">
+                        <img src="{{ asset('assets/images/flag-bd.png') }}" alt="Bangladesh Flag" width="36" height="22" class="rounded shadow-sm">
                         <div>
-                            <h3 class="fs-4 fw-bold mb-0">Bangladesh Liaison Office</h3>
+                            <h2 class="fs-4 fw-bold mb-0">Bangladesh Liaison Office</h2>
                             <span class="text-muted fs-7">{{ $siteSettings['bd_office_city'] ?? 'Dhaka, Bangladesh' }}</span>
                         </div>
                     </div>
@@ -66,9 +67,9 @@
             <div class="col-lg-6">
                 <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 h-100 bg-white">
                     <div class="d-flex align-items-center gap-3 mb-4">
-                        <img src="{{ asset('assets/images/flag-jp.png') }}" alt="Japan Flag" width="36" class="rounded shadow-sm">
+                        <img src="{{ asset('assets/images/flag-jp.png') }}" alt="Japan Flag" width="36" height="24" class="rounded shadow-sm">
                         <div>
-                            <h3 class="fs-4 fw-bold mb-0">Japan Headquarters</h3>
+                            <h2 class="fs-4 fw-bold mb-0">Japan Headquarters</h2>
                             <span class="text-muted fs-7">{{ $siteSettings['jp_office_city'] ?? 'Fukuoka, Japan' }}</span>
                         </div>
                     </div>
@@ -108,7 +109,7 @@
             <!-- Left: Interactive Form -->
             <div class="col-lg-7">
                 <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white">
-                    <h3 class="fw-bold mb-2">Send Us a Message</h3>
+                    <h2 class="h3 fw-bold mb-2">Send Us a Message</h2>
                     <p class="text-muted fs-7 mb-4">Have questions about an itinerary, visa assistance, or custom family quote? Fill out the form below.</p>
 
                     <form action="{{ route('contact.store') }}" method="POST" data-submit-guard="true">
@@ -157,7 +158,7 @@
             <div class="col-lg-5">
                 <div class="card border-0 shadow-sm rounded-4 overflow-hidden h-100 bg-white">
                     <div class="p-4 border-bottom">
-                        <h4 class="fw-bold mb-1">Our Location in Dhaka</h4>
+                        <h2 class="h4 fw-bold mb-1">Our Location in Dhaka</h2>
                         <p class="text-muted fs-7 mb-0">{{ $siteSettings['bd_office_address'] ?? 'Sector 11, Uttara, Dhaka 1230' }}</p>
                     </div>
                     <div class="ratio ratio-4x3 h-100">

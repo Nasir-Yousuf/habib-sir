@@ -2,6 +2,7 @@
 
 @section('title', 'Discover Unique Travel Experiences | ' . ($siteSettings['company_name'] ?? 'Bongo Tanbo Travels'))
 @section('meta_description', 'Bongo Tanbo Travels is a premier Bangladesh-Japan joint venture travel agency offering tailor-made inbound, outbound, cultural, and eco tours.')
+@section('canonical_url', route('home'))
 
 @section('structured_data')
 @php
@@ -86,11 +87,17 @@
                     $nameParts = explode(' ', $dest->name, 2);
                     $firstWord = $nameParts[0] ?? $dest->name;
                     $restWords = $nameParts[1] ?? '';
+                    $heroImg = \App\Services\SiteCacheService::responsiveHeroImage($dest->banner_image ?? 'assets/images/sundorbon.webp');
                 @endphp
                 <div class="carousel-item {{ $idx === 0 ? 'active' : '' }}">
-                    <div class="hero-slider-item" style="background-image: url('{{ asset($dest->banner_image ?? 'assets/images/sundorbon.webp') }}');">
-                        <div class="plane-shape-1"><img src="{{ asset('assets/images/plane-2.png') }}" alt="" width="70" height="70"></div>
-                        <div class="plane-shape-2"><img src="{{ asset('assets/images/plane-3.png') }}" alt="" width="70" height="70"></div>
+                    <div class="hero-slider-item">
+                        <img src="{{ $heroImg['src'] }}"
+                             @if($heroImg['srcset']) srcset="{{ $heroImg['srcset'] }}" sizes="100vw" @endif
+                             alt="{{ $dest->name }}"
+                             width="1920"
+                             height="1080"
+                             class="hero-bg-img"
+                             @if($idx === 0) fetchpriority="high" decoding="sync" @else loading="lazy" decoding="async" @endif>
                         <div class="container">
                             <div class="row">
                                 <div class="col-lg-10">
@@ -122,8 +129,19 @@
                     </div>
                 </div>
             @empty
+                @php
+                    $fallbackHeroImg = \App\Services\SiteCacheService::responsiveHeroImage('assets/images/sundorbon.webp');
+                @endphp
                 <div class="carousel-item active">
-                    <div class="hero-slider-item" style="background-image: url('{{ asset('assets/images/sundorbon.webp') }}');">
+                    <div class="hero-slider-item">
+                        <img src="{{ $fallbackHeroImg['src'] }}"
+                             @if($fallbackHeroImg['srcset']) srcset="{{ $fallbackHeroImg['srcset'] }}" sizes="100vw" @endif
+                             alt="The Sundarbans"
+                             width="1920"
+                             height="1080"
+                             class="hero-bg-img"
+                             fetchpriority="high"
+                             decoding="sync">
                         <div class="container">
                             <div class="row">
                                 <div class="col-lg-10">
@@ -143,6 +161,10 @@
             @endforelse
         </div>
     </div>
+
+    <!-- Floating Decorative Planes (rendered once for desktop hero) -->
+    <div class="plane-shape-1" aria-hidden="true"><img src="{{ asset('assets/images/plane-2.png') }}" alt="" width="70" height="80" loading="lazy" decoding="async"></div>
+    <div class="plane-shape-2" aria-hidden="true"><img src="{{ asset('assets/images/plane-3.png') }}" alt="" width="90" height="45" loading="lazy" decoding="async"></div>
 </section>
 
 <!-- ==========================================================================
@@ -211,7 +233,7 @@
                 </div>
 
                 <a href="{{ route('about.bangladesh') }}" class="bdt-intro-btn">
-                    <span>Read More</span> <i class="fas fa-arrow-right ms-1"></i>
+                    <span>Read More</span><span class="visually-hidden"> about Bangladesh</span> <i class="fas fa-arrow-right ms-1" aria-hidden="true"></i>
                 </a>
             </div>
         </div>
@@ -227,7 +249,21 @@
             <!-- Left Column: Photo & Experience Counter -->
             <div class="col-lg-5">
                 <div class="about-image-wrapper">
-                    <img src="{{ asset($cmsAbout?->image_path ?? 'assets/images/about-img.webp') }}" alt="Bongo Tanbo Travels Journey" class="main-about-img" loading="lazy" decoding="async" width="540" height="480">
+                    @php
+                        $aboutImgRel = ltrim((string) ($cmsAbout?->image_path ?? 'assets/images/about-img.webp'), '/');
+                        $isDefaultAboutImg = $aboutImgRel === 'assets/images/about-img.webp';
+                    @endphp
+                    <img src="{{ asset($aboutImgRel) }}"
+                         @if($isDefaultAboutImg && file_exists(public_path('assets/images/about-img-400.webp')))
+                             srcset="{{ asset('assets/images/about-img-400.webp') }} 400w, {{ asset('assets/images/about-img-480.webp') }} 480w, {{ asset('assets/images/about-img.webp') }} 765w"
+                             sizes="(max-width: 991px) 92vw, 460px"
+                         @endif
+                         alt="Bongo Tanbo Travels Journey"
+                         class="main-about-img"
+                         loading="lazy"
+                         decoding="async"
+                         width="540"
+                         height="723">
                     <div class="about-experience-box">
                         <h2><span class="counter-value" data-count="{{ (int) ($siteSettings['experience_years'] ?? 12) }}">{{ $siteSettings['experience_years'] ?? '12' }}</span>+</h2>
                         <p>Years of Experience</p>
@@ -248,7 +284,7 @@
                     </p>
 
                     <div class="about-tagline-quote">
-                        <h5>{{ $cmsAbout?->content['quote'] ?? '“Bangladeshi hospitality and Japanese precision make every journey a lifetime memory.”' }}</h5>
+                        <p class="about-tagline-quote-text">{{ $cmsAbout?->content['quote'] ?? '“Bangladeshi hospitality and Japanese precision make every journey a lifetime memory.”' }}</p>
                     </div>
 
                     <!-- Checklist -->
@@ -273,10 +309,10 @@
                     <!-- CTA -->
                     <div class="about-bottom-cta d-flex align-items-center gap-4 mt-4">
                         <a href="{{ route('about') }}" class="theme-btn">
-                            <span>Read More</span> <i class="fas fa-long-arrow-alt-right ms-1"></i>
+                            <span>Read More</span><span class="visually-hidden"> about {{ $siteSettings['company_name'] ?? 'Bongo Tanbo Travels' }}</span> <i class="fas fa-long-arrow-alt-right ms-1" aria-hidden="true"></i>
                         </a>
                         <div class="client-group">
-                            <img src="{{ asset('assets/images/client-avatars.webp') }}" alt="Satisfied Travelers" width="135" height="48" loading="lazy" decoding="async">
+                            <img src="{{ asset('assets/images/client-avatars.webp') }}" alt="Satisfied Travelers" width="142" height="48" loading="lazy" decoding="async">
                         </div>
                     </div>
                 </div>
@@ -301,7 +337,7 @@
                 <div class="col-xl-4 col-lg-4 col-md-6">
                     <div class="choose-card" data-number="{{ str_pad((string) ($cIdx + 1), 2, '0', STR_PAD_LEFT) }}">
                         <div class="card-icon"><i class="{{ $whyCard['icon'] ?? 'fas fa-star' }}"></i></div>
-                        <h4>{{ $whyCard['title'] ?? '' }}</h4>
+                        <h3>{{ $whyCard['title'] ?? '' }}</h3>
                         <p>{{ $whyCard['description'] ?? '' }}</p>
                     </div>
                 </div>
@@ -387,7 +423,7 @@
                                 <img class="topCatImg" src="{{ asset($cat->icon ?? 'assets/images/cat-specialized.webp') }}" alt="{{ $cat->name }}" loading="lazy" decoding="async" width="72" height="72">
                             </div>
                             <div class="content">
-                                <h5 class="text-dark">{{ $cat->name }}</h5>
+                                <h3 class="text-dark">{{ $cat->name }}</h3>
                                 <span class="cat-link-hint">Explore tours <i class="fas fa-arrow-right ms-1"></i></span>
                             </div>
                         </div>
@@ -402,12 +438,13 @@
                 <span class="sub-title text-white bg-dark bg-opacity-50">{{ $cmsCta?->subtitle ?? 'Travel Highlight' }}</span>
                 <h2 class="text-white">{{ $cmsCta?->title ?? 'Dream Trip Starts Here — Tailored Trips For You' }}</h2>
             </div>
-            <a href="{{ $cmsCta?->content['button_url'] ?? '#heroBookingForm' }}" class="theme-btn">
-                <span>{{ $cmsCta?->content['button_text'] ?? 'Book Now' }}</span> <i class="fas fa-long-arrow-alt-right ms-1"></i>
+            @php $ctaHref = $cmsCta?->content['button_url'] ?? '#heroBookingForm'; @endphp
+            <a href="{{ $ctaHref }}" class="theme-btn" @if(str_starts_with((string) $ctaHref, '#')) aria-label="Jump to tour booking search bar" @endif>
+                <span>{{ $cmsCta?->content['button_text'] ?? 'Book Now' }}</span> <i class="fas fa-long-arrow-alt-right ms-1" aria-hidden="true"></i>
             </a>
             <div class="discount-shape"><img src="{{ asset('assets/images/discount-shape.webp') }}" alt="" loading="lazy" decoding="async" width="90" height="90"></div>
             <div class="bag-shape"><img src="{{ asset('assets/images/bag-shape.webp') }}" alt="" loading="lazy" decoding="async" width="90" height="90"></div>
-            <div class="plane-shape"><img src="{{ asset('assets/images/plane-shape.png') }}" alt="" loading="lazy" decoding="async" width="90" height="90"></div>
+            <div class="plane-shape"><img src="{{ asset('assets/images/plane-shape.png') }}" alt="" loading="lazy" decoding="async" width="90" height="86"></div>
         </div>
     </div>
 </section>
@@ -459,16 +496,16 @@
                         </div>
                         <div class="news-content p-4 flex-grow-1 d-flex flex-column justify-content-between">
                             <div>
-                                <span class="badge bg-light text-success mb-2">{{ $blog->category }}</span>
-                                <h4 class="fs-6 fw-bold mb-2">
+                                <span class="badge blog-cat-badge mb-2">{{ $blog->category }}</span>
+                                <h3 class="fs-6 fw-bold mb-2">
                                     <a href="{{ route('blog.show', $blog->slug) }}" class="text-dark text-decoration-none">
                                         {{ Str::limit($blog->title, 55) }}
                                     </a>
-                                </h4>
+                                </h3>
                                 <p class="text-muted fs-7 mb-3">{{ Str::limit($blog->excerpt, 100) }}</p>
                             </div>
                             <a href="{{ route('blog.show', $blog->slug) }}" class="theme-btn py-2 px-3 fs-7 align-self-start">
-                                <span>Read More</span> <i class="fas fa-long-arrow-alt-right ms-1"></i>
+                                <span>Read More</span><span class="visually-hidden">: {{ $blog->title }}</span> <i class="fas fa-long-arrow-alt-right ms-1" aria-hidden="true"></i>
                             </a>
                         </div>
                     </div>

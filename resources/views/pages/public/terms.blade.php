@@ -2,6 +2,7 @@
 
 @section('title', 'Terms & Conditions & Refund Policy | Bongo Tanbo Travels')
 @section('meta_description', 'Review Bongo Tanbo Travels Terms & Conditions, booking rules, cancellation policies, and refund guidelines.')
+@section('canonical_url', route('terms'))
 
 @section('content')
 @php

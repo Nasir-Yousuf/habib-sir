@@ -6,7 +6,7 @@
 
 @php
     $loaderBrand = $brand ?: ($siteSettings['company_name'] ?? 'Bongo Tanbo Travels');
-    $loaderLogo = $logo ?: asset($siteSettings['site_logo'] ?? 'assets/images/logo.webp');
+    $loaderLogo = $logo ?: \App\Services\SiteCacheService::uiLogoUrl($siteSettings['site_logo'] ?? null);
     $defaultMsg = $mode === 'admin'
         ? 'Loading page...'
         : ($mode === 'auth' ? 'Please wait...' : 'Loading...');
@@ -215,7 +215,7 @@
     </div>
 </div>
 
-<script>
+<script nonce="{{ $cspNonce ?? '' }}">
 (function () {
     "use strict";
 

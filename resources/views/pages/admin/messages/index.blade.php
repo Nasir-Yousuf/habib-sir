@@ -15,7 +15,7 @@
                     </div>
                 </div>
                 <div class="col-8 col-sm-4">
-                    <select name="is_read" class="form-select form-select-sm" onchange="this.form.submit()">
+                    <select name="is_read" class="form-select form-select-sm" data-auto-submit="1">
                         <option value="">All Messages</option>
                         <option value="0" {{ request('is_read') === '0' ? 'selected' : '' }}>Unread Only</option>
                         <option value="1" {{ request('is_read') === '1' ? 'selected' : '' }}>Read</option>

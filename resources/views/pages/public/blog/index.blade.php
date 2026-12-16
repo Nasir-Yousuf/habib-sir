@@ -2,6 +2,7 @@
 
 @section('title', 'Travel Blog & Destination Guides | Bongo Tanbo Travels')
 @section('meta_description', 'Read authentic travel insights, wildlife sanctuary guides, and traveler stories from Bongo Tanbo Travels.')
+@section('canonical_url', route('blog.index'))
 
 @section('content')
 <div class="page-banner bg-dark text-white py-5 position-relative" style="background: linear-gradient(rgba(14,27,39,0.85), rgba(14,27,39,0.85)), url('{{ asset($siteSettings['blog_banner'] ?? 'assets/images/blog-bg.webp') }}') center/cover;">
@@ -58,18 +59,18 @@
                         </div>
                         <div class="card-body p-4 d-flex flex-column justify-content-between">
                             <div>
-                                <span class="badge bg-light text-success mb-2">{{ $post->category }}</span>
-                                <h3 class="fs-5 fw-bold mb-2">
+                                <span class="badge blog-cat-badge mb-2">{{ $post->category }}</span>
+                                <h2 class="fs-5 fw-bold mb-2">
                                     <a href="{{ route('blog.show', $post->slug) }}" class="text-dark text-decoration-none">
                                         {{ $post->title }}
                                     </a>
-                                </h3>
+                                </h2>
                                 <p class="text-muted fs-7 mb-3">{{ Str::limit($post->excerpt, 110) }}</p>
                             </div>
                             <div class="d-flex justify-content-between align-items-center pt-3 border-top">
                                 <span class="text-muted fs-8"><i class="far fa-calendar-alt text-success me-1"></i> {{ $post->published_at ? $post->published_at->format('M d, Y') : 'Recent' }}</span>
                                 <a href="{{ route('blog.show', $post->slug) }}" class="theme-btn py-1 px-3 fs-7">
-                                    <span>Read</span> <i class="fas fa-arrow-right ms-1"></i>
+                                    <span>Read More</span><span class="visually-hidden">: {{ $post->title }}</span> <i class="fas fa-arrow-right ms-1" aria-hidden="true"></i>
                                 </a>
                             </div>
                         </div>

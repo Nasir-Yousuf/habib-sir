@@ -46,20 +46,22 @@ document.addEventListener("DOMContentLoaded", function () {
     if (alreadySeen) {
       hidePreloader();
     } else {
-      if (document.readyState === "complete") {
-        setTimeout(hidePreloader, 180);
+      const heroImg = document.querySelector(".hero-bg-img");
+      const dismissWhenReady = () => {
+        setTimeout(hidePreloader, 120);
+      };
+
+      if (heroImg && !heroImg.complete) {
+        heroImg.addEventListener("load", dismissWhenReady, { once: true });
+        heroImg.addEventListener("error", dismissWhenReady, { once: true });
+      } else if (document.readyState !== "loading") {
+        dismissWhenReady();
       } else {
-        window.addEventListener(
-          "load",
-          () => {
-            setTimeout(hidePreloader, 180);
-          },
-          { once: true }
-        );
+        window.addEventListener("load", dismissWhenReady, { once: true });
       }
 
-      // Fast fallback so slow third-party iframes/images never delay the first-visit splash
-      setTimeout(hidePreloader, 1200);
+      // Fast cap so slow networks or background assets never block first-visit content paint
+      setTimeout(hidePreloader, 450);
     }
 
     // Ensure browser back/forward cache restores the page cleanly
@@ -1103,5 +1105,26 @@ document.addEventListener("DOMContentLoaded", function () {
         btn.disabled = false;
       });
     });
+  });
+
+  /* ==========================================================================
+     14. CSP-SAFE DELEGATED ACTION TRIGGERS
+     ========================================================================== */
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("[data-print-trigger]")) {
+      window.print();
+    } else if (e.target.closest("[data-reload-trigger]")) {
+      window.location.reload();
+    }
+  });
+
+  document.addEventListener("submit", (e) => {
+    const form = e.target;
+    if (form instanceof HTMLFormElement && form.hasAttribute("data-confirm-submit")) {
+      const msg = form.getAttribute("data-confirm-submit") || "Are you sure?";
+      if (!window.confirm(msg)) {
+        e.preventDefault();
+      }
+    }
   });
 });

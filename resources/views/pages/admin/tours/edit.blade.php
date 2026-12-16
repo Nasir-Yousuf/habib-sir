@@ -241,7 +241,7 @@
 @endsection
 
 @section('extra_js')
-<script>
+<script nonce="{{ $cspNonce ?? '' }}">
 document.addEventListener("DOMContentLoaded", function () {
     const fileInput = document.getElementById("featuredImageFileInput");
     const pathInput = document.getElementById("featuredImagePathInput");

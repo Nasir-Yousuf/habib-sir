@@ -83,7 +83,7 @@
                 <i class="fas fa-arrow-left me-1"></i> Back to My Bookings
             </a>
             <div class="d-flex gap-2">
-                <button type="button" onclick="window.print()" class="btn btn-success btn-sm rounded-pill px-3 fw-bold">
+                <button type="button" data-print-trigger="1" class="btn btn-success btn-sm rounded-pill px-3 fw-bold">
                     <i class="fas fa-print me-1"></i> Print / Save as PDF
                 </button>
             </div>
@@ -94,7 +94,7 @@
             <div class="row align-items-center">
                 <div class="col-sm-7">
                     <div class="d-flex align-items-center gap-3">
-                        <img src="{{ asset($siteSettings['site_logo'] ?? 'assets/images/logo.webp') }}" alt="Logo" width="48" height="48" class="bg-white rounded-circle p-1">
+                        <img src="{{ \App\Services\SiteCacheService::uiLogoUrl($siteSettings['site_logo'] ?? null) }}" alt="Logo" width="48" height="45" class="bg-white rounded-circle p-1">
                         <div>
                             <h4 class="fw-bold mb-0 text-white">{{ $siteSettings['company_name'] ?? 'Bongo Tanbo Travels' }}</h4>
                             <p class="small text-white-50 mb-0">{{ $siteSettings['company_tagline'] ?? 'Bangladesh & Japan Tour Specialist' }}</p>
@@ -215,5 +215,10 @@
             </div>
         </div>
     </div>
+    <script nonce="{{ $cspNonce ?? '' }}">
+        document.querySelectorAll('[data-print-trigger]').forEach(function (btn) {
+            btn.addEventListener('click', function () { window.print(); });
+        });
+    </script>
 </body>
 </html>

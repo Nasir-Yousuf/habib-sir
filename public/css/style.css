@@ -3886,6 +3886,55 @@ body {
   max-width: 94%;
 }
 
+.ai-msg--error {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #991b1b;
+}
+
+.ai-msg--error a {
+  color: #991b1b;
+}
+
+.ai-source-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-bottom: 6px;
+}
+
+.ai-source-badge--fallback {
+  background: rgba(217, 119, 6, 0.12);
+  color: #92400e;
+}
+
+.ai-msg-heading {
+  font-weight: 700;
+  color: #111827;
+  margin: 6px 0 2px;
+}
+
+.ai-msg-list {
+  margin: 4px 0 6px;
+  padding-left: 18px;
+}
+
+.ai-msg-list li {
+  margin-bottom: 3px;
+}
+
+.ai-msg-content code {
+  background: rgba(0, 106, 78, 0.08);
+  color: #004d38;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 0.9em;
+}
+
 .ai-inline-pill {
   display: inline-block;
   padding: 1px 8px;

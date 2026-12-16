@@ -789,10 +789,20 @@ document.addEventListener("DOMContentLoaded", function () {
     const historyUrl = chatWindow.dataset.historyUrl || "/travel-ai/history";
     const clearUrl = chatWindow.dataset.clearUrl || "/travel-ai/history";
     const isAuthenticated = chatWindow.dataset.authenticated === "1";
-    const csrfToken = chatWindow.dataset.csrf || "";
+    const csrfToken =
+      (document.querySelector('meta[name="csrf-token"]') &&
+        document.querySelector('meta[name="csrf-token"]').getAttribute("content")) ||
+      chatWindow.dataset.csrf ||
+      "";
     const STORAGE_KEY = "bt_travel_ai_history";
+    const FETCH_TIMEOUT_MS = 25000;
     let chatHistory = [];
     let isSending = false;
+    let hasUserInteracted = false;
+    let historyLoaded = false;
+    let activeRequestId = 0;
+    let activeAbortController = null;
+    let activeStreamCleanup = null;
 
     const defaultStatusLabel =
       (chatStatusText && chatStatusText.textContent.trim()) ||
@@ -830,17 +840,14 @@ document.addEventListener("DOMContentLoaded", function () {
       return `<a href="${safeUrl}"${classAttr}${extraAttrs}>${label}</a>`;
     };
 
-    const formatAiText = (rawText, hasStructuredUI = false) => {
-      const anchors = [];
-      let cleanedText = String(rawText || "");
-      if (hasStructuredUI) {
-        cleanedText = cleanedText
-          .replace(/\s*→\s*\/(?:tours|destinations|services|tailor-made-package|contact|my-bookings|faq)(?:\/[a-zA-Z0-9\-_]+)*/g, "")
-          .replace(/\s*\(\/(?:tours|destinations|services|tailor-made-package|contact|my-bookings|faq)(?:\/[a-zA-Z0-9\-_]+)*\)/g, "");
-      }
-      let safe = escapeHtml(cleanedText.trim());
-      safe = safe.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
-      safe = safe.replace(
+    const formatInlineMarkdown = (escapedLine, hasStructuredUI, anchors, codes) => {
+      let line = escapedLine;
+      line = line.replace(/`([^`\n]+)`/g, (_, code) => {
+        const token = `__AI_CODE_${codes.length}__`;
+        codes.push(`<code>${code}</code>`);
+        return token;
+      });
+      line = line.replace(
         /\[([^\]]+)\]\((https?:\/\/[^\s)]+|\/[a-zA-Z0-9\-_\/?=&%+#]+)\)/g,
         (_, label, url) => {
           const token = `__AI_LINK_${anchors.length}__`;
@@ -849,15 +856,98 @@ document.addEventListener("DOMContentLoaded", function () {
         }
       );
       if (!hasStructuredUI) {
-        safe = safe.replace(
+        line = line.replace(
           /(^|[\s(>])((?:https?:\/\/[^\s<)]+|\/(?:tours|destinations|blog|archive|services|about|about-bangladesh|about-japan|about-partners|tailor-made-package|tourist-attractions|gallery|contact|faq|my-bookings)(?:\/[a-zA-Z0-9\-_]+)*(?:\?[a-zA-Z0-9\-_=&%+]+)?(?:#[a-zA-Z0-9\-_]+)?))/g,
           (_, prefix, url) => `${prefix}${buildChatAnchor(url, url)}`
         );
       }
+      line = line.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+      line = line.replace(/(^|[\s(>])\*([^*\n]+?)\*(?=[\s.,!?;:)<]|$)/g, "$1<em>$2</em>");
+      return line;
+    };
+
+    const formatAiText = (rawText, hasStructuredUI = false) => {
+      const anchors = [];
+      const codes = [];
+      let cleanedText = String(rawText || "");
+      if (hasStructuredUI) {
+        cleanedText = cleanedText
+          .replace(/\s*\(\s*\/[a-zA-Z0-9\-_\/]+(?:\s*\|\s*\/[a-zA-Z0-9\-_\/]+)+\s*\)/g, "")
+          .replace(/\s*→\s*\/(?:tours|destinations|services|tailor-made-package|contact|my-bookings|faq)(?:\/[a-zA-Z0-9\-_]+)*/g, "")
+          .replace(/\s*\(\/(?:tours|destinations|services|tailor-made-package|contact|my-bookings|faq)(?:\/[a-zA-Z0-9\-_]+)*\)/g, "");
+      }
+
+      const lines = cleanedText.trim().split(/\r?\n/);
+      const htmlBlocks = [];
+      let listItems = [];
+
+      const flushList = () => {
+        if (listItems.length > 0) {
+          htmlBlocks.push(`<ul class="ai-msg-list">${listItems.join("")}</ul>`);
+          listItems = [];
+        }
+      };
+
+      lines.forEach((rawLine) => {
+        const trimmed = rawLine.trim();
+        const bulletMatch = trimmed.match(/^(?:[-*•])\s+(.+)$/);
+        if (bulletMatch) {
+          const itemHtml = formatInlineMarkdown(escapeHtml(bulletMatch[1]), hasStructuredUI, anchors, codes);
+          listItems.push(`<li>${itemHtml}</li>`);
+          return;
+        }
+
+        flushList();
+
+        if (trimmed === "") {
+          htmlBlocks.push("");
+          return;
+        }
+
+        const headingMatch = trimmed.match(/^#{1,3}\s+(.+)$/);
+        if (headingMatch) {
+          const headingHtml = formatInlineMarkdown(escapeHtml(headingMatch[1]), hasStructuredUI, anchors, codes);
+          htmlBlocks.push(`<div class="ai-msg-heading">${headingHtml}</div>`);
+          return;
+        }
+
+        htmlBlocks.push(formatInlineMarkdown(escapeHtml(rawLine), hasStructuredUI, anchors, codes));
+      });
+
+      flushList();
+
+      let safe = "";
+      htmlBlocks.forEach((block, idx) => {
+        if (block === "") {
+          if (idx > 0 && htmlBlocks[idx - 1] !== "" && !htmlBlocks[idx - 1].startsWith("<ul") && !htmlBlocks[idx - 1].startsWith("<div")) {
+            safe += "<br>";
+          }
+          return;
+        }
+        const isTagBlock = block.startsWith("<ul") || block.startsWith("<div");
+        const prev = idx > 0 ? htmlBlocks[idx - 1] : null;
+        const prevIsTagBlock = prev !== null && (prev.startsWith("<ul") || prev.startsWith("<div"));
+        if (safe !== "" && !isTagBlock && !prevIsTagBlock) {
+          safe += "<br>";
+        }
+        safe += block;
+      });
+
       anchors.forEach((html, idx) => {
         safe = safe.replace(`__AI_LINK_${idx}__`, html);
       });
-      return safe.replace(/\n/g, "<br>");
+      codes.forEach((html, idx) => {
+        safe = safe.replace(`__AI_CODE_${idx}__`, html);
+      });
+      return safe;
+    };
+
+    const buildSourceNotice = (source) => {
+      if (source !== "fallback") return null;
+      const badge = document.createElement("div");
+      badge.className = "ai-source-badge ai-source-badge--fallback";
+      badge.innerHTML = '<i class="fas fa-book-open" aria-hidden="true"></i> <span>Quick Catalog Guide (AI offline)</span>';
+      return badge;
     };
 
     const buildRichAttachments = (cards, actions) => {
@@ -959,7 +1049,7 @@ document.addEventListener("DOMContentLoaded", function () {
       chatBody.scrollTop = chatBody.scrollHeight;
     };
 
-    const appendMessage = (role, text, cards = [], actions = [], displayText = null) => {
+    const appendMessage = (role, text, cards = [], actions = [], displayText = null, source = "gemini", isError = false) => {
       const msgDiv = document.createElement("div");
       msgDiv.className = role === "user" ? "user-msg" : "ai-msg";
       if (role === "user") {
@@ -970,8 +1060,18 @@ document.addEventListener("DOMContentLoaded", function () {
         if (hasStructured) {
           msgDiv.classList.add("ai-msg--rich");
         }
+        if (isError) {
+          msgDiv.classList.add("ai-msg--error");
+        }
+        const sourceBadge = isError ? null : buildSourceNotice(source);
+        if (sourceBadge) {
+          msgDiv.appendChild(sourceBadge);
+        }
         const bodyText = typeof displayText === "string" && displayText.trim() !== "" ? displayText : text;
-        msgDiv.innerHTML = formatAiText(bodyText, hasStructured);
+        const contentSpan = document.createElement("div");
+        contentSpan.className = "ai-msg-content";
+        contentSpan.innerHTML = formatAiText(bodyText, hasStructured);
+        msgDiv.appendChild(contentSpan);
         const attachments = buildRichAttachments(cards, actions);
         if (attachments) {
           msgDiv.appendChild(attachments);
@@ -993,6 +1093,7 @@ document.addEventListener("DOMContentLoaded", function () {
       if (!Array.isArray(items) || items.length === 0) return;
       chatHistory = items;
       if (quickPromptsBox) quickPromptsBox.style.display = "none";
+      chatBody.querySelectorAll(".ai-msg:not(:first-child), .user-msg").forEach((el) => el.remove());
       chatHistory.forEach((item) => {
         if (item && (item.role === "user" || item.role === "model") && item.text) {
           appendMessage(
@@ -1000,23 +1101,38 @@ document.addEventListener("DOMContentLoaded", function () {
             item.text,
             item.cards || [],
             item.actions || [],
-            item.display_text || null
+            item.display_text || null,
+            item.source || "gemini"
           );
         }
       });
     };
 
+    const fetchServerHistory = async (timeoutMs = 8000) => {
+      const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+      try {
+        const res = await fetch(historyUrl, {
+          headers: { Accept: "application/json" },
+          signal: controller ? controller.signal : undefined,
+        });
+        if (!res.ok) return null;
+        const data = await res.json();
+        return data && Array.isArray(data.messages) ? data.messages : null;
+      } catch (_) {
+        return null;
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+    };
+
     const loadHistory = async () => {
       if (isAuthenticated) {
         try {
-          const res = await fetch(historyUrl, {
-            headers: { Accept: "application/json" },
-          });
-          if (res.ok) {
-            const data = await res.json();
-            if (data && Array.isArray(data.messages) && data.messages.length > 0) {
-              renderHistoryMessages(data.messages);
-            }
+          const serverMessages = await fetchServerHistory();
+          if (!hasUserInteracted && !historyLoaded && serverMessages && serverMessages.length > 0) {
+            historyLoaded = true;
+            renderHistoryMessages(serverMessages);
           }
         } catch (_) {}
         return;
@@ -1024,10 +1140,22 @@ document.addEventListener("DOMContentLoaded", function () {
 
       try {
         const raw = sessionStorage.getItem(STORAGE_KEY);
-        if (!raw) return;
-        const parsed = JSON.parse(raw);
-        renderHistoryMessages(parsed);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (!hasUserInteracted && !historyLoaded && Array.isArray(parsed) && parsed.length > 0) {
+            historyLoaded = true;
+            renderHistoryMessages(parsed);
+            return;
+          }
+        }
       } catch (_) {}
+
+      const guestMessages = await fetchServerHistory();
+      if (!hasUserInteracted && !historyLoaded && guestMessages && guestMessages.length > 0) {
+        historyLoaded = true;
+        renderHistoryMessages(guestMessages);
+        saveHistory();
+      }
     };
 
     const toggleChat = (open) => {
@@ -1041,37 +1169,75 @@ document.addEventListener("DOMContentLoaded", function () {
       }
     };
 
-    const streamAiMessage = (fullText, cards = [], actions = []) =>
+    const streamAiMessage = (fullText, cards = [], actions = [], source = "gemini") =>
       new Promise((resolve) => {
         const hasStructured =
           (Array.isArray(cards) && cards.length > 0) || (Array.isArray(actions) && actions.length > 0);
         const msgDiv = document.createElement("div");
         msgDiv.className = hasStructured ? "ai-msg ai-msg--rich" : "ai-msg";
+
+        const sourceBadge = buildSourceNotice(source);
+        if (sourceBadge) {
+          msgDiv.appendChild(sourceBadge);
+        }
+
+        const contentSpan = document.createElement("div");
+        contentSpan.className = "ai-msg-content";
+        msgDiv.appendChild(contentSpan);
         chatBody.appendChild(msgDiv);
 
-        // Split into words/whitespace tokens so text flows naturally like WhatsApp/AI streaming
-        const tokens = String(fullText || "").split(/(\s+)/);
+        // Stream plain words progressively to avoid broken Markdown flicker, then apply rich formatting at completion
+        const cleanText = String(fullText || "");
+        const tokens = cleanText.split(/(\s+)/);
         const total = tokens.length;
-        const stepSize = total > 140 ? 3 : total > 70 ? 2 : 1;
+        const stepSize = total > 140 ? 4 : total > 70 ? 2 : 1;
         let idx = 0;
+        let timerId = null;
+        let settled = false;
+
+        const finish = (cancelled = false) => {
+          if (settled) return;
+          settled = true;
+          if (timerId) {
+            clearTimeout(timerId);
+            timerId = null;
+          }
+          if (activeStreamCleanup === cancelStream) {
+            activeStreamCleanup = null;
+          }
+          if (!cancelled) {
+            try {
+              contentSpan.innerHTML = formatAiText(cleanText, hasStructured);
+              const attachments = buildRichAttachments(cards, actions);
+              if (attachments) {
+                msgDiv.appendChild(attachments);
+              }
+            } catch (_) {
+              contentSpan.textContent = cleanText;
+            }
+            scrollToBottom();
+          }
+          resolve(msgDiv);
+        };
+
+        const cancelStream = () => finish(true);
+        activeStreamCleanup = cancelStream;
 
         const tick = () => {
-          idx = Math.min(idx + stepSize, total);
-          const partial = tokens.slice(0, idx).join("");
-          msgDiv.innerHTML =
-            formatAiText(partial, hasStructured) +
-            (idx < total ? '<span class="ai-typing-cursor"></span>' : "");
-          scrollToBottom();
-
-          if (idx < total) {
-            setTimeout(tick, 24);
-          } else {
-            const attachments = buildRichAttachments(cards, actions);
-            if (attachments) {
-              msgDiv.appendChild(attachments);
+          if (settled) return;
+          try {
+            idx = Math.min(idx + stepSize, total);
+            if (idx < total) {
+              const partial = tokens.slice(0, idx).join("");
+              contentSpan.innerHTML =
+                escapeHtml(partial).replace(/\n/g, "<br>") + '<span class="ai-typing-cursor"></span>';
               scrollToBottom();
+              timerId = setTimeout(tick, 22);
+            } else {
+              finish(false);
             }
-            resolve(msgDiv);
+          } catch (_) {
+            finish(false);
           }
         };
 
@@ -1079,9 +1245,11 @@ document.addEventListener("DOMContentLoaded", function () {
       });
 
     const sendQuestion = async (questionText) => {
-      const clean = questionText.trim();
+      const clean = String(questionText || "").trim();
       if (!clean || isSending) return;
 
+      const requestId = ++activeRequestId;
+      hasUserInteracted = true;
       isSending = true;
       sendChatBtn.disabled = true;
       setTypingStatus(true);
@@ -1096,6 +1264,10 @@ document.addEventListener("DOMContentLoaded", function () {
       chatBody.appendChild(typingEl);
       scrollToBottom();
 
+      const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+      activeAbortController = controller;
+      const timeoutId = controller ? setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS) : null;
+
       try {
         const res = await fetch(endpoint, {
           method: "POST",
@@ -1104,6 +1276,7 @@ document.addEventListener("DOMContentLoaded", function () {
             Accept: "application/json",
             "X-CSRF-TOKEN": csrfToken,
           },
+          signal: controller ? controller.signal : undefined,
           body: JSON.stringify({
             message: clean,
             current_page: window.location.pathname,
@@ -1111,35 +1284,107 @@ document.addEventListener("DOMContentLoaded", function () {
           }),
         });
 
-        const data = await res.json();
-        typingEl.remove();
+        let data = null;
+        try {
+          data = await res.json();
+        } catch (_) {
+          data = null;
+        }
 
-        const reply =
-          data && typeof data.reply === "string" && data.reply.trim() !== ""
-            ? data.reply
-            : "Sorry, I could not generate a response right now. Please try again or reach us at /contact.";
+        typingEl.remove();
+        if (requestId !== activeRequestId) return;
+
+        if (!res.ok) {
+          let errText =
+            "The assistant ran into a temporary issue. Please try again in a moment, or reach us at /contact.";
+          if (res.status === 419) {
+            errText = "Your session has expired. Please refresh the page and send your message again.";
+          } else if (res.status === 429) {
+            errText = "You are sending messages too quickly. Please wait a few seconds and try again.";
+          } else if (res.status === 422 && data && typeof data.message === "string" && data.message.trim() !== "") {
+            errText = data.message.trim();
+          }
+          appendMessage("model", errText, [], [], null, "error", true);
+          return;
+        }
+
+        const reply = data && typeof data.reply === "string" ? data.reply.trim() : "";
+        if (!reply) {
+          appendMessage(
+            "model",
+            "Sorry, I could not generate a response right now. Please try again or reach us at /contact.",
+            [],
+            [],
+            null,
+            "error",
+            true
+          );
+          return;
+        }
+
         const displayText =
           data && typeof data.display_text === "string" && data.display_text.trim() !== ""
             ? data.display_text
             : reply;
         const cards = data && Array.isArray(data.cards) ? data.cards : [];
         const actions = data && Array.isArray(data.actions) ? data.actions : [];
+        const source = data && data.source === "fallback" ? "fallback" : "gemini";
 
-        await streamAiMessage(displayText, cards, actions);
+        await streamAiMessage(displayText, cards, actions, source);
+        if (requestId !== activeRequestId) return;
         chatHistory.push({ role: "user", text: clean });
-        chatHistory.push({ role: "model", text: reply, display_text: displayText, cards, actions });
+        chatHistory.push({ role: "model", text: reply, display_text: displayText, cards, actions, source });
         saveHistory();
-      } catch (_) {
+      } catch (err) {
         typingEl.remove();
+        if (requestId !== activeRequestId) return;
+
+        if (err && err.name === "AbortError") {
+          // Check if the server finished and persisted the reply just before the client timed out
+          const syncedMessages = await fetchServerHistory(5000);
+          if (requestId !== activeRequestId) return;
+          if (syncedMessages && syncedMessages.length >= 2) {
+            const lastMsg = syncedMessages[syncedMessages.length - 1];
+            const prevMsg = syncedMessages[syncedMessages.length - 2];
+            if (prevMsg && prevMsg.role === "user" && prevMsg.text === clean && lastMsg && lastMsg.role === "model") {
+              renderHistoryMessages(syncedMessages);
+              saveHistory();
+              return;
+            }
+          }
+
+          appendMessage(
+            "model",
+            "The response took too long to arrive. Please try sending your question again or reach us at /contact.",
+            [],
+            [],
+            null,
+            "error",
+            true
+          );
+          return;
+        }
+
         appendMessage(
           "model",
-          "Connection hiccup! Please try again in a moment, or reach our team at /contact."
+          "Connection hiccup! Please check your internet and try again, or reach our team at /contact.",
+          [],
+          [],
+          null,
+          "error",
+          true
         );
       } finally {
-        setTypingStatus(false);
-        isSending = false;
-        sendChatBtn.disabled = false;
-        chatInput.focus();
+        if (timeoutId) clearTimeout(timeoutId);
+        if (activeAbortController === controller) {
+          activeAbortController = null;
+        }
+        if (requestId === activeRequestId) {
+          setTypingStatus(false);
+          isSending = false;
+          sendChatBtn.disabled = false;
+          chatInput.focus();
+        }
       }
     };
 
@@ -1152,7 +1397,19 @@ document.addEventListener("DOMContentLoaded", function () {
 
     if (resetChatBtn) {
       resetChatBtn.addEventListener("click", async () => {
+        activeRequestId++;
+        if (activeStreamCleanup) {
+          activeStreamCleanup();
+        }
+        if (activeAbortController) {
+          activeAbortController.abort();
+          activeAbortController = null;
+        }
+        setTypingStatus(false);
+        isSending = false;
+        sendChatBtn.disabled = false;
         chatHistory = [];
+        hasUserInteracted = true;
         try {
           sessionStorage.removeItem(STORAGE_KEY);
         } catch (_) {}

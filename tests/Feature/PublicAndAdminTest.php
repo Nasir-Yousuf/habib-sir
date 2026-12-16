@@ -976,6 +976,88 @@ class PublicAndAdminTest extends TestCase
         $this->assertDatabaseCount('travel_ai_messages', 0);
     }
 
+    public function test_travel_ai_gemini3_thinking_config_clean_display_and_fallback_transparency(): void
+    {
+        \Illuminate\Support\Facades\Cache::forget(\App\Services\SiteCacheService::TRAVEL_AI_SITE_CONTEXT);
+
+        // 1. Gemini 3 request includes minimal thinkingLevel, ignores thought parts, and marks source=gemini
+        // 2. Non-transient 401 does not waste retries across fallback models and transparently reports source=fallback
+        config([
+            'services.gemini.api_key' => 'test-gemini-key',
+            'services.gemini.model' => 'gemini-3-flash-preview',
+        ]);
+
+        \Illuminate\Support\Facades\Http::fake([
+            'generativelanguage.googleapis.com/*' => \Illuminate\Support\Facades\Http::sequence()
+                ->push([
+                    'candidates' => [[
+                        'content' => [
+                            'parts' => [
+                                ['thought' => true, 'text' => 'Internal reasoning step'],
+                                ['text' => "Our **10 Days Bangladesh Standard Tour** visits Cox's Bazar."],
+                            ],
+                        ],
+                    ]],
+                ], 200)
+                ->push([
+                    'error' => ['code' => 401, 'message' => 'API key not valid'],
+                ], 401),
+        ]);
+
+        $this->postJson('/travel-ai/ask', [
+            'message' => "Tell me about Cox's Bazar tours",
+        ])->assertStatus(200)
+            ->assertJsonPath('source', 'gemini')
+            ->assertJsonPath('configured', true)
+            ->assertJsonPath('reply', "Our **10 Days Bangladesh Standard Tour** visits Cox's Bazar.");
+
+        \Illuminate\Support\Facades\Http::assertSent(function ($request) {
+            $body = $request->data();
+
+            return ($body['generationConfig']['thinkingConfig']['thinkingLevel'] ?? null) === 'minimal'
+                && ($body['generationConfig']['maxOutputTokens'] ?? null) === 1200;
+        });
+
+        Destination::updateOrCreate(
+            ['slug' => 'popular-tourist-place'],
+            [
+                'name' => 'Popular Tourist Place',
+                'country' => 'Bangladesh',
+                'tagline' => 'Iconic Highlights Across Bangladesh',
+                'description' => "Explore Sundarbans, Cox's Bazar, and Srimangal across Bangladesh.",
+                'is_featured' => false,
+            ]
+        );
+
+        $fallbackRes = $this->postJson('/travel-ai/ask', [
+            'message' => "Do you have a tour to Cox's Bazar?",
+        ])->assertStatus(200)
+            ->assertJsonPath('source', 'fallback')
+            ->assertJsonPath('fallback_reason', 'unavailable');
+
+        \Illuminate\Support\Facades\Http::assertSentCount(2);
+
+        $displayText = (string) $fallbackRes->json('display_text');
+        $this->assertStringNotContainsString('(/tailor-made-package | /tours)', $displayText);
+        $this->assertStringNotContainsString('Popular Tourist Place', collect($fallbackRes->json('cards'))->pluck('title')->implode(','));
+
+        // 3. History preserves source distinction between gemini and fallback turns
+        $history = $this->getJson('/travel-ai/history')->assertStatus(200);
+        $modelSources = collect($history->json('messages'))
+            ->where('role', 'model')
+            ->pluck('source')
+            ->values()
+            ->all();
+        $this->assertSame(['gemini', 'fallback'], $modelSources);
+
+        // 4. Minified JS/CSS assets include the updated timeout, error recovery, and fallback badge
+        $minJs = file_get_contents(public_path('js/main.min.js'));
+        $minCss = file_get_contents(public_path('css/style.min.css'));
+        $this->assertStringContainsString('AbortController', $minJs);
+        $this->assertStringContainsString('Quick Catalog Guide (AI offline)', $minJs);
+        $this->assertStringContainsString('.ai-source-badge--fallback', $minCss);
+    }
+
     public function test_admin_changes_reflect_immediately_on_public_pages(): void
     {
         $admin = User::where('email', 'admin@bongotanbo.com')->firstOrFail();

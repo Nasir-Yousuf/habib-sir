@@ -48,6 +48,7 @@ class TravelAiService
                 'actions' => $meta['actions'],
                 'configured' => false,
                 'source' => 'fallback',
+                'fallback_reason' => 'unconfigured',
             ];
         }
 
@@ -58,17 +59,39 @@ class TravelAiService
             'gemini-3-flash-preview',
             'gemini-flash-lite-latest',
             'gemini-3.1-flash-lite',
-            'gemini-flash-latest',
         ]));
 
+        $deadline = microtime(true) + 18.0;
+
         foreach ($candidateModels as $candidateModel) {
+            $remaining = $deadline - microtime(true);
+            if ($remaining < 2.0) {
+                Log::warning('Travel AI Gemini deadline reached before trying fallback model', [
+                    'model' => $candidateModel,
+                ]);
+                break;
+            }
+
+            $attemptTimeout = (int) min(9, max(3, floor($remaining)));
+
             try {
                 $endpoint = sprintf(
                     'https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent',
                     urlencode($candidateModel)
                 );
 
-                $response = Http::timeout(10)
+                $generationConfig = [
+                    'temperature' => 0.6,
+                    'maxOutputTokens' => 1200,
+                ];
+                if (str_starts_with($candidateModel, 'gemini-3')) {
+                    $generationConfig['thinkingConfig'] = [
+                        'thinkingLevel' => 'minimal',
+                    ];
+                }
+
+                $response = Http::timeout($attemptTimeout)
+                    ->connectTimeout(4)
                     ->withHeaders([
                         'Content-Type' => 'application/json',
                         'x-goog-api-key' => $apiKey,
@@ -78,15 +101,18 @@ class TravelAiService
                             'parts' => [['text' => $systemInstruction]],
                         ],
                         'contents' => $contents,
-                        'generationConfig' => [
-                            'temperature' => 0.6,
-                            'maxOutputTokens' => 1500,
-                        ],
+                        'generationConfig' => $generationConfig,
                     ]);
 
                 if ($response->successful()) {
-                    $text = data_get($response->json(), 'candidates.0.content.parts.0.text');
-                    if (is_string($text) && trim($text) !== '') {
+                    $parts = data_get($response->json(), 'candidates.0.content.parts', []);
+                    $text = is_array($parts)
+                        ? collect($parts)
+                            ->filter(fn ($part): bool => is_array($part) && empty($part['thought']) && is_string($part['text'] ?? null))
+                            ->pluck('text')
+                            ->implode('')
+                        : '';
+                    if (trim($text) !== '') {
                         $reply = trim($text);
                         $meta = $this->buildReplyMetadata($reply);
 
@@ -101,10 +127,11 @@ class TravelAiService
                     }
                 }
 
+                $safeErrorMsg = data_get($response->json(), 'error.message');
                 Log::warning('Travel AI Gemini API returned unexpected response', [
                     'model' => $candidateModel,
                     'status' => $response->status(),
-                    'body' => Str::limit($response->body(), 400),
+                    'error' => is_string($safeErrorMsg) ? Str::limit($safeErrorMsg, 200) : 'empty_or_unexpected_response',
                 ]);
 
                 if (! in_array($response->status(), [404, 429, 500, 502, 503, 504], true)) {
@@ -113,7 +140,7 @@ class TravelAiService
             } catch (\Throwable $e) {
                 Log::warning('Travel AI Gemini API request failed', [
                     'model' => $candidateModel,
-                    'error' => $e->getMessage(),
+                    'error' => Str::limit($e->getMessage(), 200),
                 ]);
             }
         }
@@ -128,6 +155,7 @@ class TravelAiService
             'actions' => $meta['actions'],
             'configured' => true,
             'source' => 'fallback',
+            'fallback_reason' => 'unavailable',
         ];
     }
 
@@ -280,7 +308,7 @@ Your role is to help visitors with everything about {$companyName}: tour package
 
 ## Response Guidelines
 1. Be warm, polite, concise, accurate, and easy to scan.
-2. On the first message of a conversation, greet the visitor warmly (e.g., "Welcome to {$companyName}! Yes, sure — thank you for asking!"). On follow-up messages, skip repeating the full welcome and use a brief, friendly opener (e.g., "Sure, I'd love to help with that!").
+2. On the first message of a conversation, open with a brief, natural welcome to {$companyName}. On follow-up messages, jump straight into helping without repeating the full welcome.
 3. Only state tour titles, prices, durations, services, and office details that exist in the context above. Never invent fake tours or prices.
 4. When recommending a tour, destination, service, or page, mention its exact title/name and include its relative URL path as a clean markdown link (e.g., `[Tour Title](/tours/slug)` or `[Tailor-Made Package](/tailor-made-package)`) — our chat interface will automatically turn those into rich booking cards and action buttons.
 5. For custom itineraries or group quotes, encourage the visitor to submit a request via `/tailor-made-package` or message WhatsApp ({$bdWhatsapp}).
@@ -294,8 +322,8 @@ CONTEXT;
         }
 
         $siteContext .= $isFirstTurn
-            ? "\n\n## Conversation Turn\nThis is the visitor's FIRST message in the chat. Start with a warm brand welcome and thank them for asking."
-            : "\n\n## Conversation Turn\nThis is a FOLLOW-UP message. Do NOT repeat the full brand welcome; start with a brief, friendly conversational opener.";
+            ? "\n\n## Conversation Turn\nThis is the visitor's FIRST message in the chat. Start with a brief, natural brand welcome."
+            : "\n\n## Conversation Turn\nThis is a FOLLOW-UP message. Do NOT repeat the brand welcome; answer directly and concisely.";
 
         return $siteContext;
     }
@@ -496,6 +524,31 @@ CONTEXT;
     }
 
     /**
+     * Identify whether a stored model reply originated from the catalog fallback rather than live Gemini.
+     */
+    public function inferReplySource(string $reply): string
+    {
+        $fallbackMarkers = [
+            'Here are the best options matching your request — click **View Details**',
+            'Here are matching options from our catalog',
+            "We don't have an exact pre-built package matching that query right now",
+            'You can also send us a direct inquiry anytime using the buttons below. (/contact)',
+            '(/tailor-made-package | /tours)',
+            '(/tours | /tailor-made-package)',
+            '(/tours | /destinations | /tailor-made-package)',
+            '(/tailor-made-package | /tours | /destinations)',
+        ];
+
+        foreach ($fallbackMarkers as $marker) {
+            if (str_contains($reply, $marker)) {
+                return 'fallback';
+            }
+        }
+
+        return 'gemini';
+    }
+
+    /**
      * Strip raw URL dumps and redundant card-list lines from prose when structured cards/buttons are rendered.
      */
     private function buildCleanDisplayText(string $reply, bool $hasCards, bool $hasActions): string
@@ -529,6 +582,11 @@ CONTEXT;
         $text = preg_replace('/^(?:Recommended|Matching|Popular)[^\n]*tour packages:\s*$/mi', '', $text) ?? $text;
         $text = preg_replace('/^Related (?:destinations|travel services):\s*$/mi', '', $text) ?? $text;
         $text = preg_replace('/^Popular packages you can explore:\s*$/mi', '', $text) ?? $text;
+
+        // Drop inline parenthetical multi-path action markers like "(/tailor-made-package | /tours)"
+        if ($hasActions) {
+            $text = preg_replace('/\s*\(\s*\/[a-zA-Z0-9\-_\/]+(?:\s*\|\s*\/[a-zA-Z0-9\-_\/]+)+\s*\)/', '', $text) ?? $text;
+        }
 
         // Clean parenthetical raw paths like "(/tours/slug)" or "→ /tours/slug"
         $text = preg_replace('/\s*→\s*\/(?:tours|destinations|services|tailor-made-package|contact|my-bookings|faq)(?:\/[a-zA-Z0-9\-_]+)*/', '', $text) ?? $text;
@@ -587,18 +645,30 @@ CONTEXT;
                 ->values()
             : collect();
 
-        $matchedDestinations = $keywords->isNotEmpty()
-            ? Destination::orderByDesc('is_featured')->get(['id', 'name', 'slug', 'country', 'tagline', 'description'])
+        $matchedDestinations = collect();
+        if ($keywords->isNotEmpty()) {
+            $scoredDestinations = Destination::orderByDesc('is_featured')->get(['id', 'name', 'slug', 'country', 'tagline', 'description'])
                 ->map(fn (Destination $dest) => [
                     'model' => $dest,
-                    'score' => $this->scoreTextMatch("{$dest->name} {$dest->country} {$dest->tagline} " . strip_tags((string) $dest->description), $keywords),
+                    'score' => $this->scoreTextMatch(
+                        "{$dest->name} {$dest->country} {$dest->tagline} " . strip_tags((string) $dest->description),
+                        $keywords,
+                        "{$dest->name} {$dest->country}"
+                    ),
                 ])
                 ->filter(fn (array $row) => $row['score'] > 0)
                 ->sortByDesc('score')
+                ->values();
+
+            $maxDestScore = (int) ($scoredDestinations->first()['score'] ?? 0);
+            $minDestScore = $maxDestScore >= 4 ? intdiv($maxDestScore, 2) : 1;
+
+            $matchedDestinations = $scoredDestinations
+                ->filter(fn (array $row) => $row['score'] >= $minDestScore)
                 ->pluck('model')
                 ->take(3)
-                ->values()
-            : collect();
+                ->values();
+        }
 
         $activeTours = Tour::with(['destination:id,name,slug', 'category:id,name', 'itineraries:id,tour_id,title,description'])
             ->where('is_active', true)
@@ -688,9 +758,7 @@ CONTEXT;
     private function greetingPrefix(string $companyName, bool $isFirstTurn, string $tone = 'positive'): string
     {
         if ($isFirstTurn) {
-            return $tone === 'custom'
-                ? "Welcome to **{$companyName}**! Thank you for asking!\n\n"
-                : "Welcome to **{$companyName}**! Yes, sure — thank you for asking!\n\n";
+            return "Welcome to **{$companyName}** — thank you for asking!\n\n";
         }
 
         return $tone === 'custom'

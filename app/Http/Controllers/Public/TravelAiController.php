@@ -67,7 +67,7 @@ class TravelAiController extends Controller
             ]);
         } else {
             $history[] = ['role' => 'user', 'text' => $validated['message']];
-            $history[] = ['role' => 'model', 'text' => $result['reply']];
+            $history[] = ['role' => 'model', 'text' => $result['reply'], 'source' => $result['source']];
             $request->session()->put('travel_ai_guest_history', array_slice($history, -12));
         }
 
@@ -78,6 +78,7 @@ class TravelAiController extends Controller
             'actions' => $result['actions'],
             'configured' => $result['configured'],
             'source' => $result['source'],
+            'fallback_reason' => $result['fallback_reason'] ?? null,
             'persisted' => (bool) $user,
         ]);
     }
@@ -94,6 +95,9 @@ class TravelAiController extends Controller
 
                     if ($role === 'model' && $text !== '') {
                         $meta = $this->travelAiService->buildReplyMetadata($text);
+                        $source = ($item['source'] ?? null) === 'fallback'
+                            ? 'fallback'
+                            : (($item['source'] ?? null) === 'gemini' ? 'gemini' : $this->travelAiService->inferReplySource($text));
 
                         return [
                             'role' => 'model',
@@ -101,6 +105,7 @@ class TravelAiController extends Controller
                             'display_text' => $meta['display_text'],
                             'cards' => $meta['cards'],
                             'actions' => $meta['actions'],
+                            'source' => $source,
                         ];
                     }
 
@@ -136,6 +141,7 @@ class TravelAiController extends Controller
                     $row['display_text'] = $meta['display_text'];
                     $row['cards'] = $meta['cards'];
                     $row['actions'] = $meta['actions'];
+                    $row['source'] = $this->travelAiService->inferReplySource((string) $m->message);
                 }
 
                 return $row;

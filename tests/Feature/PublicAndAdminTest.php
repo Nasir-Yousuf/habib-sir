@@ -113,8 +113,8 @@ class PublicAndAdminTest extends TestCase
     {
         $tour = Tour::first();
 
-        // Standard submission
-        $response = $this->post('/bookings', [
+        // Standard submission from tour detail page renders exactly one confirmation alert
+        $response = $this->from(route('tours.show', $tour->slug))->post('/bookings', [
             'tour_id' => $tour->id,
             'customer_name' => 'John Smith',
             'customer_email' => 'john@example.com',
@@ -125,8 +125,11 @@ class PublicAndAdminTest extends TestCase
             'special_requests' => 'Vegetarian meals required',
         ]);
 
-        $response->assertRedirect();
+        $response->assertRedirect(route('tours.show', $tour->slug));
         $response->assertSessionHas('success');
+        $tourShowHtml = $this->followRedirects($response)->assertStatus(200)->getContent();
+        $this->assertSame(1, substr_count($tourShowHtml, 'has been successfully received!'));
+        $this->assertSame(1, substr_count($tourShowHtml, 'role="alert"'));
         $this->assertDatabaseHas('bookings', [
             'customer_email' => 'john@example.com',
             'customer_name' => 'John Smith',

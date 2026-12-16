@@ -101,8 +101,6 @@
 <!-- Tour Details Body -->
 <section class="section-padding bg-light">
     <div class="container">
-        @include('components.alert')
-
         <div class="row g-4 g-xl-5 align-items-start">
             <!-- Left Main Column -->
             <div class="col-lg-8">

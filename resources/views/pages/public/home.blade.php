@@ -252,10 +252,11 @@
                     @php
                         $aboutImgRel = ltrim((string) ($cmsAbout?->image_path ?? 'assets/images/about-img.webp'), '/');
                         $isDefaultAboutImg = $aboutImgRel === 'assets/images/about-img.webp';
+                        $hasRespAbout = $isDefaultAboutImg && file_exists(public_path('assets/images/responsive/about-img-400.webp'));
                     @endphp
-                    <img src="{{ asset($aboutImgRel) }}"
-                         @if($isDefaultAboutImg && file_exists(public_path('assets/images/about-img-400.webp')))
-                             srcset="{{ asset('assets/images/about-img-400.webp') }} 400w, {{ asset('assets/images/about-img-480.webp') }} 480w, {{ asset('assets/images/about-img.webp') }} 765w"
+                    <img src="{{ $hasRespAbout ? asset('assets/images/responsive/about-img-640w.webp') : asset($aboutImgRel) }}"
+                         @if($hasRespAbout)
+                             srcset="{{ asset('assets/images/responsive/about-img-400.webp') }} 400w, {{ asset('assets/images/responsive/about-img-480w.webp') }} 480w, {{ asset('assets/images/responsive/about-img-640w.webp') }} 640w, {{ asset('assets/images/responsive/about-img-765w.webp') }} 765w"
                              sizes="(max-width: 991px) 92vw, 460px"
                          @endif
                          alt="Bongo Tanbo Travels Journey"
@@ -324,7 +325,7 @@
 <!-- ==========================================================================
    SECTION 4: WHY CHOOSE US
 ========================================================================== -->
-<section class="choose-us-section-custom section-padding" id="choose-us" style="background-image: url('{{ asset($cmsWhy?->image_path ?? 'assets/images/bg-choose-us.webp') }}');">
+<section class="choose-us-section-custom section-padding" id="choose-us" style="background-image: url('{{ \App\Services\SiteCacheService::optimizedAssetUrl($cmsWhy?->image_path, 'assets/images/bg-choose-us.webp') }}');">
     <div class="container">
         <div class="section-title-custom text-center mb-5">
             <span>{{ $cmsWhy?->subtitle ?? 'Bongo Tanbo Travels' }}</span>
@@ -379,7 +380,7 @@
 <!-- ==========================================================================
    PROMOTIONAL DEALS & DISCOUNT BANNERS
 ========================================================================== -->
-<section class="promo-deals-area" style="background-image: url('{{ asset($cmsPromo?->image_path ?? 'assets/images/deal-bg.webp') }}');">
+<section class="promo-deals-area" style="background-image: url('{{ \App\Services\SiteCacheService::optimizedAssetUrl($cmsPromo?->image_path, 'assets/images/deal-bg.webp') }}');">
     <div class="container">
         <div class="row g-4">
             @foreach(($cmsPromo?->content['cards'] ?? []) as $deal)
@@ -433,7 +434,7 @@
         </div>
 
         <!-- Travel Highlight CTA -->
-        <div class="cta-wrapper-4 mt-5" style="background-image: url('{{ asset($cmsCta?->image_path ?? 'assets/images/cta-bg.webp') }}');">
+        <div class="cta-wrapper-4 mt-5" style="background-image: url('{{ \App\Services\SiteCacheService::optimizedAssetUrl($cmsCta?->image_path, 'assets/images/cta-bg.webp') }}');">
             <div class="section-title text-center mb-4">
                 <span class="sub-title text-white bg-dark bg-opacity-50">{{ $cmsCta?->subtitle ?? 'Travel Highlight' }}</span>
                 <h2 class="text-white">{{ $cmsCta?->title ?? 'Dream Trip Starts Here — Tailored Trips For You' }}</h2>
@@ -480,7 +481,7 @@
 <!-- ==========================================================================
    SECTION 7: LATEST TRAVEL INSIGHTS & BLOG
 ========================================================================== -->
-<section class="news-section section-padding" id="blog-section" style="background-image: url('{{ asset($cmsHeaders?->image_path ?? 'assets/images/blog-bg.webp') }}');">
+<section class="news-section section-padding" id="blog-section" style="background-image: url('{{ \App\Services\SiteCacheService::optimizedAssetUrl($cmsHeaders?->image_path, 'assets/images/blog-bg.webp') }}');">
     <div class="container-fluid px-lg-5">
         <div class="section-title text-center mb-5">
             <span class="sub-title">{{ $cmsHeaders?->content['blogs_subtitle'] ?? 'Latest Blog & Experience' }}</span>

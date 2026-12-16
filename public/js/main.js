@@ -47,17 +47,29 @@ document.addEventListener("DOMContentLoaded", function () {
       hidePreloader();
     } else {
       const heroImg = document.querySelector(".hero-bg-img");
-      const dismissWhenReady = () => {
-        setTimeout(hidePreloader, 120);
+      const dismissWhenDecoded = () => {
+        if (preloaderHidden) return;
+        requestAnimationFrame(hidePreloader);
+      };
+      const decodeAndDismiss = () => {
+        if (heroImg && typeof heroImg.decode === "function") {
+          heroImg.decode().then(dismissWhenDecoded, dismissWhenDecoded);
+        } else {
+          dismissWhenDecoded();
+        }
       };
 
-      if (heroImg && !heroImg.complete) {
-        heroImg.addEventListener("load", dismissWhenReady, { once: true });
-        heroImg.addEventListener("error", dismissWhenReady, { once: true });
+      if (heroImg) {
+        if (heroImg.complete) {
+          decodeAndDismiss();
+        } else {
+          heroImg.addEventListener("load", decodeAndDismiss, { once: true });
+          heroImg.addEventListener("error", dismissWhenDecoded, { once: true });
+        }
       } else if (document.readyState !== "loading") {
-        dismissWhenReady();
+        dismissWhenDecoded();
       } else {
-        window.addEventListener("load", dismissWhenReady, { once: true });
+        window.addEventListener("load", dismissWhenDecoded, { once: true });
       }
 
       // Fast cap so slow networks or background assets never block first-visit content paint
@@ -79,8 +91,10 @@ document.addEventListener("DOMContentLoaded", function () {
      ========================================================================== */
   const headerNav = document.getElementById("headerNav");
   const backToTopBtn = document.getElementById("backTopBtn");
+  let scrollTicking = false;
 
-  window.addEventListener("scroll", function () {
+  const updateScrollUi = () => {
+    scrollTicking = false;
     const scrollPosition = window.scrollY || document.documentElement.scrollTop;
 
     // Sticky Navbar Toggle
@@ -100,7 +114,18 @@ document.addEventListener("DOMContentLoaded", function () {
         backToTopBtn.classList.remove("show");
       }
     }
-  });
+  };
+
+  window.addEventListener(
+    "scroll",
+    function () {
+      if (!scrollTicking) {
+        scrollTicking = true;
+        requestAnimationFrame(updateScrollUi);
+      }
+    },
+    { passive: true }
+  );
 
   /* ==========================================================================
      2. BOOTSTRAP 5 HERO SLIDER (CAROUSEL) WITH STATIC IMAGES
@@ -184,6 +209,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
   function openMobileMenu() {
     if (mobileOffcanvas && mobileOverlay) {
+      mobileOffcanvas.removeAttribute("inert");
+      mobileOffcanvas.setAttribute("aria-hidden", "false");
       mobileOffcanvas.classList.add("is-open");
       mobileOverlay.classList.add("is-open");
       document.body.style.overflow = "hidden";
@@ -194,6 +221,8 @@ document.addEventListener("DOMContentLoaded", function () {
     if (mobileOffcanvas && mobileOverlay) {
       mobileOffcanvas.classList.remove("is-open");
       mobileOverlay.classList.remove("is-open");
+      mobileOffcanvas.setAttribute("aria-hidden", "true");
+      mobileOffcanvas.setAttribute("inert", "");
       document.body.style.overflow = "";
     }
   }
@@ -215,9 +244,10 @@ document.addEventListener("DOMContentLoaded", function () {
       const chevronIcon = this.querySelector("i");
 
       if (targetSubmenu) {
-        targetSubmenu.classList.toggle("show");
+        const isExpanded = targetSubmenu.classList.toggle("show");
+        this.setAttribute("aria-expanded", isExpanded ? "true" : "false");
         if (chevronIcon) {
-          chevronIcon.style.transform = targetSubmenu.classList.contains("show")
+          chevronIcon.style.transform = isExpanded
             ? "rotate(180deg)"
             : "rotate(0deg)";
         }
@@ -519,8 +549,7 @@ document.addEventListener("DOMContentLoaded", function () {
         calMenu.appendChild(daysGrid);
       };
 
-      renderCalendar();
-
+      // Lazy-render calendar days grid on first open to avoid unneeded initial DOM nodes
       calTrigger.addEventListener("click", function (e) {
         e.stopPropagation();
         const isOpen = calWrapper.classList.contains("is-open");
@@ -1026,22 +1055,37 @@ document.addEventListener("DOMContentLoaded", function () {
   };
 
   const syncActiveLangUi = (activeLang) => {
-    if (langLabel) {
+    if (langLabel && langLabel.textContent !== (langNames[activeLang] || "EN")) {
       langLabel.textContent = langNames[activeLang] || "EN";
     }
     langOptions.forEach((opt) => {
       const isActive = opt.getAttribute("data-lang") === activeLang;
       if (opt.classList.contains("btn")) {
-        opt.classList.toggle("btn-success", isActive);
-        opt.classList.toggle("text-white", isActive);
-        opt.classList.toggle("btn-outline-secondary", !isActive);
-      } else {
+        if (opt.classList.contains("btn-success") !== isActive) {
+          opt.classList.toggle("btn-success", isActive);
+          opt.classList.toggle("text-white", isActive);
+          opt.classList.toggle("btn-outline-secondary", !isActive);
+        }
+      } else if (opt.classList.contains("active") !== isActive) {
         opt.classList.toggle("active", isActive);
       }
     });
   };
 
+  const ensureBengaliFont = () => {
+    if (document.getElementById("btBengaliFontLink")) return;
+    const link = document.createElement("link");
+    link.id = "btBengaliFontLink";
+    link.rel = "stylesheet";
+    link.href =
+      "https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap";
+    document.head.appendChild(link);
+  };
+
   const loadGoogleTranslate = () => {
+    if (getActiveLang() === "bn") {
+      ensureBengaliFont();
+    }
     if (document.getElementById("gt-script-loader")) return;
     window.googleTranslateElementInit = function () {
       if (window.google && window.google.translate) {
@@ -1062,6 +1106,31 @@ document.addEventListener("DOMContentLoaded", function () {
   syncActiveLangUi(initialLang);
   if (initialLang !== "en") {
     loadGoogleTranslate();
+  }
+
+  // One-shot observer for browser-native translation to Bengali without repeated font injection
+  if (!document.getElementById("btBengaliFontLink") && typeof MutationObserver !== "undefined") {
+    const isBengaliTranslated = () => {
+      const htmlLang = (document.documentElement.getAttribute("lang") || "").toLowerCase();
+      return (
+        htmlLang.startsWith("bn") ||
+        (document.documentElement.classList.contains("translated-ltr") && getActiveLang() === "bn")
+      );
+    };
+    if (isBengaliTranslated()) {
+      ensureBengaliFont();
+    } else {
+      const gtLangObserver = new MutationObserver(() => {
+        if (isBengaliTranslated()) {
+          ensureBengaliFont();
+          gtLangObserver.disconnect();
+        }
+      });
+      gtLangObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ["lang", "class"],
+      });
+    }
   }
 
   langOptions.forEach((opt) => {

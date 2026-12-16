@@ -19,6 +19,8 @@ return Application::configure(basePath: dirname(__DIR__))
             $middleware->trustProxies(at: $proxies);
         }
 
+        $middleware->encryptCookies(except: ['googtrans']);
+
         $middleware->web(append: [
             \App\Http\Middleware\SecurityHeadersMiddleware::class,
             \App\Http\Middleware\SanitizeInputMiddleware::class,

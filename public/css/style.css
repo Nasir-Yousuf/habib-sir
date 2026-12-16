@@ -812,7 +812,7 @@ ul {
 
 .header-actions .login-btn {
   background: rgba(211, 64, 56, 0.12);
-  color: var(--theme-color);
+  color: #a82821;
   font-size: 14px;
   font-weight: 700;
   padding: 8px 18px;
@@ -1060,18 +1060,29 @@ ul {
   border-bottom: 1px solid #f0f0f0;
 }
 
-.mobile-nav-links ul li a {
+.mobile-nav-links ul li a,
+.mobile-nav-links ul li button.mobile-dropdown-toggle {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  width: 100%;
   padding: 12px 4px;
   font-weight: 700;
   color: #222;
   font-size: 15px;
+  background: transparent;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
 }
 
-.mobile-nav-links ul li a:hover {
+.mobile-nav-links ul li a:hover,
+.mobile-nav-links ul li button.mobile-dropdown-toggle:hover {
   color: var(--theme-color);
+}
+
+.mobile-nav-links ul li button.mobile-dropdown-toggle i {
+  transition: transform 0.25s ease;
 }
 
 .mobile-submenu {
@@ -1795,7 +1806,7 @@ ul {
   content: "";
   position: absolute;
   inset: 0;
-  background-image: url('../assets/images/bg-pattern.webp');
+  background-image: url('../assets/images/optimized/bg-pattern.webp');
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -3359,7 +3370,7 @@ body {
   right: 0;
   bottom: 0;
   background-color: #ccc;
-  transition: 0.4s;
+  transition: background-color 0.35s ease;
   border-radius: 22px;
   display: flex;
   align-items: center;
@@ -3369,7 +3380,7 @@ body {
 .cursor-slider i {
   color: #ffffff;
   font-size: 10px;
-  transition: 0.4s;
+  transition: transform 0.35s ease;
   transform: translateX(0);
 }
 
@@ -3419,7 +3430,7 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  transition: opacity 0.28s cubic-bezier(0.2, 0, 0.1, 1);
+  transition: opacity 0.15s cubic-bezier(0.2, 0, 0.1, 1);
   pointer-events: none;
 }
 

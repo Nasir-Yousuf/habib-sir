@@ -8,11 +8,13 @@
         'departure_date' => request('departure_date'),
         'slot' => request('slot'),
     ]);
+    $cardImg = \App\Services\SiteCacheService::responsiveCardImage($tour->resolvedFeaturedImage());
 @endphp
 
 <div class="tour-box-items position-relative">
     <div class="thumb position-relative overflow-hidden">
-        <img src="{{ asset($tour->resolvedFeaturedImage()) }}"
+        <img src="{{ $cardImg['src'] }}"
+             @if($cardImg['srcset']) srcset="{{ $cardImg['srcset'] }}" sizes="(max-width: 575px) 46vw, (max-width: 991px) 31vw, 24vw" @endif
              alt="{{ $tour->title }}"
              loading="lazy"
              decoding="async"
@@ -51,7 +53,7 @@
             <a href="{{ route('tours.show', $tourParams) }}#book-tour"
                class="theme-btn tour-card-book-btn w-100 justify-content-center position-relative z-2">
                 <i class="far fa-calendar-check" aria-hidden="true"></i>
-                <span>Book This Tour</span>
+                <span>Book This Tour</span><span class="visually-hidden"> — {{ $tour->title }}</span>
             </a>
         </div>
     </div>

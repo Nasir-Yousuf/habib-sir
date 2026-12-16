@@ -1701,4 +1701,49 @@ class PublicAndAdminTest extends TestCase
                 ->assertSee('<link rel="canonical"', false);
         }
     }
+
+    public function test_accessibility_contrast_responsive_srcset_and_bengali_font_loading(): void
+    {
+        $homeHtml = $this->get('/')->assertStatus(200)->getContent();
+
+        // Accessibility & offscreen drawer semantics
+        $this->assertStringContainsString('id="mobileOffcanvas" aria-label="Mobile Navigation Drawer" aria-hidden="true" inert', $homeHtml);
+        $this->assertStringContainsString('<button type="button" class="mobile-dropdown-toggle"', $homeHtml);
+        $this->assertStringContainsString('<span>Book This Tour</span><span class="visually-hidden">', $homeHtml);
+
+        // Font optimization: EN uses minimal Bengali glyph subset; BN cookie loads full Noto Sans Bengali
+        $this->assertStringContainsString('id="btBengaliGlyphLink"', $homeHtml);
+        $this->assertStringNotContainsString('id="btBengaliFontLink"', $homeHtml);
+
+        $bnHtml = $this->withUnencryptedCookie('googtrans', '/en/bn')->get('/')->assertStatus(200)->getContent();
+        $this->assertStringContainsString('id="btBengaliFontLink"', $bnHtml);
+        $this->assertStringNotContainsString('id="btBengaliGlyphLink"', $bnHtml);
+        $this->assertMatchesRegularExpression('/btn-success text-white[^"]*lang-option"\s+data-lang="bn"/', $bnHtml);
+
+        // Responsive image tiers & non-destructive optimized variants
+        $this->assertStringContainsString('logo-sm-64w.webp', $homeHtml);
+        $this->assertStringContainsString('logo-sm-128w.webp', $homeHtml);
+        $this->assertStringContainsString('sundorbon-640w.webp', $homeHtml);
+        $this->assertStringContainsString('sundorbon-960w.webp', $homeHtml);
+        $this->assertStringContainsString('sundorbon-1440w.webp', $homeHtml);
+
+        $toursHtml = $this->get('/tours?search=Highlights')->assertStatus(200)->getContent();
+        $this->assertStringContainsString('7-days-bangladesh-highlights-400w.webp', $toursHtml);
+
+        $discoveryHtml = $this->get('/tours?search=Discovery')->assertStatus(200)->getContent();
+        $this->assertStringContainsString('assets/images/package-7.webp', $discoveryHtml);
+
+        $villageHtml = $this->get('/tours?search=Village')->assertStatus(200)->getContent();
+        $this->assertStringContainsString('assets/images/package-8.webp', $villageHtml);
+
+        // Tour detail page still preserves the full-resolution featured image
+        $this->get('/tours/7-days-bangladesh-highlights-tour')
+            ->assertStatus(200)
+            ->assertSee('assets/images/tours/7-days-bangladesh-highlights.webp', false);
+
+        // Contrast & composited transition checks in minified CSS
+        $minCss = file_get_contents(public_path('css/style.min.css'));
+        $this->assertStringContainsString('#a82821', $minCss);
+        $this->assertStringContainsString('transition:transform .35s ease', $minCss);
+    }
 }

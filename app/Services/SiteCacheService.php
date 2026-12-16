@@ -255,6 +255,79 @@ class SiteCacheService
         return asset($trimmed);
     }
 
+    public static function uiLogoSrcset(?string $logoPath = null): ?string
+    {
+        $trimmed = ltrim(trim((string) ($logoPath ?: 'assets/images/logo.webp')), '/');
+        if ($trimmed !== 'assets/images/logo.webp') {
+            return null;
+        }
+
+        $variants = [];
+        foreach ([64, 128] as $width) {
+            $rel = "assets/images/responsive/logo-sm-{$width}w.webp";
+            if (file_exists(public_path($rel))) {
+                $variants[] = asset($rel) . '?v=' . filemtime(public_path($rel)) . " {$width}w";
+            }
+        }
+
+        if ($variants === []) {
+            return null;
+        }
+
+        $variants[] = self::uiLogoUrl($logoPath) . ' 192w';
+
+        return implode(', ', $variants);
+    }
+
+    /**
+     * Resolve an optimized local copy from public/assets/images/optimized when available, preserving originals.
+     */
+    public static function optimizedAssetUrl(?string $relativePath, string $fallback = ''): string
+    {
+        $trimmed = ltrim(trim((string) ($relativePath ?: $fallback)), '/');
+        if ($trimmed === '') {
+            return '';
+        }
+
+        if (str_starts_with($trimmed, 'http://') || str_starts_with($trimmed, 'https://')) {
+            return $trimmed;
+        }
+
+        if (str_starts_with($trimmed, 'assets/images/')) {
+            $optRel = 'assets/images/optimized/' . basename($trimmed);
+            if (file_exists(public_path($optRel))) {
+                return asset($optRel) . '?v=' . filemtime(public_path($optRel));
+            }
+        }
+
+        return asset($trimmed);
+    }
+
+    /**
+     * Resolve responsive src and srcset attributes for card thumbnails when a 400w variant exists.
+     *
+     * @return array{src: string, srcset: ?string}
+     */
+    public static function responsiveCardImage(?string $relativePath): array
+    {
+        $trimmed = ltrim(trim((string) ($relativePath ?: 'assets/images/package-1.webp')), '/');
+        if ($trimmed === '' || str_starts_with($trimmed, 'http://') || str_starts_with($trimmed, 'https://')) {
+            return ['src' => $trimmed !== '' ? $trimmed : asset('assets/images/package-1.webp'), 'srcset' => null];
+        }
+
+        $src = self::optimizedAssetUrl($trimmed);
+        $stem = pathinfo($trimmed, PATHINFO_FILENAME);
+        $cardRel = "assets/images/responsive/{$stem}-400w.webp";
+
+        if ($stem !== '' && file_exists(public_path($cardRel))) {
+            $cardSrc = asset($cardRel) . '?v=' . filemtime(public_path($cardRel));
+
+            return ['src' => $src, 'srcset' => "{$cardSrc} 400w, {$src} 640w"];
+        }
+
+        return ['src' => $src, 'srcset' => null];
+    }
+
     /**
      * Resolve responsive src and srcset attributes for local hero/banner assets when WebP variants exist.
      *
@@ -283,7 +356,7 @@ class SiteCacheService
         }
 
         $variants = [];
-        foreach ([768, 1280] as $width) {
+        foreach ([640, 768, 960, 1280, 1440] as $width) {
             $respRel = "assets/images/responsive/{$stem}-{$width}w.webp";
             if (file_exists(public_path($respRel))) {
                 $variants[] = asset($respRel) . '?v=' . filemtime(public_path($respRel)) . " {$width}w";

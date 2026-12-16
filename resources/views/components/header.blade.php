@@ -56,8 +56,9 @@
                 <div class="header-main">
                     <!-- Brand Logo -->
                     <div class="header-left">
+                        @php $uiLogoSrcset = \App\Services\SiteCacheService::uiLogoSrcset($siteSettings['site_logo'] ?? null); @endphp
                         <a href="{{ route('home') }}" class="header-logo d-flex align-items-center gap-2" title="{{ $companyName }} Home">
-                            <img src="{{ \App\Services\SiteCacheService::uiLogoUrl($siteSettings['site_logo'] ?? null) }}" alt="{{ $companyName }} Logo" width="60" height="56">
+                            <img src="{{ \App\Services\SiteCacheService::uiLogoUrl($siteSettings['site_logo'] ?? null) }}" @if($uiLogoSrcset) srcset="{{ $uiLogoSrcset }}" sizes="64px" @endif alt="{{ $companyName }} Logo" width="60" height="56">
                             <span class="header-brand-title d-none d-sm-inline mb-0">{{ $companyName }}</span>
                         </a>
                     </div>

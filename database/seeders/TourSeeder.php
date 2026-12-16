@@ -214,7 +214,7 @@ class TourSeeder extends Seeder
                 'inclusions' => ['Sundarbans Private Cruise Vessel', 'Ship to Saint Martins Island', 'All Forest Permits & Armed Guards', 'Beachfront Coral Cottages', 'All Meals & Guided Hikes'],
                 'exclusions' => ['Scuba Diving Gear Rental', 'Tips & Personal Sundries'],
                 'difficulty' => 'Moderate',
-                'featured_image' => 'assets/images/package-7.jpg',
+                'featured_image' => 'assets/images/package-7.webp',
                 'is_featured' => true,
                 'itinerary' => [
                     ['day' => 1, 'title' => 'Dhaka Arrival & Old City Life', 'desc' => 'Explore Armenian Church, Tara Masjid, and Buriganga river harbor.', 'hotel' => 'InterContinental Dhaka', 'meals' => 'Dinner'],
@@ -243,7 +243,7 @@ class TourSeeder extends Seeder
                 'inclusions' => ['Dedicated AC Luxury Coaster/Minibus', 'Accommodations in Best Available Heritage Lodges', 'All UNESCO Site Admissions & Archaeological Guides', 'Full Board Meal Plan (B, L, D)', 'Cultural Music Performance Evening'],
                 'exclusions' => ['International Airfare', 'Personal Shopping'],
                 'difficulty' => 'Easy',
-                'featured_image' => 'assets/images/package-8.jpg',
+                'featured_image' => 'assets/images/package-8.webp',
                 'is_featured' => true,
                 'itinerary' => [
                     ['day' => 1, 'title' => 'Arrival in Dhaka', 'desc' => 'Transfer to hotel and cultural briefing.', 'hotel' => 'Amari Dhaka', 'meals' => 'Dinner'],

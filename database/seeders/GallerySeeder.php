@@ -31,7 +31,7 @@ class GallerySeeder extends Seeder
             ['title' => 'Japan Traditional Shrines', 'image_path' => 'assets/images/package-1.webp', 'tag' => 'Japan', 'destination_id' => $japan?->id, 'sort_order' => 9],
             ['title' => 'Singapore Marina Bay', 'image_path' => 'assets/images/package-2.jpg', 'tag' => 'Outbound', 'destination_id' => $singapore?->id, 'sort_order' => 10],
             ['title' => 'Bandarban Cloud Peaks', 'image_path' => 'assets/images/hero-bandarban.webp', 'tag' => 'Trekking', 'destination_id' => $bandarban?->id, 'sort_order' => 11],
-            ['title' => 'Paharpur Buddhist Stupa', 'image_path' => 'assets/images/package-8.jpg', 'tag' => 'Archaeology', 'destination_id' => $paharpur?->id, 'sort_order' => 12],
+            ['title' => 'Paharpur Buddhist Stupa', 'image_path' => 'assets/images/package-8.webp', 'tag' => 'Archaeology', 'destination_id' => $paharpur?->id, 'sort_order' => 12],
         ];
 
         foreach ($items as $item) {

@@ -16,7 +16,21 @@
         $heroPreloadData = \App\Services\SiteCacheService::responsiveHeroImage($heroPreloadImg);
         $styleRelPath = file_exists(public_path('css/style.min.css')) ? 'css/style.min.css' : 'css/style.css';
         $mainJsRelPath = file_exists(public_path('js/main.min.js')) ? 'js/main.min.js' : 'js/main.js';
+        $isBnLang = str_contains((string) request()->cookie('googtrans', ''), '/bn');
     @endphp
+
+    <!-- Early Resource Hints & Preload LCP Hero Image on Homepage -->
+    @if(request()->routeIs('home'))
+        <link rel="preload"
+              as="image"
+              href="{{ $heroPreloadData['src'] }}"
+              @if($heroPreloadData['srcset']) imagesrcset="{{ $heroPreloadData['srcset'] }}" imagesizes="100vw" @endif
+              fetchpriority="high">
+    @endif
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
     <title>@yield('title', 'Discover Unique Travel Experiences | ' . $siteBrandName)</title>
     <meta name="description" content="@yield('meta_description', $siteBrandName . ' is a premier Bangladesh-Japan joint venture travel agency offering tailor-made inbound, outbound, cultural, and eco tours.')">
     <meta name="robots" content="@yield('meta_robots', 'index, follow')">
@@ -43,31 +57,40 @@
     <!-- Favicon -->
     <link rel="shortcut icon" href="{{ $siteLogoUrl }}" type="image/x-icon">
 
-    <!-- Preload LCP Hero Image on Homepage -->
-    @if(request()->routeIs('home'))
-        <link rel="preload"
-              as="image"
-              href="{{ $heroPreloadData['src'] }}"
-              @if($heroPreloadData['srcset']) imagesrcset="{{ $heroPreloadData['srcset'] }}" imagesizes="100vw" @endif
-              fetchpriority="high">
-    @endif
-
     <!-- CSS Frameworks & Google Fonts -->
     <link rel="stylesheet" href="{{ asset('css/bootstrap.min.css') }}">
-    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
     <link id="btFaStylesLink" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet" media="print" data-async-style="1">
     <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"></noscript>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link id="btGoogleFontsLink" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&family=Nunito:wght@400;600;700;800&family=Outfit:wght@500;600;700;800&family=Playfair+Display:wght@600;700&family=Prompt:wght@600;700&family=Seaweed+Script&display=swap" rel="stylesheet" media="print" data-async-style="1">
-    <noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&family=Nunito:wght@400;600;700;800&family=Outfit:wght@500;600;700;800&family=Playfair+Display:wght@600;700&family=Prompt:wght@600;700&family=Seaweed+Script&display=swap" rel="stylesheet"></noscript>
+    <link id="btGoogleFontsLink" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet" media="print" data-async-style="1">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet"></noscript>
+
+    @if($isBnLang)
+        <link id="btBengaliFontLink" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet" media="print" data-async-style="1">
+    @else
+        <link id="btBengaliGlyphLink" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&text=%E0%A6%AC%E0%A6%BE%E0%A6%82%E0%A6%B2%E0%A6%BE%E0%A7%B3&display=swap" rel="stylesheet" media="print" data-async-style="1">
+    @endif
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet"></noscript>
+
+    <link id="btSecondaryFontsLink" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Prompt:wght@600;700&family=Seaweed+Script&display=swap" rel="stylesheet" media="print" data-deferred-style="1">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Prompt:wght@600;700&family=Seaweed+Script&display=swap" rel="stylesheet"></noscript>
+
     <script nonce="{{ $cspNonce ?? '' }}">
         (function(){
             document.querySelectorAll('link[data-async-style]').forEach(function(link){
                 if (link.sheet) { link.media = 'all'; }
                 link.addEventListener('load', function(){ this.media = 'all'; });
             });
+            var activateDeferred = function(){
+                document.querySelectorAll('link[data-deferred-style]').forEach(function(link){
+                    link.media = 'all';
+                });
+            };
+            if (document.readyState === 'complete') {
+                activateDeferred();
+            } else {
+                window.addEventListener('load', activateDeferred, { once: true });
+            }
         })();
     </script>
 

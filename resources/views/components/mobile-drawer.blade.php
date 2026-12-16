@@ -2,14 +2,19 @@
     $bdEmail = $siteSettings['bd_email'] ?? 'bongotanbo@gmail.com';
     $bdPhone = $siteSettings['bd_phone'] ?? '+88028991482';
     $bdWa = $siteSettings['bd_whatsapp_number'] ?? '+8801577509112';
+    $gtCookie = (string) request()->cookie('googtrans', '');
+    $activeLangCode = preg_match('#/[a-z]+/([a-z]+)#i', $gtCookie, $gtMatch) && in_array(strtolower($gtMatch[1]), ['en', 'bn', 'ja'], true)
+        ? strtolower($gtMatch[1])
+        : 'en';
 @endphp
 
 <div class="mobile-offcanvas-overlay" id="mobileOverlay"></div>
-<aside class="mobile-offcanvas" id="mobileOffcanvas" aria-label="Mobile Navigation Drawer">
+<aside class="mobile-offcanvas" id="mobileOffcanvas" aria-label="Mobile Navigation Drawer" aria-hidden="true" inert>
     <!-- Top Row: Logo & Close Button -->
     <div class="d-flex justify-content-between align-items-center pb-3 mb-3 border-bottom">
+        @php $drawerLogoSrcset = \App\Services\SiteCacheService::uiLogoSrcset($siteSettings['site_logo'] ?? null); @endphp
         <a href="{{ route('home') }}" class="d-flex align-items-center gap-2">
-            <img src="{{ \App\Services\SiteCacheService::uiLogoUrl($siteSettings['site_logo'] ?? null) }}" alt="Logo" width="40" height="38">
+            <img src="{{ \App\Services\SiteCacheService::uiLogoUrl($siteSettings['site_logo'] ?? null) }}" @if($drawerLogoSrcset) srcset="{{ $drawerLogoSrcset }}" sizes="40px" @endif alt="Logo" width="40" height="38">
             <span class="fw-bold text-dark fs-6">{{ $siteSettings['company_name'] ?? 'Bongo Tanbo' }}</span>
         </a>
         <button class="offcanvas-close-btn" id="mobileCloseBtn" aria-label="Close menu">&times;</button>
@@ -20,7 +25,7 @@
         <ul>
             <li><a href="{{ route('home') }}">Home</a></li>
             <li>
-                <a href="#" class="mobile-dropdown-toggle">About Us <i class="fas fa-chevron-down"></i></a>
+                <button type="button" class="mobile-dropdown-toggle" aria-expanded="false">About Us <i class="fas fa-chevron-down" aria-hidden="true"></i></button>
                 <ul class="mobile-submenu">
                     <li><a href="{{ route('about') }}">About {{ $siteSettings['company_name'] ?? 'Bongo Tanbo' }}</a></li>
                     <li><a href="{{ route('about.bangladesh') }}">About Bangladesh</a></li>
@@ -31,7 +36,7 @@
                 </ul>
             </li>
             <li>
-                <a href="#" class="mobile-dropdown-toggle">Services <i class="fas fa-chevron-down"></i></a>
+                <button type="button" class="mobile-dropdown-toggle" aria-expanded="false">Services <i class="fas fa-chevron-down" aria-hidden="true"></i></button>
                 <ul class="mobile-submenu">
                     <li><a href="{{ route('services.index') }}">All Services</a></li>
                     @foreach(($navServices ?? collect()) as $navService)
@@ -40,7 +45,7 @@
                 </ul>
             </li>
             <li>
-                <a href="#" class="mobile-dropdown-toggle">Tour Packages <i class="fas fa-chevron-down"></i></a>
+                <button type="button" class="mobile-dropdown-toggle" aria-expanded="false">Tour Packages <i class="fas fa-chevron-down" aria-hidden="true"></i></button>
                 <ul class="mobile-submenu">
                     <li><a href="{{ route('tours.index') }}">All Tour Packages</a></li>
                     @foreach(($navTourPackages ?? collect()) as $navItem)
@@ -50,7 +55,7 @@
             </li>
             <li><a href="{{ route('blog.index') }}">Travel Blog</a></li>
             <li>
-                <a href="#" class="mobile-dropdown-toggle">Archive <i class="fas fa-chevron-down"></i></a>
+                <button type="button" class="mobile-dropdown-toggle" aria-expanded="false">Archive <i class="fas fa-chevron-down" aria-hidden="true"></i></button>
                 <ul class="mobile-submenu">
                     <li><a href="{{ route('archive.index') }}">Tour Archive</a></li>
                     <li><a href="{{ route('gallery.index') }}">Gallery</a></li>
@@ -89,9 +94,9 @@
         <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
             <span class="text-muted fs-7 fw-semibold"><i class="fas fa-globe me-1 text-success"></i> Language</span>
             <div class="d-flex gap-1 notranslate" translate="no">
-                <a href="#" class="btn btn-sm btn-outline-secondary rounded-pill px-2 py-0 fs-8 lang-option" data-lang="en">EN</a>
-                <a href="#" class="btn btn-sm btn-outline-secondary rounded-pill px-2 py-0 fs-8 lang-option" data-lang="bn">বাংলা</a>
-                <a href="#" class="btn btn-sm btn-outline-secondary rounded-pill px-2 py-0 fs-8 lang-option" data-lang="ja">日本語</a>
+                <a href="#" class="btn btn-sm {{ $activeLangCode === 'en' ? 'btn-success text-white' : 'btn-outline-secondary' }} rounded-pill px-2 py-0 fs-8 lang-option" data-lang="en">EN</a>
+                <a href="#" class="btn btn-sm {{ $activeLangCode === 'bn' ? 'btn-success text-white' : 'btn-outline-secondary' }} rounded-pill px-2 py-0 fs-8 lang-option" data-lang="bn">বাংলা</a>
+                <a href="#" class="btn btn-sm {{ $activeLangCode === 'ja' ? 'btn-success text-white' : 'btn-outline-secondary' }} rounded-pill px-2 py-0 fs-8 lang-option" data-lang="ja">日本語</a>
             </div>
         </div>
         <a href="{{ route('tailor-made') }}" class="theme-btn w-100 justify-content-center mb-3" aria-label="Book a tailor-made tour now">

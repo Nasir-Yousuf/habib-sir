@@ -1486,6 +1486,8 @@ ul {
 .booking-info select,
 .booking-info input {
   width: 100%;
+  min-height: 24px;
+  line-height: 24px;
   border: none;
   outline: none;
   font-size: 15px;
@@ -1526,7 +1528,8 @@ ul {
   color: #151415;
   cursor: pointer;
   text-align: left;
-  line-height: 1.4;
+  min-height: 24px;
+  line-height: 24px;
 }
 
 .booking-dropdown-trigger .trigger-text {

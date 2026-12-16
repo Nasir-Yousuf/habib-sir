@@ -58,8 +58,8 @@
     <link rel="shortcut icon" href="{{ $siteLogoUrl }}" type="image/x-icon">
 
     <!-- CSS Frameworks & Google Fonts -->
-    <link rel="stylesheet" href="{{ asset('css/bootstrap.min.css') }}">
-    <link id="btFaStylesLink" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet" media="print" data-async-style="1">
+    <link rel="stylesheet" href="{{ asset('css/bootstrap-public.min.css') }}?v={{ filemtime(public_path('css/bootstrap-public.min.css')) }}">
+    <link id="btFaStylesLink" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet" media="print" data-deferred-style="1">
     <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"></noscript>
 
     <link id="btGoogleFontsLink" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet" media="print" data-async-style="1">

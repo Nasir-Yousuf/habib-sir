@@ -102,7 +102,7 @@
         ['badge' => 'UNESCO World Heritage', 'title' => 'Somapura Mahavihara — Paharpur', 'icon' => 'fas fa-university', 'desc' => 'One of the largest Buddhist monasteries south of the Himalayas, dating to the 8th century CE. Renowned for intricate terracotta artwork and architectural brilliance.'],
         ['badge' => '3rd Century BCE', 'title' => 'Mahasthangarh — Bogura', 'icon' => 'fas fa-gopuram', 'desc' => 'One of the oldest known urban archaeological sites in South Asia, bearing witness to ancient Pundranagar and centuries of empires.'],
         ['badge' => 'UNESCO World Heritage', 'title' => 'Sixty Dome Mosque — Bagerhat', 'icon' => 'fas fa-mosque', 'desc' => 'A breathtaking 15th-century masterpiece of Islamic brick and terracotta architecture reflecting the golden era of the Bengal Sultanate.'],
-        ['badge' => 'Mughal Era — 17th Century', 'title' => 'Lalbagh Fort — Old Dhaka', 'icon' => 'fas fa-fort-awesome', 'desc' => 'A magnificent 17th-century Mughal fortress complex begun in 1678, featuring serene Persian-inspired gardens, a mosque, and the tomb of Bibi Pari.'],
+        ['badge' => 'Mughal Era — 17th Century', 'title' => 'Lalbagh Fort — Old Dhaka', 'icon' => 'fas fa-landmark', 'desc' => 'A magnificent 17th-century Mughal fortress complex begun in 1678, featuring serene Persian-inspired gardens, a mosque, and the tomb of Bibi Pari.'],
     ];
     $bdFestivals = !empty($bdContent['festivals']) ? $bdContent['festivals'] : [
         ['icon' => 'fas fa-gift', 'title' => 'Pohela Boishakh', 'desc' => 'Celebrated with vibrant processions, traditional music, and festive fairs across the nation every April 14th.'],
@@ -297,7 +297,8 @@
                 <div class="col-md-6">
                     <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-light">
                         <div class="d-flex gap-3 align-items-start">
-                            <div class="bd-icon-circle"><i class="{{ $arch['icon'] ?? 'fas fa-landmark' }}"></i></div>
+                            @php $archIcon = ($arch['icon'] ?? 'fas fa-landmark') === 'fas fa-fort-awesome' ? 'fas fa-landmark' : ($arch['icon'] ?? 'fas fa-landmark'); @endphp
+                            <div class="bd-icon-circle"><i class="{{ $archIcon }}"></i></div>
                             <div>
                                 <span class="badge bg-success mb-2">{{ $arch['badge'] ?? 'Heritage' }}</span>
                                 <h3 class="h5 fw-bold mb-1">{{ $arch['title'] ?? '' }}</h3>

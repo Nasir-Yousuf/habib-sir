@@ -197,7 +197,7 @@
                                             <span class="badge bg-success bg-opacity-10 text-success me-3 px-2 py-1">Day {{ $item->day_number }}</span>
                                             {{ $item->title }}
                                         </button>
-                                    </h2>
+                                    </h3>
                                     <div id="collapse{{ $item->id }}" class="accordion-collapse collapse {{ $index === 0 ? 'show' : '' }}" aria-labelledby="heading{{ $item->id }}" data-bs-parent="#itineraryAccordion">
                                         <div class="accordion-body text-muted leading-relaxed">
                                             <p class="mb-3">{{ $item->description }}</p>
@@ -468,11 +468,17 @@ document.addEventListener('DOMContentLoaded', function () {
         toggleAllBtn.addEventListener('click', function () {
             allExpanded = !allExpanded;
             accordion.querySelectorAll('.accordion-collapse').forEach(panel => {
-                const instance = bootstrap.Collapse.getOrCreateInstance(panel, { toggle: false });
+                const existing = bootstrap.Collapse.getInstance(panel);
                 if (allExpanded) {
+                    panel.removeAttribute('data-bs-parent');
+                    if (existing && existing._config) existing._config.parent = null;
+                    const instance = existing || bootstrap.Collapse.getOrCreateInstance(panel, { toggle: false });
                     instance.show();
                 } else {
+                    const instance = existing || bootstrap.Collapse.getOrCreateInstance(panel, { toggle: false });
                     instance.hide();
+                    panel.setAttribute('data-bs-parent', '#itineraryAccordion');
+                    if (instance._config) instance._config.parent = accordion;
                 }
             });
             toggleAllBtn.innerHTML = allExpanded

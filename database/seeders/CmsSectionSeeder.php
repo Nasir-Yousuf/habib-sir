@@ -221,7 +221,7 @@ class CmsSectionSeeder extends Seeder
                         ['badge' => 'UNESCO World Heritage', 'title' => 'Somapura Mahavihara — Paharpur', 'icon' => 'fas fa-university', 'desc' => 'One of the largest Buddhist monasteries south of the Himalayas, dating to the 8th century CE. Renowned for intricate terracotta artwork and architectural brilliance.'],
                         ['badge' => '3rd Century BCE', 'title' => 'Mahasthangarh — Bogura', 'icon' => 'fas fa-gopuram', 'desc' => 'One of the oldest known urban archaeological sites in South Asia, bearing witness to ancient Pundranagar and centuries of empires.'],
                         ['badge' => 'UNESCO World Heritage', 'title' => 'Sixty Dome Mosque — Bagerhat', 'icon' => 'fas fa-mosque', 'desc' => 'A breathtaking 15th-century masterpiece of Islamic brick and terracotta architecture reflecting the golden era of the Bengal Sultanate.'],
-                        ['badge' => 'Mughal Era — 17th Century', 'title' => 'Lalbagh Fort — Old Dhaka', 'icon' => 'fas fa-fort-awesome', 'desc' => 'A magnificent 17th-century Mughal fortress complex begun in 1678, featuring serene Persian-inspired gardens, a mosque, and the tomb of Bibi Pari.'],
+                        ['badge' => 'Mughal Era — 17th Century', 'title' => 'Lalbagh Fort — Old Dhaka', 'icon' => 'fas fa-landmark', 'desc' => 'A magnificent 17th-century Mughal fortress complex begun in 1678, featuring serene Persian-inspired gardens, a mosque, and the tomb of Bibi Pari.'],
                     ],
                     'festivals' => [
                         ['icon' => 'fas fa-gift', 'title' => 'Pohela Boishakh', 'desc' => 'Celebrated with vibrant processions, traditional music, and festive fairs across the nation every April 14th.'],

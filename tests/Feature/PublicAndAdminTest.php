@@ -1746,4 +1746,31 @@ class PublicAndAdminTest extends TestCase
         $this->assertStringContainsString('#a82821', $minCss);
         $this->assertStringContainsString('transition:transform .35s ease', $minCss);
     }
+
+    public function test_hero_cta_stability_pagination_css_and_audit_fixes(): void
+    {
+        // 1. Hero CSS bottom-anchors .hero-slider-item without min-height drift across slides
+        $styleCss = file_get_contents(public_path('css/style.css'));
+        $minCss = file_get_contents(public_path('css/style.min.css'));
+        $this->assertMatchesRegularExpression('/\.hero-slider-item\s*\{[^}]*align-items:\s*flex-end/', $styleCss);
+        $this->assertStringContainsString('.hero-slider-item{position:relative;height:680px;display:flex;align-items:flex-end', $minCss);
+        $this->assertDoesNotMatchRegularExpression('/\.hero-content\s*\{[^}]*min-height:/', $styleCss);
+
+        // 2. Purged bootstrap-public.min.css includes Laravel pagination styles
+        $bootstrapPublic = file_get_contents(public_path('css/bootstrap-public.min.css'));
+        $this->assertStringContainsString('.page-item', $bootstrapPublic);
+        $this->assertStringContainsString('.page-link', $bootstrapPublic);
+        $this->assertStringContainsString('--bs-pagination-active-bg', $bootstrapPublic);
+
+        // 3. Tour detail accordion has balanced <h3>...</h3> tags and parent-safe Expand All script
+        $tourShowHtml = $this->get('/tours/7-days-bangladesh-highlights-tour')->assertStatus(200)->getContent();
+        $this->assertDoesNotMatchRegularExpression('/<h3 class="accordion-header"[^>]*>(?:(?!<\/h3>)[\s\S])*?<\/h2>/', $tourShowHtml);
+        $this->assertMatchesRegularExpression('/<h3 class="accordion-header"[^>]*>\s*<button[\s\S]*?<\/button>\s*<\/h3>/', $tourShowHtml);
+        $this->assertStringContainsString("removeAttribute('data-bs-parent')", $tourShowHtml);
+
+        // 4. About Bangladesh uses valid Font Awesome solid icon instead of brand-only fa-fort-awesome under fas
+        $aboutBdHtml = $this->get('/about-bangladesh')->assertStatus(200)->getContent();
+        $this->assertStringNotContainsString('fas fa-fort-awesome', $aboutBdHtml);
+        $this->assertStringContainsString('fas fa-landmark', $aboutBdHtml);
+    }
 }

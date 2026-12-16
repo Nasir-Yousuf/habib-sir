@@ -56,6 +56,9 @@
 @endphp
 
 <!-- Page Preloader ({{ strtoupper($variant) }}) -->
+@if($variant !== 'v1' && file_exists(public_path('css/preloader-variants.min.css')))
+    <link rel="stylesheet" href="{{ asset('css/preloader-variants.min.css') }}?v={{ filemtime(public_path('css/preloader-variants.min.css')) }}">
+@endif
 <div id="preloader" class="preloader {{ $variant }}" style="background: {{ $initialBg }};" aria-hidden="true">
     @if ($variant === 'v1')
         <div class="clouds">

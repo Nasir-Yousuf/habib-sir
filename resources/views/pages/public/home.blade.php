@@ -256,7 +256,7 @@
                     @endphp
                     <img src="{{ $hasRespAbout ? asset('assets/images/responsive/about-img-640w.webp') : asset($aboutImgRel) }}"
                          @if($hasRespAbout)
-                             srcset="{{ asset('assets/images/responsive/about-img-400.webp') }} 400w, {{ asset('assets/images/responsive/about-img-480w.webp') }} 480w, {{ asset('assets/images/responsive/about-img-640w.webp') }} 640w, {{ asset('assets/images/responsive/about-img-765w.webp') }} 765w"
+                             srcset="{{ asset('assets/images/responsive/about-img-400.webp') }} 400w, {{ asset('assets/images/responsive/about-img-480w.webp') }} 480w, {{ asset('assets/images/responsive/about-img-640w.webp') }} 640w, {{ asset('assets/images/responsive/about-img-680w.webp') }} 680w, {{ asset('assets/images/responsive/about-img-765w.webp') }} 765w"
                              sizes="(max-width: 991px) 92vw, 460px"
                          @endif
                          alt="Bongo Tanbo Travels Journey"

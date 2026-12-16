@@ -342,9 +342,10 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   }
 
-  /* Custom Styled Dropdowns & Calendar for Hero Search Bar */
+  /* Custom Styled Dropdowns & Calendar for Hero Search Bar (batched + scheduled after first frame) */
   const heroForm = document.getElementById("heroBookingForm");
-  if (heroForm) {
+  const initBookingDropdowns = () => {
+    if (!heroForm) return;
     const selects = heroForm.querySelectorAll("select");
     const allDropdowns = [];
 
@@ -383,6 +384,7 @@ document.addEventListener("DOMContentLoaded", function () {
       menu.className = "booking-dropdown-menu";
       menu.setAttribute("role", "listbox");
 
+      const frag = document.createDocumentFragment();
       Array.from(select.options).forEach(function (opt, idx) {
         const item = document.createElement("li");
         item.className = "booking-dropdown-item" + (idx === select.selectedIndex ? " is-selected" : "");
@@ -410,8 +412,9 @@ document.addEventListener("DOMContentLoaded", function () {
           select.dispatchEvent(new Event("change", { bubbles: true }));
         });
 
-        menu.appendChild(item);
+        frag.appendChild(item);
       });
+      menu.appendChild(frag);
 
       trigger.addEventListener("click", function (e) {
         e.stopPropagation();
@@ -571,6 +574,14 @@ document.addEventListener("DOMContentLoaded", function () {
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape") closeAllDropdowns();
     });
+  };
+
+  if (heroForm) {
+    if (typeof requestAnimationFrame === "function") {
+      requestAnimationFrame(initBookingDropdowns);
+    } else {
+      initBookingDropdowns();
+    }
   }
 
   /* ==========================================================================
@@ -585,7 +596,31 @@ document.addEventListener("DOMContentLoaded", function () {
     cursorToggle.checked = isEnabled;
     planeSvg.style.display = isEnabled ? "block" : "none";
 
+    let winW = 0;
+    let winH = 0;
+    let mouseX = 0;
+    let mouseY = 0;
+    let planeX = 0;
+    let planeY = 0;
+    let dimsReady = false;
+    let planeAngle = 0;
+    let frameCount = 0;
+    let isFollowing = false;
+    let autoAngle = 0;
+    let idleTimer = null;
+
+    const syncPlaneDims = () => {
+      winW = window.innerWidth;
+      winH = window.innerHeight;
+      if (!dimsReady) {
+        mouseX = planeX = winW / 2;
+        mouseY = planeY = winH / 2;
+        dimsReady = true;
+      }
+    };
+
     const startPlaneLoop = () => {
+      syncPlaneDims();
       if (!rafId) {
         rafId = requestAnimationFrame(loop);
       }
@@ -597,6 +632,14 @@ document.addEventListener("DOMContentLoaded", function () {
         rafId = null;
       }
     };
+
+    window.addEventListener(
+      "resize",
+      () => {
+        if (isEnabled) syncPlaneDims();
+      },
+      { passive: true }
+    );
 
     cursorToggle.addEventListener("change", function () {
       isEnabled = this.checked;
@@ -613,16 +656,6 @@ document.addEventListener("DOMContentLoaded", function () {
         stopPlaneLoop();
       }
     });
-
-    let mouseX = window.innerWidth / 2;
-    let mouseY = window.innerHeight / 2;
-    let planeX = window.innerWidth / 2;
-    let planeY = window.innerHeight / 2;
-    let planeAngle = 0;
-    let frameCount = 0;
-    let isFollowing = false;
-    let autoAngle = 0;
-    let idleTimer = null;
 
     document.addEventListener("mousemove", function (e) {
       mouseX = e.clientX;
@@ -698,10 +731,10 @@ document.addEventListener("DOMContentLoaded", function () {
           }
         } else {
           autoAngle += 0.014;
-          const cx = window.innerWidth / 2;
-          const cy = window.innerHeight / 2;
-          const rx = window.innerWidth * 0.3;
-          const ry = window.innerHeight * 0.25;
+          const cx = winW / 2;
+          const cy = winH / 2;
+          const rx = winW * 0.3;
+          const ry = winH * 0.25;
           const tx = cx + Math.cos(autoAngle) * rx;
           const ty = cy + Math.sin(autoAngle) * ry;
           const adx = tx - planeX;
@@ -711,8 +744,8 @@ document.addEventListener("DOMContentLoaded", function () {
           planeAngle = Math.atan2(ady, adx);
         }
 
-        planeX = Math.max(30, Math.min(window.innerWidth - 30, planeX));
-        planeY = Math.max(30, Math.min(window.innerHeight - 30, planeY));
+        planeX = Math.max(30, Math.min(winW - 30, planeX));
+        planeY = Math.max(30, Math.min(winH - 30, planeY));
 
         const deg = (planeAngle * 180) / Math.PI;
         const flipY = Math.abs(deg) > 90 ? "scale(1,-1)" : "";

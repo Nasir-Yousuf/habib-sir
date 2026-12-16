@@ -73,6 +73,9 @@ class TravelAiController extends Controller
 
         return response()->json([
             'reply' => $result['reply'],
+            'display_text' => $result['display_text'],
+            'cards' => $result['cards'],
+            'actions' => $result['actions'],
             'configured' => $result['configured'],
             'source' => $result['source'],
             'persisted' => (bool) $user,
@@ -84,9 +87,34 @@ class TravelAiController extends Controller
         $user = $request->user();
 
         if (! $user) {
+            $guestMessages = collect($request->session()->get('travel_ai_guest_history', []))
+                ->map(function (array $item): array {
+                    $role = ($item['role'] ?? 'user') === 'model' ? 'model' : 'user';
+                    $text = (string) ($item['text'] ?? '');
+
+                    if ($role === 'model' && $text !== '') {
+                        $meta = $this->travelAiService->buildReplyMetadata($text);
+
+                        return [
+                            'role' => 'model',
+                            'text' => $text,
+                            'display_text' => $meta['display_text'],
+                            'cards' => $meta['cards'],
+                            'actions' => $meta['actions'],
+                        ];
+                    }
+
+                    return [
+                        'role' => $role,
+                        'text' => $text,
+                    ];
+                })
+                ->values()
+                ->all();
+
             return response()->json([
                 'authenticated' => false,
-                'messages' => $request->session()->get('travel_ai_guest_history', []),
+                'messages' => $guestMessages,
             ]);
         }
 
@@ -95,12 +123,23 @@ class TravelAiController extends Controller
             ->limit(50)
             ->get(['id', 'role', 'message', 'created_at'])
             ->reverse()
-            ->map(fn (TravelAiMessage $m): array => [
-                'id' => $m->id,
-                'role' => $m->role,
-                'text' => $m->message,
-                'created_at' => $m->created_at?->toIso8601String(),
-            ])
+            ->map(function (TravelAiMessage $m): array {
+                $row = [
+                    'id' => $m->id,
+                    'role' => $m->role,
+                    'text' => $m->message,
+                    'created_at' => $m->created_at?->toIso8601String(),
+                ];
+
+                if ($m->role === 'model' && trim((string) $m->message) !== '') {
+                    $meta = $this->travelAiService->buildReplyMetadata((string) $m->message);
+                    $row['display_text'] = $meta['display_text'];
+                    $row['cards'] = $meta['cards'];
+                    $row['actions'] = $meta['actions'];
+                }
+
+                return $row;
+            })
             ->values()
             ->all();
 

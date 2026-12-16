@@ -22,22 +22,36 @@ class TravelAiService
      * Ask the Travel AI Assistant a question with full website context.
      *
      * @param  array<int, array{role: string, text: string}>  $history
-     * @return array{reply: string, configured: bool, source: string}
+     * @return array{
+     *     reply: string,
+     *     display_text: string,
+     *     cards: array<int, array<string, mixed>>,
+     *     actions: array<int, array<string, mixed>>,
+     *     configured: bool,
+     *     source: string
+     * }
      */
     public function ask(string $message, array $history = [], ?string $currentPage = null): array
     {
         $apiKey = trim((string) config('services.gemini.api_key', ''));
         $model = trim((string) config('services.gemini.model', 'gemini-3-flash-preview')) ?: 'gemini-3-flash-preview';
+        $isFirstTurn = count($history) === 0;
 
         if ($apiKey === '') {
+            $reply = $this->fallbackReply($message, $isFirstTurn);
+            $meta = $this->buildReplyMetadata($reply);
+
             return [
-                'reply' => $this->fallbackReply($message),
+                'reply' => $reply,
+                'display_text' => $meta['display_text'],
+                'cards' => $meta['cards'],
+                'actions' => $meta['actions'],
                 'configured' => false,
                 'source' => 'fallback',
             ];
         }
 
-        $systemInstruction = $this->buildSystemContext($currentPage);
+        $systemInstruction = $this->buildSystemContext($currentPage, $isFirstTurn);
         $contents = $this->formatHistory($history, $message);
         $candidateModels = array_values(array_unique([
             $model,
@@ -73,8 +87,14 @@ class TravelAiService
                 if ($response->successful()) {
                     $text = data_get($response->json(), 'candidates.0.content.parts.0.text');
                     if (is_string($text) && trim($text) !== '') {
+                        $reply = trim($text);
+                        $meta = $this->buildReplyMetadata($reply);
+
                         return [
-                            'reply' => trim($text),
+                            'reply' => $reply,
+                            'display_text' => $meta['display_text'],
+                            'cards' => $meta['cards'],
+                            'actions' => $meta['actions'],
                             'configured' => true,
                             'source' => 'gemini',
                         ];
@@ -98,8 +118,14 @@ class TravelAiService
             }
         }
 
+        $reply = $this->fallbackReply($message, $isFirstTurn);
+        $meta = $this->buildReplyMetadata($reply);
+
         return [
-            'reply' => $this->fallbackReply($message),
+            'reply' => $reply,
+            'display_text' => $meta['display_text'],
+            'cards' => $meta['cards'],
+            'actions' => $meta['actions'],
             'configured' => true,
             'source' => 'fallback',
         ];
@@ -108,7 +134,7 @@ class TravelAiService
     /**
      * Build the grounded system instruction with live website data.
      */
-    public function buildSystemContext(?string $currentPage = null): string
+    public function buildSystemContext(?string $currentPage = null, bool $isFirstTurn = true): string
     {
         $siteContext = Cache::remember(SiteCacheService::TRAVEL_AI_SITE_CONTEXT, 600, function (): string {
             $settings = SiteSetting::pluck('value', 'key')->toArray();
@@ -253,11 +279,12 @@ Your role is to help visitors with everything about {$companyName}: tour package
 {$this->nonEmptyOrFallback($blogLines, 'Explore /blog for travel stories and guides.')}
 
 ## Response Guidelines
-1. Be warm, concise, accurate, and helpful.
-2. Only state tour titles, prices, durations, and office details that exist in the context above. Never invent fake tours or prices.
-3. When recommending a tour, destination, or page, include its relative URL path (e.g., `/tours/slug` or `/tailor-made-package`) so the user can click straight to it.
-4. For custom itineraries or group quotes, encourage the user to submit `/tailor-made-package` or message WhatsApp ({$bdWhatsapp}).
-5. Keep responses scannable using short paragraphs or bullet points.
+1. Be warm, polite, concise, accurate, and easy to scan.
+2. On the first message of a conversation, greet the visitor warmly (e.g., "Welcome to {$companyName}! Yes, sure — thank you for asking!"). On follow-up messages, skip repeating the full welcome and use a brief, friendly opener (e.g., "Sure, I'd love to help with that!").
+3. Only state tour titles, prices, durations, services, and office details that exist in the context above. Never invent fake tours or prices.
+4. When recommending a tour, destination, service, or page, mention its exact title/name and include its relative URL path as a clean markdown link (e.g., `[Tour Title](/tours/slug)` or `[Tailor-Made Package](/tailor-made-package)`) — our chat interface will automatically turn those into rich booking cards and action buttons.
+5. For custom itineraries or group quotes, encourage the visitor to submit a request via `/tailor-made-package` or message WhatsApp ({$bdWhatsapp}).
+6. Keep responses clean and scannable using short paragraphs; avoid dumping bare raw URLs.
 CONTEXT;
         });
 
@@ -265,6 +292,10 @@ CONTEXT;
             $safePage = Str::limit(trim($currentPage), 120);
             $siteContext .= "\n\n## Current Visitor Context\nThe visitor is currently viewing: `{$safePage}`.";
         }
+
+        $siteContext .= $isFirstTurn
+            ? "\n\n## Conversation Turn\nThis is the visitor's FIRST message in the chat. Start with a warm brand welcome and thank them for asking."
+            : "\n\n## Conversation Turn\nThis is a FOLLOW-UP message. Do NOT repeat the full brand welcome; start with a brief, friendly conversational opener.";
 
         return $siteContext;
     }
@@ -299,9 +330,220 @@ CONTEXT;
     }
 
     /**
+     * Extract structured recommendation cards, quick action buttons, and clean display text from a reply.
+     *
+     * @return array{
+     *     display_text: string,
+     *     cards: array<int, array<string, mixed>>,
+     *     actions: array<int, array<string, mixed>>
+     * }
+     */
+    public function buildReplyMetadata(string $reply): array
+    {
+        $settings = SiteSetting::pluck('value', 'key')->toArray();
+        $whatsappNumber = $settings['bd_whatsapp_number'] ?? '+8801577509112';
+        $whatsappUrl = 'https://wa.me/' . SiteCacheService::formatWhatsAppNumber($whatsappNumber);
+
+        $cards = [];
+        $seenCardUrls = [];
+
+        $tours = Tour::where('is_active', true)
+            ->orderByDesc('is_featured')
+            ->orderBy('id')
+            ->get(['id', 'title', 'slug', 'duration_days', 'duration_nights', 'starting_price', 'currency']);
+
+        foreach ($tours as $tour) {
+            if (count($cards) >= 4) {
+                break;
+            }
+            $tourUrl = "/tours/{$tour->slug}";
+            if (str_contains($reply, $tourUrl) || stripos($reply, $tour->title) !== false) {
+                $seenCardUrls[$tourUrl] = true;
+                $cards[] = [
+                    'type' => 'tour',
+                    'title' => $tour->title,
+                    'badge' => 'Tour Package',
+                    'meta' => trim("{$tour->duration_days} Days" . ($tour->duration_nights ? " / {$tour->duration_nights} Nights" : '')),
+                    'price' => $tour->formattedPrice() ?: 'Contact for pricing',
+                    'url' => $tourUrl,
+                    'book_url' => "{$tourUrl}#book-tour",
+                ];
+            }
+        }
+
+        $destinations = Destination::orderByDesc('is_featured')
+            ->orderBy('name')
+            ->get(['name', 'slug', 'country', 'tagline', 'description']);
+
+        foreach ($destinations as $dest) {
+            if (count($cards) >= 6) {
+                break;
+            }
+            $destUrl = "/destinations/{$dest->slug}";
+            if (isset($seenCardUrls[$destUrl])) {
+                continue;
+            }
+            if (str_contains($reply, $destUrl)) {
+                $seenCardUrls[$destUrl] = true;
+                $cards[] = [
+                    'type' => 'destination',
+                    'title' => $dest->name,
+                    'badge' => $dest->country ?: 'Destination',
+                    'summary' => Str::limit(strip_tags((string) ($dest->tagline ?: $dest->description)), 90),
+                    'url' => $destUrl,
+                ];
+            }
+        }
+
+        $services = Service::where('is_active', true)
+            ->orderBy('sort_order')
+            ->get(['title', 'slug', 'tagline']);
+
+        foreach ($services as $svc) {
+            if (count($cards) >= 6) {
+                break;
+            }
+            $svcUrl = "/services/{$svc->slug}";
+            if (isset($seenCardUrls[$svcUrl])) {
+                continue;
+            }
+            if (str_contains($reply, $svcUrl) || stripos($reply, $svc->title) !== false) {
+                $seenCardUrls[$svcUrl] = true;
+                $cards[] = [
+                    'type' => 'service',
+                    'title' => $svc->title,
+                    'badge' => 'Travel Service',
+                    'summary' => Str::limit(strip_tags((string) $svc->tagline), 90),
+                    'url' => $svcUrl,
+                    'book_url' => '/contact',
+                ];
+            }
+        }
+
+        $actions = [];
+        $addAction = static function (array $action) use (&$actions): void {
+            if (count($actions) >= 4) {
+                return;
+            }
+            foreach ($actions as $existing) {
+                if ($existing['url'] === $action['url']) {
+                    return;
+                }
+            }
+            $actions[] = $action;
+        };
+
+        if (str_contains($reply, '/tailor-made-package')) {
+            $addAction([
+                'label' => 'Plan Custom Trip',
+                'url' => '/tailor-made-package',
+                'icon' => 'fas fa-compass',
+                'variant' => 'primary',
+            ]);
+        }
+
+        if (preg_match('/(?:^|[\s(>\[])\/tours(?=$|[\s)<\].,!?])/m', $reply)) {
+            $addAction([
+                'label' => 'Browse All Tours',
+                'url' => '/tours',
+                'icon' => 'fas fa-suitcase-rolling',
+                'variant' => 'outline',
+            ]);
+        }
+
+        if (preg_match('/(?:^|[\s(>\[])\/destinations(?=$|[\s)<\].,!?])/m', $reply)) {
+            $addAction([
+                'label' => 'All Destinations',
+                'url' => '/destinations',
+                'icon' => 'fas fa-map-marked-alt',
+                'variant' => 'outline',
+            ]);
+        }
+
+        if (preg_match('/(?:^|[\s(>\[])\/services(?=$|[\s)<\].,!?])/m', $reply)) {
+            $addAction([
+                'label' => 'All Services',
+                'url' => '/services',
+                'icon' => 'fas fa-concierge-bell',
+                'variant' => 'outline',
+            ]);
+        }
+
+        if (str_contains($reply, '/contact')) {
+            $addAction([
+                'label' => 'Contact Us',
+                'url' => '/contact',
+                'icon' => 'fas fa-envelope',
+                'variant' => 'outline',
+            ]);
+        }
+
+        if (stripos($reply, 'whatsapp') !== false || str_contains($reply, 'wa.me/')) {
+            $addAction([
+                'label' => 'Chat on WhatsApp',
+                'url' => $whatsappUrl,
+                'icon' => 'fab fa-whatsapp',
+                'variant' => 'whatsapp',
+                'external' => true,
+            ]);
+        }
+
+        return [
+            'display_text' => $this->buildCleanDisplayText($reply, count($cards) > 0, count($actions) > 0),
+            'cards' => $cards,
+            'actions' => $actions,
+        ];
+    }
+
+    /**
+     * Strip raw URL dumps and redundant card-list lines from prose when structured cards/buttons are rendered.
+     */
+    private function buildCleanDisplayText(string $reply, bool $hasCards, bool $hasActions): string
+    {
+        if (! $hasCards && ! $hasActions) {
+            return trim($reply);
+        }
+
+        $lines = preg_split('/\R/', $reply) ?: [];
+        $kept = [];
+
+        foreach ($lines as $line) {
+            $trimmed = trim($line);
+
+            // Drop bullet lines that exist only to list a tour/destination/service with a raw arrow URL
+            if ($hasCards && preg_match('/^[-*•]\s+.*→\s*\/(?:tours|destinations|services)\/[a-zA-Z0-9\-_]+/', $trimmed)) {
+                continue;
+            }
+
+            // Drop standalone action-link lines like "(/tailor-made-package | /tours)"
+            if ($hasActions && preg_match('/^\(\s*\/[a-zA-Z0-9\-_\/]+(?:\s*\|\s*\/[a-zA-Z0-9\-_\/]+)*\s*\)$/', $trimmed)) {
+                continue;
+            }
+
+            $kept[] = $line;
+        }
+
+        $text = implode("\n", $kept);
+
+        // Drop orphaned section headers left behind after removing card bullet lines
+        $text = preg_replace('/^(?:Recommended|Matching|Popular)[^\n]*tour packages:\s*$/mi', '', $text) ?? $text;
+        $text = preg_replace('/^Related (?:destinations|travel services):\s*$/mi', '', $text) ?? $text;
+        $text = preg_replace('/^Popular packages you can explore:\s*$/mi', '', $text) ?? $text;
+
+        // Clean parenthetical raw paths like "(/tours/slug)" or "→ /tours/slug"
+        $text = preg_replace('/\s*→\s*\/(?:tours|destinations|services|tailor-made-package|contact|my-bookings|faq)(?:\/[a-zA-Z0-9\-_]+)*/', '', $text) ?? $text;
+        $text = preg_replace('/\s*\(\/(?:tours|destinations|services|tailor-made-package|contact|my-bookings|faq)(?:\/[a-zA-Z0-9\-_]+)*\)/', '', $text) ?? $text;
+
+        // Collapse excessive blank lines
+        $text = preg_replace("/\n{3,}/", "\n\n", $text) ?? $text;
+
+        return trim($text);
+    }
+
+    /**
      * Provide a helpful database-backed reply when Gemini API is unavailable or unconfigured.
      */
-    private function fallbackReply(string $message): string
+    private function fallbackReply(string $message, bool $isFirstTurn = true): string
     {
         $q = Str::lower($message);
         $settings = SiteSetting::pluck('value', 'key')->toArray();
@@ -309,19 +551,31 @@ CONTEXT;
         $whatsapp = $settings['bd_whatsapp_number'] ?? '+8801577509112';
         $email = $settings['bd_email'] ?? 'bongotanbo@gmail.com';
 
+        if ($this->isGreetingOnly($q)) {
+            $featured = Tour::where('is_active', true)->orderByDesc('is_featured')->orderBy('id')->take(3)->get();
+            $list = $featured->map(fn (Tour $tour): string => $this->formatFallbackTourLine($tour))->implode("\n");
+            $featuredBlock = $list !== '' ? "\n\n{$list}" : '';
+
+            return $this->greetingPrefix($companyName, $isFirstTurn)
+                . "How can I help plan your next journey? You can ask about any destination, visa & flight services, or explore our popular packages below.{$featuredBlock}\n\n"
+                . "Use the buttons below to browse all packages or request a custom itinerary. (/tours | /tailor-made-package)";
+        }
+
         if (Str::contains($q, ['contact', 'phone', 'whatsapp', 'address', 'office', 'email', 'location'])) {
             $bdAddress = $settings['bd_office_address'] ?? 'Nipobon (1st Floor), House No. 6, Road No. 8, Sector 11, Uttara, Dhaka 1230';
             $jpAddress = $settings['jp_office_address'] ?? 'Fukuoka Ken Fukuoka City Chuo-ku-Kego 2-9-10-201, Japan';
 
-            return "Here is how you can reach **{$companyName}**:\n\n"
+            return $this->greetingPrefix($companyName, $isFirstTurn)
+                . "Here is how you can reach our **{$companyName}** team:\n\n"
                 . "- **Bangladesh Office**: {$bdAddress} (WhatsApp: {$whatsapp}, Email: {$email})\n"
-                . "- **Japan HQ**: {$jpAddress}\n"
-                . "- Or send us a message anytime at /contact.";
+                . "- **Japan HQ**: {$jpAddress}\n\n"
+                . "You can also send us a direct inquiry anytime using the buttons below. (/contact)";
         }
 
         if (Str::contains($q, ['tailor', 'custom', 'customize', 'bespoke', 'personalize'])) {
-            return "You can request a personalized itinerary on /tailor-made-package, or chat with our team on WhatsApp ({$whatsapp}) for a custom quote.\n\n"
-                . "You can also browse ready-made packages at /tours.";
+            return $this->greetingPrefix($companyName, $isFirstTurn)
+                . "We'd love to design a personalized itinerary tailored to your dates, budget, and interests! Submit your preferences or chat with our team directly on WhatsApp ({$whatsapp}).\n\n"
+                . "Use the buttons below to get started. (/tailor-made-package | /tours)";
         }
 
         $keywords = $this->extractSearchKeywords($q);
@@ -389,7 +643,7 @@ CONTEXT;
 
             if ($matchedTours->isNotEmpty()) {
                 $tourList = $matchedTours->map(fn (Tour $tour): string => $this->formatFallbackTourLine($tour))->implode("\n");
-                $sections[] = "Matching **{$companyName}** tour packages:\n{$tourList}";
+                $sections[] = "Recommended **{$companyName}** tour packages:\n{$tourList}";
             }
 
             if ($matchedDestinations->isNotEmpty()) {
@@ -402,7 +656,10 @@ CONTEXT;
                 $sections[] = "Related travel services:\n{$svcList}";
             }
 
-            return implode("\n\n", $sections) . "\n\nNeed a custom schedule? Request one at /tailor-made-package or explore all tours at /tours.";
+            return $this->greetingPrefix($companyName, $isFirstTurn)
+                . "Here are the best options matching your request — click **View Details** or **Book Now** on any card below:\n\n"
+                . implode("\n\n", $sections)
+                . "\n\nNeed a custom schedule? Use the buttons below to plan a custom trip or browse all tours. (/tailor-made-package | /tours)";
         }
 
         if ($keywords->isNotEmpty()) {
@@ -410,18 +667,52 @@ CONTEXT;
             $featuredLines = $featured->map(fn (Tour $tour): string => $this->formatFallbackTourLine($tour))->implode("\n");
             $featuredBlock = $featuredLines !== '' ? "\n\nPopular packages you can explore:\n{$featuredLines}" : '';
 
-            return "We don't have an exact pre-built package matching that query right now, but **{$companyName}** can arrange a custom trip for you at /tailor-made-package or via WhatsApp ({$whatsapp}).{$featuredBlock}\n\nBrowse all packages at /tours or destinations at /destinations.";
+            return $this->greetingPrefix($companyName, $isFirstTurn, 'custom')
+                . "We don't have an exact pre-built package matching that query right now, but **{$companyName}** can arrange a custom trip tailored to your dates or assist you on WhatsApp ({$whatsapp}).{$featuredBlock}\n\n"
+                . "Use the buttons below to request a custom package or explore all tours. (/tailor-made-package | /tours | /destinations)";
         }
 
         $featured = $activeTours->take(3);
         if ($featured->isNotEmpty()) {
             $list = $featured->map(fn (Tour $tour): string => $this->formatFallbackTourLine($tour))->implode("\n");
 
-            return "Here are popular **{$companyName}** tour packages:\n\n{$list}\n\n"
-                . "Explore all packages at /tours, browse /destinations, or design a custom trip at /tailor-made-package.";
+            return $this->greetingPrefix($companyName, $isFirstTurn)
+                . "Here are some of our most popular **{$companyName}** tour packages:\n\n{$list}\n\n"
+                . "Use the buttons below to explore all packages, browse destinations, or design a custom trip. (/tours | /destinations | /tailor-made-package)";
         }
 
-        return "Welcome to **{$companyName}** (Bangladesh–Japan Joint Venture)! You can explore our packages at /tours, destinations at /destinations, or request a custom itinerary at /tailor-made-package.";
+        return $this->greetingPrefix($companyName, $isFirstTurn)
+            . "Explore our curated tours, destinations, or request a personalized itinerary using the buttons below. (/tours | /destinations | /tailor-made-package)";
+    }
+
+    private function greetingPrefix(string $companyName, bool $isFirstTurn, string $tone = 'positive'): string
+    {
+        if ($isFirstTurn) {
+            return $tone === 'custom'
+                ? "Welcome to **{$companyName}**! Thank you for asking!\n\n"
+                : "Welcome to **{$companyName}**! Yes, sure — thank you for asking!\n\n";
+        }
+
+        return $tone === 'custom'
+            ? "Of course!\n\n"
+            : "Sure, I'd love to help with that!\n\n";
+    }
+
+    private function isGreetingOnly(string $lowerQuery): bool
+    {
+        $clean = trim((string) preg_replace('/\s+/', ' ', (string) preg_replace('/[^a-z\s]/', ' ', $lowerQuery)));
+        if ($clean === '') {
+            return false;
+        }
+
+        $greetings = [
+            'hi', 'hello', 'hey', 'hii', 'helo', 'greetings',
+            'good morning', 'good afternoon', 'good evening',
+            'salam', 'assalamu alaikum', 'assalamualaikum',
+            'konnichiwa', 'ohayo', 'namaste', 'hola',
+        ];
+
+        return in_array($clean, $greetings, true);
     }
 
     /**

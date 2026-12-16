@@ -74,7 +74,7 @@
 
     <div id="chat-body" class="chat-body">
         <div class="ai-msg">
-            Hello! I'm the <strong>{{ $siteSettings['company_name'] ?? 'Bongo Tanbo Travels' }} AI</strong>. Ask me anything about our tour packages, destinations, Bangladesh–Japan services, or custom trips!
+            Welcome to <strong>{{ $siteSettings['company_name'] ?? 'Bongo Tanbo Travels' }}</strong>! I'm your Travel AI Guide — ask me anything about our tour packages, destinations, visa &amp; flight services, or custom trips!
         </div>
         <div id="chat-quick-prompts" class="chat-quick-prompts" aria-label="Suggested questions">
             <button type="button" class="quick-prompt-chip" data-prompt="What are your most popular tour packages?">

@@ -847,6 +847,68 @@ class PublicAndAdminTest extends TestCase
             ]);
     }
 
+    public function test_travel_ai_returns_warm_greetings_and_rich_cards_across_turns_and_history(): void
+    {
+        \Illuminate\Support\Facades\Cache::forget(\App\Services\SiteCacheService::TRAVEL_AI_SITE_CONTEXT);
+        config(['services.gemini.api_key' => '']);
+
+        // 1. First turn: warm brand welcome + structured tour/destination cards + clean display_text
+        $first = $this->postJson('/travel-ai/ask', [
+            'message' => "Is there any trip to Cox's Bazar?",
+        ])->assertStatus(200);
+
+        $first->assertJsonStructure([
+            'reply',
+            'display_text',
+            'cards',
+            'actions',
+            'configured',
+            'source',
+            'persisted',
+        ]);
+
+        $firstDisplay = (string) $first->json('display_text');
+        $this->assertStringContainsString('Welcome to', $firstDisplay);
+        $this->assertStringContainsString('thank you for asking', $firstDisplay);
+        $this->assertStringNotContainsString('→ /tours/', $firstDisplay);
+
+        $cards = $first->json('cards');
+        $this->assertNotEmpty($cards);
+        $tourCard = collect($cards)->firstWhere('type', 'tour');
+        $this->assertNotNull($tourCard);
+        $this->assertStringContainsString('/tours/', (string) $tourCard['url']);
+        $this->assertStringContainsString('#book-tour', (string) $tourCard['book_url']);
+
+        // 2. Follow-up turn in same session: friendly opener without repeating full brand welcome + service card
+        $second = $this->postJson('/travel-ai/ask', [
+            'message' => 'Do you offer visa assistance?',
+        ])->assertStatus(200);
+
+        $secondDisplay = (string) $second->json('display_text');
+        $this->assertStringNotContainsString('Welcome to', $secondDisplay);
+        $this->assertStringContainsString("Sure, I'd love to help with that!", $secondDisplay);
+        $serviceCard = collect($second->json('cards'))->firstWhere('type', 'service');
+        $this->assertNotNull($serviceCard);
+        $this->assertStringContainsString('/services/', (string) $serviceCard['url']);
+
+        // 3. History endpoint restores cards and actions for model turns
+        $history = $this->getJson('/travel-ai/history')->assertStatus(200);
+        $historyMessages = $history->json('messages');
+        $modelTurn = collect($historyMessages)->firstWhere('role', 'model');
+        $this->assertNotNull($modelTurn);
+        $this->assertArrayHasKey('cards', $modelTurn);
+        $this->assertArrayHasKey('actions', $modelTurn);
+        $this->assertNotEmpty($modelTurn['cards']);
+
+        // 4. Casual greeting-only query returns warm welcome + featured tour cards
+        $this->deleteJson('/travel-ai/history')->assertStatus(200);
+        $greeting = $this->postJson('/travel-ai/ask', [
+            'message' => 'Hello',
+        ])->assertStatus(200);
+        $this->assertStringContainsString('Welcome to', (string) $greeting->json('display_text'));
+        $this->assertNotEmpty($greeting->json('cards'));
+    }
+
     public function test_signed_in_user_travel_ai_chat_is_persisted_and_retrievable(): void
     {
         $user = User::factory()->create();

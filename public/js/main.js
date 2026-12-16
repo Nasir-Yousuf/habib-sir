@@ -815,45 +815,167 @@ document.addEventListener("DOMContentLoaded", function () {
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
 
-    const buildChatAnchor = (url, label) => {
-      const isExternal = /^https?:\/\//i.test(url);
-      const extraAttrs = isExternal ? ' target="_blank" rel="noopener noreferrer"' : "";
-      return `<a href="${url}"${extraAttrs}>${label}</a>`;
+    const sanitizeChatUrl = (url) => {
+      const trimmed = String(url || "").trim();
+      if (/^https?:\/\//i.test(trimmed)) return trimmed;
+      if (trimmed.startsWith("/") && !trimmed.startsWith("//")) return trimmed;
+      return "#";
     };
 
-    const formatAiText = (rawText) => {
+    const buildChatAnchor = (url, label, isPill = false) => {
+      const safeUrl = escapeHtml(sanitizeChatUrl(url));
+      const isExternal = /^https?:\/\//i.test(url);
+      const extraAttrs = isExternal ? ' target="_blank" rel="noopener noreferrer"' : "";
+      const classAttr = isPill ? ' class="ai-inline-pill"' : "";
+      return `<a href="${safeUrl}"${classAttr}${extraAttrs}>${label}</a>`;
+    };
+
+    const formatAiText = (rawText, hasStructuredUI = false) => {
       const anchors = [];
-      let safe = escapeHtml(rawText);
+      let cleanedText = String(rawText || "");
+      if (hasStructuredUI) {
+        cleanedText = cleanedText
+          .replace(/\s*→\s*\/(?:tours|destinations|services|tailor-made-package|contact|my-bookings|faq)(?:\/[a-zA-Z0-9\-_]+)*/g, "")
+          .replace(/\s*\(\/(?:tours|destinations|services|tailor-made-package|contact|my-bookings|faq)(?:\/[a-zA-Z0-9\-_]+)*\)/g, "");
+      }
+      let safe = escapeHtml(cleanedText.trim());
       safe = safe.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
       safe = safe.replace(
-        /\[([^\]]+)\]\((https?:\/\/[^\s)]+|\/[a-zA-Z0-9\-_\/?=&%+]+)\)/g,
+        /\[([^\]]+)\]\((https?:\/\/[^\s)]+|\/[a-zA-Z0-9\-_\/?=&%+#]+)\)/g,
         (_, label, url) => {
           const token = `__AI_LINK_${anchors.length}__`;
-          anchors.push(buildChatAnchor(url, label));
+          anchors.push(buildChatAnchor(url, label, hasStructuredUI));
           return token;
         }
       );
-      safe = safe.replace(
-        /(^|[\s(>])((?:https?:\/\/[^\s<)]+|\/(?:tours|destinations|blog|archive|services|about|about-bangladesh|about-japan|about-partners|tailor-made-package|tourist-attractions|gallery|contact|faq|my-bookings)(?:\/[a-zA-Z0-9\-_]+)*(?:\?[a-zA-Z0-9\-_=&%+]+)?))/g,
-        (_, prefix, url) => `${prefix}${buildChatAnchor(url, url)}`
-      );
+      if (!hasStructuredUI) {
+        safe = safe.replace(
+          /(^|[\s(>])((?:https?:\/\/[^\s<)]+|\/(?:tours|destinations|blog|archive|services|about|about-bangladesh|about-japan|about-partners|tailor-made-package|tourist-attractions|gallery|contact|faq|my-bookings)(?:\/[a-zA-Z0-9\-_]+)*(?:\?[a-zA-Z0-9\-_=&%+]+)?(?:#[a-zA-Z0-9\-_]+)?))/g,
+          (_, prefix, url) => `${prefix}${buildChatAnchor(url, url)}`
+        );
+      }
       anchors.forEach((html, idx) => {
         safe = safe.replace(`__AI_LINK_${idx}__`, html);
       });
       return safe.replace(/\n/g, "<br>");
     };
 
+    const buildRichAttachments = (cards, actions) => {
+      const hasCards = Array.isArray(cards) && cards.length > 0;
+      const hasActions = Array.isArray(actions) && actions.length > 0;
+      if (!hasCards && !hasActions) return null;
+
+      const wrapper = document.createElement("div");
+      wrapper.className = "ai-attachments";
+
+      if (hasCards) {
+        const stack = document.createElement("div");
+        stack.className = "ai-cards-stack";
+
+        cards.forEach((card) => {
+          if (!card || !card.title) return;
+          const cardEl = document.createElement("div");
+          const cardType = ["tour", "destination", "service"].includes(card.type) ? card.type : "tour";
+          cardEl.className = `ai-rec-card ai-rec-card--${cardType}`;
+
+          const badgeIcon =
+            cardType === "destination"
+              ? "fas fa-map-marker-alt"
+              : cardType === "service"
+                ? "fas fa-concierge-bell"
+                : "fas fa-suitcase-rolling";
+
+          const safeTitle = escapeHtml(card.title);
+          const safeBadge = escapeHtml(card.badge || "Recommended");
+          const safeMeta = card.meta ? `<span class="ai-rec-meta">${escapeHtml(card.meta)}</span>` : "";
+          const safePrice = card.price ? `<div class="ai-rec-price">${escapeHtml(card.price)}</div>` : "";
+          const safeSummary = card.summary ? `<div class="ai-rec-summary">${escapeHtml(card.summary)}</div>` : "";
+          const safeUrl = escapeHtml(sanitizeChatUrl(card.url || "/tours"));
+          const safeBookUrl = escapeHtml(sanitizeChatUrl(card.book_url || card.url || "/contact"));
+
+          let btnsHtml = "";
+          if (cardType === "tour") {
+            btnsHtml = `
+              <a href="${safeUrl}" class="ai-card-btn ai-card-btn--outline">View Details</a>
+              <a href="${safeBookUrl}" class="ai-card-btn ai-card-btn--primary"><i class="fas fa-calendar-check" aria-hidden="true"></i> Book Now</a>
+            `;
+          } else if (cardType === "service") {
+            btnsHtml = `
+              <a href="${safeUrl}" class="ai-card-btn ai-card-btn--outline">Explore Service</a>
+              <a href="${safeBookUrl}" class="ai-card-btn ai-card-btn--primary">Request Service</a>
+            `;
+          } else {
+            btnsHtml = `
+              <a href="${safeUrl}" class="ai-card-btn ai-card-btn--primary">Explore Destination <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+            `;
+          }
+
+          cardEl.innerHTML = `
+            <div class="ai-rec-card-top">
+              <span class="ai-rec-badge"><i class="${badgeIcon}" aria-hidden="true"></i> ${safeBadge}</span>
+              ${safeMeta}
+            </div>
+            <div class="ai-rec-title">${safeTitle}</div>
+            ${safePrice}
+            ${safeSummary}
+            <div class="ai-rec-btns">${btnsHtml}</div>
+          `;
+          stack.appendChild(cardEl);
+        });
+
+        if (stack.children.length > 0) {
+          wrapper.appendChild(stack);
+        }
+      }
+
+      if (hasActions) {
+        const row = document.createElement("div");
+        row.className = "ai-action-row";
+
+        actions.forEach((act) => {
+          if (!act || !act.label || !act.url) return;
+          const a = document.createElement("a");
+          const variant = ["primary", "outline", "whatsapp"].includes(act.variant) ? act.variant : "outline";
+          a.className = `ai-action-btn ai-action-btn--${variant}`;
+          a.href = sanitizeChatUrl(act.url);
+          if (act.external || /^https?:\/\//i.test(act.url)) {
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+          }
+          const iconClass = escapeHtml(act.icon || "fas fa-arrow-right");
+          a.innerHTML = `<i class="${iconClass}" aria-hidden="true"></i> <span>${escapeHtml(act.label)}</span>`;
+          row.appendChild(a);
+        });
+
+        if (row.children.length > 0) {
+          wrapper.appendChild(row);
+        }
+      }
+
+      return wrapper.children.length > 0 ? wrapper : null;
+    };
+
     const scrollToBottom = () => {
       chatBody.scrollTop = chatBody.scrollHeight;
     };
 
-    const appendMessage = (role, text) => {
+    const appendMessage = (role, text, cards = [], actions = [], displayText = null) => {
       const msgDiv = document.createElement("div");
       msgDiv.className = role === "user" ? "user-msg" : "ai-msg";
       if (role === "user") {
         msgDiv.textContent = text;
       } else {
-        msgDiv.innerHTML = formatAiText(text);
+        const hasStructured =
+          (Array.isArray(cards) && cards.length > 0) || (Array.isArray(actions) && actions.length > 0);
+        if (hasStructured) {
+          msgDiv.classList.add("ai-msg--rich");
+        }
+        const bodyText = typeof displayText === "string" && displayText.trim() !== "" ? displayText : text;
+        msgDiv.innerHTML = formatAiText(bodyText, hasStructured);
+        const attachments = buildRichAttachments(cards, actions);
+        if (attachments) {
+          msgDiv.appendChild(attachments);
+        }
       }
       chatBody.appendChild(msgDiv);
       scrollToBottom();
@@ -873,7 +995,13 @@ document.addEventListener("DOMContentLoaded", function () {
       if (quickPromptsBox) quickPromptsBox.style.display = "none";
       chatHistory.forEach((item) => {
         if (item && (item.role === "user" || item.role === "model") && item.text) {
-          appendMessage(item.role, item.text);
+          appendMessage(
+            item.role,
+            item.text,
+            item.cards || [],
+            item.actions || [],
+            item.display_text || null
+          );
         }
       });
     };
@@ -913,14 +1041,16 @@ document.addEventListener("DOMContentLoaded", function () {
       }
     };
 
-    const streamAiMessage = (fullText) =>
+    const streamAiMessage = (fullText, cards = [], actions = []) =>
       new Promise((resolve) => {
+        const hasStructured =
+          (Array.isArray(cards) && cards.length > 0) || (Array.isArray(actions) && actions.length > 0);
         const msgDiv = document.createElement("div");
-        msgDiv.className = "ai-msg";
+        msgDiv.className = hasStructured ? "ai-msg ai-msg--rich" : "ai-msg";
         chatBody.appendChild(msgDiv);
 
         // Split into words/whitespace tokens so text flows naturally like WhatsApp/AI streaming
-        const tokens = fullText.split(/(\s+)/);
+        const tokens = String(fullText || "").split(/(\s+)/);
         const total = tokens.length;
         const stepSize = total > 140 ? 3 : total > 70 ? 2 : 1;
         let idx = 0;
@@ -929,12 +1059,18 @@ document.addEventListener("DOMContentLoaded", function () {
           idx = Math.min(idx + stepSize, total);
           const partial = tokens.slice(0, idx).join("");
           msgDiv.innerHTML =
-            formatAiText(partial) + (idx < total ? '<span class="ai-typing-cursor"></span>' : "");
+            formatAiText(partial, hasStructured) +
+            (idx < total ? '<span class="ai-typing-cursor"></span>' : "");
           scrollToBottom();
 
           if (idx < total) {
             setTimeout(tick, 24);
           } else {
+            const attachments = buildRichAttachments(cards, actions);
+            if (attachments) {
+              msgDiv.appendChild(attachments);
+              scrollToBottom();
+            }
             resolve(msgDiv);
           }
         };
@@ -982,10 +1118,16 @@ document.addEventListener("DOMContentLoaded", function () {
           data && typeof data.reply === "string" && data.reply.trim() !== ""
             ? data.reply
             : "Sorry, I could not generate a response right now. Please try again or reach us at /contact.";
+        const displayText =
+          data && typeof data.display_text === "string" && data.display_text.trim() !== ""
+            ? data.display_text
+            : reply;
+        const cards = data && Array.isArray(data.cards) ? data.cards : [];
+        const actions = data && Array.isArray(data.actions) ? data.actions : [];
 
-        await streamAiMessage(reply);
+        await streamAiMessage(displayText, cards, actions);
         chatHistory.push({ role: "user", text: clean });
-        chatHistory.push({ role: "model", text: reply });
+        chatHistory.push({ role: "model", text: reply, display_text: displayText, cards, actions });
         saveHistory();
       } catch (_) {
         typingEl.remove();
